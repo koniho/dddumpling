@@ -6,6 +6,7 @@ final class WardrobeScreen extends Draw {
     float exitT;
     static final float EXIT_TIME=.72f;
     int who, slot, selected;
+    int rewardAchievement=-1, guideItem=-1;
     private Wardrobe wardrobe;
     private int[] undoOutfit;
     private long[] undoApplied;
@@ -53,11 +54,20 @@ final class WardrobeScreen extends Draw {
         selected=c.wardrobe.equipped(who,slot);if(selected<0)selected=item(slot,0);
         lastSlot=-1;trayT=0;arrivalSounds=0;scroll=scrollTarget=0;shakeCooldown=.7f;swoosh=0;
         revealSelected();scroll=scrollTarget;flight.clear();pendingCelebration=false;
+        rewardAchievement=guideItem=-1;
         open=true;reward=false;narrationPaused=false;exiting=false;exitT=0;error="";pulse=0;danceT=3;scrambleT=2;feedback=0;cancelTouch();
+        if(!c.onboarding.learned(TutorialSpeech.ACCESSORY)) {
+            for(int i=0;i<Accessories.COUNT;i++)if(c.wardrobe.owned[i]) {
+                guideItem=selected=i;slot=Accessories.slot(i);revealSelected();scroll=scrollTarget;break;
+            }
+        }
     }
-    void close() {undoOutfit=null;undoApplied=null;flight.clear();pendingCelebration=false;open=reward=narrationPaused=exiting=false;exitT=0;lastSlot=-1;trayT=1;swoosh=0;error="";danceT=3;scrambleT=2;feedback=0;cancelTouch();}
+    void close() {rewardAchievement=guideItem=-1;undoOutfit=null;undoApplied=null;flight.clear();pendingCelebration=false;open=reward=narrationPaused=exiting=false;exitT=0;lastSlot=-1;trayT=1;swoosh=0;error="";danceT=3;scrambleT=2;feedback=0;cancelTouch();}
     void back(GameCore c) {
-        if(reward){close();return;}
+        if(reward){
+            if(!AchievementRewards.acknowledge(c,rewardAchievement)){error="Could not save. Try again.";return;}
+            if(c.sound!=null)c.sound.hush();close();return;
+        }
         if(exiting)return;
         if(!open || !c.storyOpen() || !c.caseOpen){c.closeStory();return;}
         exiting=true;exitT=0;flight.clear();pendingCelebration=false;cancelTouch();feedback=0;scrambleT=2;swoosh=0;
@@ -116,9 +126,12 @@ final class WardrobeScreen extends Draw {
         if(reward) {
             p.fillRect(0,0,L.w,L.h,0xEC100F22);
             p.fillRect(L.w*.06f,top(L),L.w*.94f,y(L,1),0xFF27243E);
-            p.text("NEW LOOKS TO LOVE",x,y(L,.065f),type(s*.95f),0xFFFFE29A,Painter.CENTER,true);
+            p.text(rewardAchievement>=0?"ACHIEVEMENT EARNED":"NEW LOOKS TO LOVE",x,y(L,.065f),type(s*.95f),0xFFFFE29A,Painter.CENTER,true);
             p.text("X",L.w*.89f,y(L,.035f),type(s),INK,Painter.CENTER,true);
-            drawReward(p,c,L);return;
+            if(rewardAchievement>=0)AchievementRewards.draw(p,c,L,rewardAchievement,pulse);
+            else drawReward(p,c,L);
+            if(!error.isEmpty())p.text(error,x,y(L,.77f),type(s*.6f),INK,Painter.CENTER,false);
+            return;
         }
         p.save();p.clipRect(0,0,L.w,L.h);p.translate(0,-(trayBottom(c,L)+L.unit*3)*exitProgress(.28f,.28f));
         WardrobeToybox.draw(p,c,L,this);
@@ -136,10 +149,11 @@ final class WardrobeScreen extends Draw {
             }
             AccessoryArt.item(p,dragItem,dragX,dragY-(wornSlot<0?s:0),r*.64f,c.clock);
         }
+        drawGuide(p,c,L);
         flight.draw(p,L,c.clock);
         p.restore();
     }
-    float trayBottom(GameCore c,Layout L) {return canUndo()?undoY(L)+undoHalfHeight(L)+L.unit*.2f:WardrobeToybox.bottom(L,!error.isEmpty());}
+    float trayBottom(GameCore c,Layout L) {return canUndo()?undoY(L)+undoHalfHeight(L)+L.unit*.2f:WardrobeToybox.bottom(L,guideItem>=0 || !error.isEmpty());}
     static float trayTop(Layout L) {return top(L);}
     static float trayHeight(Layout L) {return Math.min(height(L)*.25f,L.unit*12f);}
     static float trayY(Layout L,float f) {return trayTop(L)+trayHeight(L)*(f-.09f);}
@@ -217,6 +231,17 @@ final class WardrobeScreen extends Draw {
         button(p,L,.855f,"TRY THEM ON",0xFFFFDC93);
         p.text("LATER",x,y(L,.94f),type(s*.70f),INK_DIM,Painter.CENTER,true);
     }
+    private void drawGuide(Painter p,GameCore c,Layout L) {
+        if(guideItem<0 || exiting || c.onboarding.learned(TutorialSpeech.ACCESSORY))return;
+        int category=Accessories.slot(guideItem);
+        float x,y,r;
+        if(slot==category) {
+            int at=index(slot,guideItem);x=WardrobeToybox.itemX(this,L,count(slot),at);
+            y=WardrobeToybox.itemY(this,L,count(slot),at);r=WardrobeToybox.itemR(L,count(slot))*1.1f;
+        } else {x=WardrobeToybox.categoryX(L,category);y=WardrobeToybox.categoryY(L);r=WardrobeToybox.categoryR(L)*1.35f;}
+        p.strokeCircle(x,y,r*(1+.045f*(float)Math.sin(c.clock*5)),0xFFFFDC93,L.unit*.12f);
+        p.text("TAP TO TRY IT ON",L.w*.5f,trayTop(L)+trayHeight(L)*.93f,type(L.unit*.65f),0xFFFFDC93,Painter.CENTER,true);
+    }
     int hit(Layout L,float x,float yy) {
         if(reward) {
             float f=(yy-top(L))/height(L);
@@ -239,7 +264,10 @@ final class WardrobeScreen extends Draw {
         pauseNarration(c);
         selected=item;error="";
         if(item<0 || !c.wardrobe.owned[item] || c.wardrobe.equipped(who,slot)==item)return;
-        if(c.wardrobe.equip(c,item,who)) {undoOutfit=null;undoApplied=null;celebrate(c,false);}
+        if(c.wardrobe.equip(c,item,who)) {
+            c.onboarding.learn(c,TutorialSpeech.ACCESSORY);guideItem=-1;
+            undoOutfit=null;undoApplied=null;celebrate(c,false);
+        }
         else error="Could not save. Try again.";
     }
     private void remove(GameCore c) {
@@ -299,6 +327,7 @@ final class WardrobeScreen extends Draw {
             }
         }
         if(c.wardrobe.equipOutfit(c,who,outfit)) {
+            c.onboarding.learn(c,TutorialSpeech.ACCESSORY);guideItem=-1;
             if(!java.util.Arrays.equals(before,outfit)) {
                 undoOutfit=before;undoApplied=c.wardrobe.outfits[who].clone();
             }
@@ -314,7 +343,18 @@ final class WardrobeScreen extends Draw {
             if(action==2) {
                 int target=Collect.has(c.collected,c.caseIndex)?c.caseIndex:-1;
                 for(int i=0;target<0 && i<Collect.COUNT;i++)if(Collect.has(c.collected,i))target=i;
-                close();if(target>=0){c.caseIndex=target;c.caseOpen=true;c.openStory();}
+                int item=rewardAchievement>=0?AchievementRewards.accessory(rewardAchievement):c.wardrobe.pending(c);
+                if(!AchievementRewards.acknowledge(c,rewardAchievement)){error="Could not save. Try again.";return;}
+                if(c.sound!=null)c.sound.hush();
+                close();
+                if(item>=0 && target>=0){
+                    c.caseIndex=target;c.caseOpen=true;c.caseFade=1;c.openStory();
+                    choose(c,10+Accessories.slot(item));selected=item;revealSelected();scroll=scrollTarget;
+                    if(!c.onboarding.learned(TutorialSpeech.ACCESSORY)) {
+                        guideItem=item;pauseNarration(c);
+                        if(c.sound!=null)c.sound.explain(TutorialSpeech.spoken(TutorialSpeech.ACCESSORY));
+                    }
+                }
             }
             return;
         }

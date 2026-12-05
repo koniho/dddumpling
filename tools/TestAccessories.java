@@ -12,7 +12,7 @@ final class TestAccessories extends Check {
         check("wardrobe grant persisted",c.progress.accessories(keys,values,false));c.wardrobe.refresh(c);
     }
     static void all(Layout L) {
-        catalog();flights(L);earnedPicker(L);exit(L);shake();undoShake(L);feedback(L);startup();rewards();sharedOutfits();migration();merge();ui(L);developerCategories(L);flair(L);sounds();picking(L);dragOff(L);detail();glitter(L);googly();narration(L);toybox(L);
+        achievementSequence(L);catalog();flights(L);earnedPicker(L);exit(L);shake();undoShake(L);feedback(L);startup();rewards();sharedOutfits();migration();merge();ui(L);developerCategories(L);flair(L);sounds();picking(L);dragOff(L);detail();glitter(L);googly();narration(L);toybox(L);
     }
     private static void openForShake(GameCore c) {
         c.caseOpen=true;c.caseIndex=0;c.openStory();c.storyT=2;c.wardrobe.screen.update(c,1);
@@ -174,6 +174,45 @@ final class TestAccessories extends Check {
         ui.choose(c,20);ui.close();check("closing clears queued feedback",ui.takeFeedback()==0);
         GameCore locked=ready();openForShake(locked);locked.wardrobe.screen.choose(locked,20);
         check("empty category has no accessory selection feedback",locked.wardrobe.screen.takeFeedback()==0 && locked.wardrobe.equipped(0,0)<0);
+    }
+    static GameCore firstAchievement() {
+        GameCore c=new GameCore(new Mem(),214,true);
+        c.progress.startRun();c.progress.reward(0,true,"starter",0);c.progress.apply(c);
+        c.wardrobe.refresh(c);c.time=2;
+        return c;
+    }
+    private static void achievementSequence(Layout L) {
+        GameCore c=firstAchievement();
+        check("first collection queues one achievement with both hats",AchievementRewards.pending(c)==0 && c.wardrobe.owned[0] && c.wardrobe.owned[19]);
+        c.state=GameCore.PLAY;AchievementRewards.offer(c);
+        check("achievement waits for a break in play",!c.wardrobe.screen.open);
+        c.state=GameCore.TITLE;c.onboarding.briefing=true;AchievementRewards.offer(c);
+        check("achievement waits for active tutorial",!c.wardrobe.screen.open);
+        c.onboarding.briefing=false;c.settingsOpen=true;AchievementRewards.offer(c);
+        check("achievement waits for settings",!c.wardrobe.screen.open);
+        c.settingsOpen=false;c.update(0,0,L);
+        WardrobeScreen ui=c.wardrobe.screen;
+        check("settled title presents earned achievement",ui.open && ui.reward && ui.rewardAchievement==0);
+        GameCore interrupted=new GameCore(c.store,215,true);
+        check("unacknowledged achievement survives restart",AchievementRewards.pending(interrupted)==0);
+        ui.choose(c,2);
+        check("try on opens earned hat on a collected friend",c.storyOpen() && ui.open && !ui.reward && ui.guideItem==0 && ui.slot==Accessories.HAT);
+        check("opening reward does not complete equip tutorial",!c.onboarding.learned(TutorialSpeech.ACCESSORY));
+        c.storyT=2;ui.trayT=1;tapCard(c,L,0);
+        check("real equip completes tutorial and saves hat",c.wardrobe.equipped(c.story,Accessories.HAT)==0 && c.onboarding.learned(TutorialSpeech.ACCESSORY) && ui.guideItem<0);
+        GameCore reload=new GameCore(c.store,216,true);
+        check("celebration and equip tutorial stay completed after restart",AchievementRewards.pending(reload)<0 && reload.onboarding.learned(TutorialSpeech.ACCESSORY) && reload.wardrobe.equipped(0,Accessories.HAT)==0);
+        c.closeStory();c.caseOpen=false;c.caseFade=0;
+        c.progress.timeAttackBossWon(Boss.RAINBOW_CAT);c.wardrobe.refresh(c);AchievementRewards.offer(c);
+        check("achievement without accessory also celebrates",ui.reward && AchievementRewards.accessory(ui.rewardAchievement)<0);
+        ui.choose(c,2);check("plain achievement continues without opening dress up",!ui.open && !c.storyOpen());
+        GameCore later=firstAchievement();AchievementRewards.offer(later);later.wardrobe.screen.back(later);
+        check("later acknowledges reward without pretending to equip",AchievementRewards.pending(later)<0 && !later.onboarding.learned(TutorialSpeech.ACCESSORY));
+        try {
+            Mem old=new Mem();ProgressData history=new ProgressData();history.increment("old",Collect.progressKey(0),1);history.maximum("highest_stage",20);old.progress=history.encode();
+            GameCore migrated=new GameCore(old,217,true);
+            check("existing achievements establish a quiet baseline",AchievementRewards.pending(migrated)<0 && migrated.wardrobe.owned[0]);
+        } catch(Exception e){check("achievement migration fixture",false);}
     }
     private static void startup() {
         Mem save=new Mem();GameCore c=new GameCore(save,214,true);grant(c);

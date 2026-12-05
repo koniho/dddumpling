@@ -723,7 +723,8 @@ negative points add one tier of assistance and reset the meter. Any power-up usa
 confidence and assistance for that stage,
 even if damage occurs or the run ends. Bosses and caves also hold; boss defeats do not lower
 ordinary-stage assistance. Confidence starts fresh each run. Changes take effect between stages.
-Six keys join upon reaching Normal through strong play and after earning Super Slime's collectible.
+Six keys join after a strong ordinary stage at stage 16 or later, once the player reaches Normal
+and has earned Super Slime's collectible. Reaching stage 16 alone does not add keys.
 An early ordinary-stage defeat in either of the first two stages played with six keys returns the
 next run to four keys with extra help, relative to the selected starting land or where six keys
 joined. Other ordinary-stage defeats add one tier of help for the next run. Existing join and

@@ -89,9 +89,14 @@ map additional accessory styles to them.
 
 `ProgressData` carries `accessory_owned_ID`, `accessory_seen_ID` and independent
 `accessory_outfit_PRIZE_SLOT` maxima. Rewards backfill from local achievement
-progress, including cloud-restored progress, without sign-in. Unlocks are silent: starting the game or returning to the title
-does not open an accessory popup. Earned styles are available in the display-case
-wardrobe.
+progress, including cloud-restored progress, without sign-in. New achievements queue a local celebration at the next settled title screen, after gameplay and active tutorials.
+Each achievement presents its earned accessories together; Try It On opens a collected squishy
+with the reward category selected. The first equip lesson highlights the earned item and finishes
+only after a successful equip. Later dismisses the celebration without completing the lesson.
+Achievements without cosmetics still celebrate and offer Continue. Acknowledgements persist
+independently of platform reporting; interrupted, unacknowledged rewards resume on restart.
+Existing achievement progress establishes a silent baseline when this sequence is first installed,
+so returning players do not receive a backlog. Earned styles remain available in the display-case wardrobe.
 
 Each squishy/slot record encodes a logical edit clock in the high bits and the
 append-only accessory index plus one in the low 10 bits. Zero low bits means an

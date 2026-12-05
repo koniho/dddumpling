@@ -1746,6 +1746,7 @@ final class GameCore {
         progress.seed(this);
         progress.apply(this);
         wardrobe.refresh(this);
+        AchievementRewards.restore(this);
         LandPicker.restoreSelection(this);
         survival.reward.restore(this);
     }
@@ -1813,7 +1814,7 @@ final class GameCore {
         } else playthrough.assessed(this,rosterStagePowerUsed?"power_hold":"boss_or_cave_not_counted");
         difficultyTier=runDifficultyTier;
         if(!runFullRoster && runDifficultyTier==Pacing.NORMAL
-                && earnedStep
+                && stage>=16 && earnedStep
                 && ModeSelector.bossUnlocked(this,Boss.SLIME))unlockRoster();
         saveRoster();
     }
@@ -2965,6 +2966,8 @@ final class GameCore {
             if(settingsOpen)preferences.updatePanel(this,elapsed);
             return;
         }
+        AchievementRewards.offer(this);
+        if(wardrobe.screen.reward) {wardrobe.screen.update(this,elapsed);clock+=elapsed;return;}
         if (onboarding.update(this, dt, elapsed, L)) return;
         if(highScoreScreen.open) { highScoreScreen.update(elapsed);clock+=elapsed;return; }
         if(releaseNotes.open) {

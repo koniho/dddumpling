@@ -140,7 +140,9 @@ final class TestOnboarding extends Check {
             restored.update(DT,L);
             check("chosen companion guides live play",restored.spawnTimer<spawn && restored.companion.who==who);
             restored.toTitle();finish(restored,L);
-            check("case guidance waits until returning from play",!Starter.hideCase(restored)
+            check("first accessory celebrates before the case tour",restored.wardrobe.screen.reward);
+            restored.wardrobe.screen.back(restored);finish(restored,L);
+            check("case guidance follows a deferred accessory try-on",!Starter.hideCase(restored)
                     && restored.onboarding.titleGuide && restored.onboarding.speech==TutorialSpeech.DISPLAY_CASE);
             restored.onboarding.reset(restored);restored.beginStart();
             check("tutorial reset with a collection grants no starter",!restored.starter.open && store.collectTotal==1);

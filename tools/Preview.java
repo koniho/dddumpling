@@ -2288,6 +2288,17 @@ final class Preview {
             retry.highScoreScreen.selected=0;
             shot(dir,"206-retried-record",retry,L,w,h,ss);
         }
+        if(wantedGroup("achievement-")) {
+            GameCore earned=TestAccessories.firstAchievement();AchievementRewards.offer(earned);
+            earned.clock=1.2f;earned.wardrobe.screen.pulse=1;
+            shot(dir,"achievement-first-reward",earned,L,w,h,ss);
+            earned.wardrobe.screen.choose(earned,2);earned.storyT=2;earned.wardrobe.screen.trayT=1;
+            shot(dir,"achievement-first-try-on",earned,L,w,h,ss);
+            TestAccessories.tapCard(earned,L,0);earned.wardrobe.screen.update(earned,.5f);
+            shot(dir,"achievement-first-equipped",earned,L,w,h,ss);
+            earned.closeStory();earned.caseOpen=false;earned.caseFade=0;earned.progress.timeAttackBossWon(Boss.RAINBOW_CAT);
+            AchievementRewards.offer(earned);shot(dir,"achievement-boss-victory",earned,L,w,h,ss);
+        }
         if(wantedGroup("214-"))AccessoryPreview.frames(dir,L,w,h,ss);
         swampVistaFrames(dir,L,w,h,ss);
         forestTerrainFrames(dir,L,w,h,ss);
