@@ -272,37 +272,62 @@ final class Sfx {
         return render(v);
     }
 
-    /**
-     * Cute squishy blip for a correct press, pitched per character so the six letters are
-     * audibly distinct and typing a word has a little melody to it.
-     *
-     * A squish is a fast downward pitch sweep with a wet, slightly noisy body: the sweep
-     * reads as something soft deforming, the noise layer as the moisture. The small upward
-     * flick at the tail is what stops it sounding like a plain synth "boop".
-     */
+    // Frequent key feedback stays below one-shot cues on both native hosts.
+    static final float KEY_GAIN=.46f;
+    static boolean isKey(int id) {
+        return id>=SQUISH_0 && id<SQUISH_0+Math.min(LEGACY_KEYS,Glyph.COUNT)
+                || id>=EXTRA_KEYS && id<CAT_MEOW_0;
+    }
+    /** Short character textures with rounded attacks and silent tails for fast typing. */
     static short[] squish(int glyph) {
-        int n = (int) (RATE * 0.115f);
-        float[] v = new float[n];
-        float base = 520f * (float) Math.pow(1.09f, glyph);
-        float phase = 0f, wetState = 0f;
-        int seed = 12345 + glyph * 7717;
-
-        for (int i = 0; i < n; i++) {
-            float t = (float) i / n;
-            float f = base * (1f - 0.55f * t) * (1f + 0.30f * t * t);
-            phase += 2f * (float) Math.PI * f / RATE;
-
-            // Triangle-ish body: softer than a square, more present than a pure sine.
-            float body = (float) Math.sin(phase) * 0.72f + (float) Math.sin(phase * 2f) * 0.18f;
-
-            seed = seed * 1103515245 + 12345;
-            float white = ((seed >> 16) & 0x7FFF) / 16383.5f - 1f;
-            wetState += (white - wetState) * 0.35f;        // cheap one-pole lowpass
-            float wet = wetState * 0.22f * (float) Math.exp(-9f * t);
-
-            v[i] = (body + wet) * envelope(t, 0.012f, 3.4f);
+        float[] lengths={.095f,.065f,.095f,.095f,.090f,.100f};
+        int voice=Math.floorMod(glyph,lengths.length),n=(int)(RATE*lengths[voice]);
+        float[] v=new float[n];float phase=0,noise=0,filtered=0;
+        int seed=12345+voice*7717;
+        for(int i=0;i<n;i++) {
+            float u=i/(float)(n-1),t=i/(float)RATE;
+            seed=seed*1103515245+12345;
+            float white=((seed>>>16)&32767)/16383.5f-1;
+            noise+=(white-noise)*.16f;
+            float body,shape;
+            switch(voice) {
+                case 0: // Dumpling: soft bloop rising from a low starting tone.
+                    phase+=TAU*(130+220*u)/RATE;
+                    body=(float)Math.sin(phase)+.10f*(float)Math.sin(phase*2);
+                    shape=(float)Math.exp(-u*2.8f);break;
+                case 1: // Strawberry: a hollow woodblock with inharmonic resonances.
+                    body=(float)(Math.sin(TAU*730*t)+.55*Math.sin(TAU*1170*t)+.25*Math.sin(TAU*1630*t));
+                    shape=(float)Math.exp(-u*6);break;
+                case 2: // Cat: airy, rising whistle; no repeated full meow.
+                    phase+=TAU*(570+400*u)/RATE;
+                    body=(float)Math.sin(phase)+.10f*noise;
+                    shape=(float)Math.sin(Math.PI*u)*(1-u);break;
+                case 3: // Grapes: two small bubbles with a quiet gap between them.
+                    float local=u<.46f?u/.46f:(u-.46f)/.54f;
+                    phase+=TAU*(u<.46f?650:440)*(1-.55f*local)/RATE;
+                    body=(float)Math.sin(phase);
+                    shape=(float)Math.sin(Math.PI*local)*(float)Math.exp(-local*2);break;
+                case 4: // Squishy: damped FM rubber twang, not another plain sine drop.
+                    phase+=TAU*(310-110*u)/RATE;
+                    body=(float)Math.sin(phase+1.7f*(1-u)*(float)Math.sin(phase*2));
+                    shape=(float)Math.exp(-u*3.2f);break;
+                default: // Blob: low bubbling wobble, with a little body on phone speakers.
+                    phase+=TAU*(165+45*(float)Math.sin(TAU*24*t))/RATE;
+                    body=(float)Math.sin(phase)+.35f*(float)Math.sin(phase*2);
+                    shape=(.65f+.35f*(float)Math.cos(TAU*27*t))*(float)Math.exp(-u*2);break;
+            }
+            // Smooth every transient; no hard clicks or abruptly cut waveform tails.
+            filtered+=(body-filtered)*.45f;
+            float attack=Math.min(1,t/.004f),tail=Math.min(1,(lengths[voice]-t)/.014f);
+            v[i]=filtered*shape*(float)(.5-.5*Math.cos(Math.PI*attack))*tail*tail;
         }
-        return render(v);
+        v[0]=v[n-1]=0;
+        short[] pcm=render(v);
+        double energy=0;for(short sample:pcm)energy+=(double)sample*sample;
+        // Match average energy as well as peak: a sustained chirp otherwise overwhelms a tap.
+        float gain=(float)Math.min(KEY_GAIN,2200/Math.sqrt(energy/pcm.length));
+        for(int i=0;i<pcm.length;i++)pcm[i]=(short)(pcm[i]*gain);
+        return pcm;
     }
 
     /**
