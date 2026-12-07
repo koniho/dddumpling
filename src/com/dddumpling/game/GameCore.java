@@ -3885,7 +3885,6 @@ final class GameCore {
     private void die() {
         landBonus.reset();forestCritters.reset();swampFireflies.reset();
         stopCombatSounds();
-        reviewPrompt.pending=false;
         pairSpawnSlots = 0;
         diagnostic("game-over");
         fastEnemyNext = false;
