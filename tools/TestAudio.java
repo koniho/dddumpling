@@ -542,6 +542,23 @@ final class TestAudio extends Check {
             catHashes.add(java.util.Arrays.hashCode(pcm));
         }
         check("all recorded meows are distinct",catHashes.size()==CatMeowRecording.COUNT);
+        group("Soft character keys");
+        java.util.HashSet<Integer> keyHashes=new java.util.HashSet<>();
+        double minKeyRms=Double.MAX_VALUE,maxKeyRms=0;
+        for(int key=0;key<Glyph.COUNT;key++) {
+            short[] pcm=Sfx.build(Sfx.squishId(key));long energy=0;int maxJump=0;
+            for(int i=0;i<pcm.length;i++) {
+                energy+=(long)pcm[i]*pcm[i];
+                if(i>0)maxJump=Math.max(maxJump,Math.abs(pcm[i]-pcm[i-1]));
+            }
+            double rms=Math.sqrt(energy/(double)pcm.length);
+            minKeyRms=Math.min(minKeyRms,rms);maxKeyRms=Math.max(maxKeyRms,rms);
+            keyHashes.add(java.util.Arrays.hashCode(pcm));
+            check("key is brief and click-free "+key,pcm.length>=Sfx.RATE*.06f && pcm.length<=Sfx.RATE*.10f
+                    && pcm[0]==0 && pcm[pcm.length-1]==0 && maxJump<4000);
+        }
+        check("all key characters have distinct sounds",keyHashes.size()==Glyph.COUNT);
+        check("key energy is reasonably matched",maxKeyRms/minKeyRms<1.4 && minKeyRms>500);
         group("audio");
         int peak = (int) (Sfx.PEAK * 32767f);
         boolean allNormalised = true, allClean = true, allSane = true;
@@ -550,7 +567,7 @@ final class TestAudio extends Check {
             int max = 0;
             for (int i = 0; i < pcm.length; i++) max = Math.max(max, Math.abs(pcm[i]));
             // Recorded Ninja swishes and Slime squishes retain their relative levels.
-            if (!Sfx.isCatMeow(id) && !Sfx.isNinjaSwish(id) && !(id>=Sfx.SLIME_SQUISH_0 && id<Sfx.SLIME_SQUISH_0+6) && Math.abs(max - peak) > 2) allNormalised = false;
+            if (!Sfx.isCatMeow(id) && !Sfx.isNinjaSwish(id) && !(id>=Sfx.SLIME_SQUISH_0 && id<Sfx.SLIME_SQUISH_0+6) && (Sfx.isKey(id)?max>peak*Sfx.KEY_GAIN+2:Math.abs(max-peak)>2)) allNormalised = false;
             if (max >= 32767) allClean = false;
             // Roulette ticks intentionally fit between fast icon changes.
             int minimum = id == Sfx.SHUFFLE_BLIP ? Sfx.RATE / 40 : Sfx.RATE / 20;
