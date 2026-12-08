@@ -9,8 +9,8 @@ final class Onboarding extends Draw {
     boolean bossHelp, bossGuide, powerGuide, starGuide, titleGuide, rescueGuide, helpArmed;
     int helpPointer=-1, bossHelpUsed, speechPage;
     GameCore practice, teacher, narrator;
-    GameCore.Enemy word, enemyLesson;
-    boolean ownsTouch, lid, briefing, continueArmed;
+    GameCore.Enemy word, enemyLesson, keyWord;
+    boolean ownsTouch, lid, briefing, continueArmed, keyLesson;
     static final float SCENE_REVEAL=.8f, BUBBLE_OPEN=.14f, SLIME_HINT_DELAY=1.5f;
     float age, success, startY, globAge, companionTravel, sceneWait, bubbleAge, speechX, speechY;
     float slimeHintAge;
@@ -200,8 +200,8 @@ final class Onboarding extends Draw {
     void clear() {
         if(narrator!=null && narrator.sound!=null)narrator.sound.hush();
         narrator=null;
-        cancelTouch();practice=null;word=enemyLesson=null;lesson=step=speech=speechPage=hintKind=0;introduced=0;
-        success=sceneWait=bubbleAge=slimeHintAge=0;briefing=bossHelp=bossGuide=powerGuide=starGuide=titleGuide=rescueGuide=false;
+        cancelTouch();practice=null;word=enemyLesson=keyWord=null;lesson=step=speech=speechPage=hintKind=0;introduced=0;
+        keyLesson=false;success=sceneWait=bubbleAge=slimeHintAge=0;briefing=bossHelp=bossGuide=powerGuide=starGuide=titleGuide=rescueGuide=false;
     }
     void cancelTouch() {
         feedback=0;pointer=-1;ownsTouch=lid=false;
@@ -377,6 +377,9 @@ final class Onboarding extends Draw {
             powerGuide=false;
             if(briefing) { briefing=false;if(c.sound!=null)c.sound.hush();narrator=null; }
         }
+        if(keyWord!=null && (c.powerActive() || c.boss.active() || c.state!=GameCore.PLAY)) {
+            keyWord=null;if(hintKind==WORD_HINT)hintKind=0;
+        }
         if(!briefing && !rescueGuide && practice==null) { powerHint(c);if(!briefing)pickupHint(c,L); }
         rescueHint(c,L);
         if(bossGuide && (!c.boss.fighting() || learned(speech)
@@ -409,7 +412,7 @@ final class Onboarding extends Draw {
             if(sceneWait==0) { briefing=true;narrate(c); }
             return true;
         }
-        if(practice==null) { age+=elapsed;EnemyTutorial.introduce(c,L);if(!briefing)hints(c,L);return briefing; }
+        if(practice==null) { age+=elapsed;EnemyTutorial.introduce(c,L);if(!briefing)hints(c,L);return briefing || waitingForKey(); }
         GameCore q=practice;age+=elapsed;
         if(sceneWait>0) {
             // Only the presentation fades in. Selection, countdowns and rewards stay frozen.
@@ -501,6 +504,7 @@ final class Onboarding extends Draw {
             learn(c,TutorialSpeech.COMPANION);
         }
         if(enemyLesson!=null) { learn(c,speech);clear();return; }
+        if(speech==TutorialSpeech.RETRY)learn(c,TutorialSpeech.RETRY);
         if(bossHelp && nextBossHelp(c))return;
         if(bossHelp)bossGuide=true;
         briefing=false;
@@ -508,16 +512,27 @@ final class Onboarding extends Draw {
         // Acknowledgement resumes play; only a successful action retires the guidance.
     }
     private void complete() { success=1f;boolean touch=ownsTouch;cancelTouch();ownsTouch=touch; }
+    boolean waitingForKey() { return keyWord!=null && keyWord.typeable() && !learned(TutorialSpeech.MATCH); }
+    int guidedKey() { return keyWord!=null && keyWord.typeable()?keyWord.word[keyWord.pos]:-1; }
+    void sequenceReset(GameCore c,GameCore.Enemy reset) {
+        if(teacher!=null || practice!=null || c.powerActive() || !eligible(WRONG_HINT) || learned(TutorialSpeech.RETRY))return;
+        keyWord=reset;hintKind=WRONG_HINT;speech=TutorialSpeech.RETRY;briefing=true;age=0;
+        Pause.release(c);narrate(c);
+    }
     private void hints(GameCore c,Layout L) {
+        if(keyWord!=null && (!keyWord.typeable() || !c.enemies.contains(keyWord))) {
+            keyWord=null;if(hintKind==WORD_HINT)hintKind=0;
+        }
         if(hintKind!=0 || powerGuide || c.powerActive() || rescueGuide || c.state!=GameCore.PLAY || c.stage>4
                 || c.boss.active() || !eligible(SKIPPED))return;
         int bit=0;
-        if(c.misses>0 && eligible(WRONG_HINT)) { bit=WRONG_HINT;speech=TutorialSpeech.RETRY; }
-        else for(GameCore.Enemy e:c.enemies) {
-            if(!e.typeable())continue;
+        for(GameCore.Enemy e:c.enemies) {
+            if(!e.typeable() || e.slideT>0 || e.linkWaiting)continue;
             if(eligible(STACK_HINT) && e.stacked(e.pos)) { bit=STACK_HINT;speech=TutorialSpeech.STACK;break; }
-            if(e.y>L.playTop+L.enemyR*2 && eligible(WORD_HINT)) {
-                bit=WORD_HINT;speech=e.word.length>1?TutorialSpeech.WORD:TutorialSpeech.MATCH;break;
+            if(e.y>L.playTop+L.enemyR*2 && (eligible(WORD_HINT) || keyLesson) && !learned(TutorialSpeech.WORD)) {
+                keyLesson=true;keyWord=e;hintKind=WORD_HINT;
+                speech=learned(TutorialSpeech.MATCH)?TutorialSpeech.WORD:TutorialSpeech.MATCH;
+                age=0;Pause.release(c);narrate(c);return;
             }
         }
         if(bit!=0) { hintKind=bit;briefing=true;age=0;Pause.release(c);narrate(c); }
@@ -676,6 +691,10 @@ final class Onboarding extends Draw {
         if(!o.briefing && o.powerGuide && o.speech==TutorialSpeech.POWER_PICKUP && c.power!=null) {
             float y=c.power.y+(float)Math.sin(c.power.t*3.2f)*L.enemyR*.22f;
             Renderer.touchHint(p,c.power.x,y,L.keyR*.65f,1f,.85f,o.age);
+        }
+        if(!o.briefing && o.practice==null && o.guidedKey()>=0) {
+            int key=o.guidedKey();
+            Renderer.touchHint(p,c.keyX(L,key),c.keyY(L,key),L.keyR*.65f,1f,.85f,o.age);
         }
         if(o.movingCompanion(c))TutorialSpeech.companion(p,c,L);
         if(o.practice!=null || o.briefing || o.hintKind!=0 || o.bossGuide || o.powerGuide || o.starGuide || o.titleGuide || o.rescueGuide) {

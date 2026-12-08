@@ -2411,7 +2411,8 @@ final class GameCore {
 
     /** Player pressed key {@code g}. Returns true when it advanced a word. */
     boolean tapKey(int g, Layout L) {
-        if (paused || onboarding.rescueGuide || timeAttack.versus.active(this)) return false;
+        if (paused || onboarding.rescueGuide || onboarding.briefing && onboarding.speech==TutorialSpeech.RETRY
+                || timeAttack.versus.active(this)) return false;
         if (boss.kind == Boss.SLIME && boss.slimeKeyLock > 0f
                 && Roster.active(playRosterFull(), g)) {
             boss.slimeBlobPulse[g] = 0.15f;
@@ -2481,6 +2482,7 @@ final class GameCore {
             // re-engaging is a deliberate press, so the next press is free to pick whatever
             // word is now most urgent instead of being stuck on this one.
             Enemy missed = target;
+            boolean resetSequence=missed.swampKind!=SwampEnemies.DIVE && (missed.pos>0 || missed.done>0);
             if(missed.swampKind!=SwampEnemies.DIVE) {
                 missed.pos = 0;
                 missed.done = 0;
@@ -2493,10 +2495,12 @@ final class GameCore {
             target = null;
             caretOwner = null;
             miss(g);
+            if(resetSequence)onboarding.sequenceReset(this,missed);
             return false;
         }
 
         Enemy e = target;
+        if(onboarding.keyWord!=null)onboarding.keyWord=e;
         if (flurry() && e.link != null && e.link.linkWaiting && e.link.linkButton == g) {
             if (sound != null) sound.wrong();
             target = null;
@@ -2517,6 +2521,7 @@ final class GameCore {
             else sound.squish(lit, pressesLeft(e, struck));
         }
         e.done++;
+        onboarding.learn(this,TutorialSpeech.MATCH);
         if(flurry())onboarding.learn(this,TutorialSpeech.POWER_FLURRY);
         if (e.done >= e.need[struck]) {
             if(e.stacked(struck))onboarding.learn(this,TutorialSpeech.STACK);
@@ -2544,7 +2549,6 @@ final class GameCore {
             onboarding.learn(this,TutorialSpeech.DANGER);
             if(e.word.length>1) {
                 onboarding.learn(this,TutorialSpeech.WORD);
-                onboarding.learn(this,TutorialSpeech.RETRY);
             }
             e.dying = true;
             e.deathT = 0;
