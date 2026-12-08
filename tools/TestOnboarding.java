@@ -140,10 +140,8 @@ final class TestOnboarding extends Check {
             restored.update(DT,L);
             check("chosen companion guides live play",restored.spawnTimer<spawn && restored.companion.who==who);
             restored.toTitle();finish(restored,L);
-            check("first accessory celebrates before the case tour",restored.wardrobe.screen.reward);
-            restored.wardrobe.screen.back(restored);finish(restored,L);
-            check("case guidance follows a deferred accessory try-on",!Starter.hideCase(restored)
-                    && restored.onboarding.titleGuide && restored.onboarding.speech==TutorialSpeech.DISPLAY_CASE);
+            check("first earn has no accessory popup or case lesson",!restored.wardrobe.screen.open
+                    && !restored.onboarding.collectionPending(restored));
             restored.onboarding.reset(restored);restored.beginStart();
             check("tutorial reset with a collection grants no starter",!restored.starter.open && store.collectTotal==1);
         }
@@ -435,8 +433,8 @@ final class TestOnboarding extends Check {
         check("empty collection does not open title guidance",!c.onboarding.titleGuide);
         check("fresh Slime Hills scene needs no discovery or swipe lesson",LandPicker.visible(c)
                 && c.landChoice==0 && c.landSeen==0 && LandDiscovery.next(c)<0 && !c.onboarding.briefing);
-        c.collected=store.collected=1L<<3;c.time=2;c.update(DT,L);
-        check("first collected dumpling introduces display case on title",c.onboarding.titleGuide
+        c.collected=store.collected=1L<<3;c.collectTotal=store.collectTotal=2;c.time=2;c.update(DT,L);
+        check("second squishy earn introduces display case on title",c.onboarding.titleGuide
                 && c.onboarding.briefing && c.onboarding.speech==TutorialSpeech.DISPLAY_CASE);
         acknowledge(c,L);c.openCase();
         for(int i=0;i<90 && !c.onboarding.briefing;i++)c.update(DT,L);
@@ -460,7 +458,7 @@ final class TestOnboarding extends Check {
     }
     private static void titleGuidanceOrder(Layout L) {
         Mem store=new Mem();GameCore c=fresh(L,store);Ear ear=new Ear();c.sound=ear;
-        c.collected=store.collected=Collect.add(1L,Collect.BOSS_FIRST);c.landSeen=2;c.toTitle();
+        c.collected=store.collected=Collect.add(1L,Collect.BOSS_FIRST);c.collectTotal=store.collectTotal=2;c.landSeen=2;c.toTitle();
         c.time=2;c.update(DT,L);
         check("display case wins when both title lessons are ready",c.onboarding.briefing
                 && c.onboarding.speech==TutorialSpeech.DISPLAY_CASE);

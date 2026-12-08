@@ -7,6 +7,47 @@ final class Wardrobe {
     final boolean[] owned=new boolean[Accessories.COUNT];
     final long[][] outfits=new long[Collect.COUNT][Accessories.SLOTS];
     long revision=-1;
+    int noticeItem=-1;
+    float noticeLeft,noticeReady;
+    static final String[] FOUND={"We found a hat!","We found some shades!","We found some boots!","We found a mask!","We found some flair!"};
+    boolean noticeSafe(GameCore c) {
+        if(c.paused || c.settingsOpen || c.townOpen || c.cloudUi.open || screen.open || c.storyOpen()
+                || c.caseOpen || c.highScoreScreen.open || c.releaseNotes.open || c.updatePrompt.open
+                || c.onboarding.briefing || c.onboarding.practice!=null || c.onboarding.titleGuide
+                || c.onboarding.speaking(c) || c.starting() || c.returnFade>0 || c.homeT>0)return false;
+        if(c.state==GameCore.OVER)return !c.dying() && (!c.survival.active || !c.survival.reward.pending);
+        if(c.survival.active || c.timeAttack.active)return false;
+        if(c.state==GameCore.TITLE)return c.time>Onboarding.SCENE_REVEAL && !Starter.hideCase(c);
+        return c.state==GameCore.BONUS && (c.bonusParading() && c.paradeProgress()>=Parade.JOIN_END
+                || c.bossReward && c.time>2.5f || c.bonusStatus());
+    }
+    void updateNotice(GameCore c,float elapsed) {
+        if(noticeItem>=0 && !owned[noticeItem]) {noticeItem=-1;noticeLeft=noticeReady=0;}
+        if(!noticeSafe(c)) {noticeReady=0;return;}
+        float dt=Math.max(0,Math.min(.1f,elapsed));
+        if(noticeItem>=0) {
+            noticeLeft=Math.max(0,noticeLeft-dt);
+            if(noticeLeft==0) {
+                java.util.ArrayList<String> keys=new java.util.ArrayList<>();
+                for(int i=0;i<Accessories.COUNT;i++)if(owned[i] && Accessories.slot(i)==Accessories.slot(noticeItem))
+                    keys.add(Accessories.key("seen",i));
+                long[] values=new long[keys.size()];java.util.Arrays.fill(values,1);
+                if(c.progress.accessories(keys.toArray(new String[0]),values,false))noticeItem=-1;
+            }
+            return;
+        }
+        noticeReady+=dt;if(noticeReady<.6f)return;
+        int item=pending(c);if(item<0)return;
+        noticeItem=item;noticeLeft=2.5f;noticeReady=0;
+        if(c.sound!=null)c.sound.explain(FOUND[Accessories.slot(item)]);
+    }
+    void drawNotice(Painter p,GameCore c,Layout L) {
+        if(noticeItem<0 || !noticeSafe(c))return;
+        float s=L.unit,y=L.deckTop-s*3.8f;
+        p.fillPoly(Draw.pill(L.w*.5f,y,L.w*.43f,s*1.15f,16),0xF0302944);
+        AccessoryArt.item(p,noticeItem,L.w*.12f,y,s*.8f,c.clock);
+        p.text(FOUND[Accessories.slot(noticeItem)],L.w*.55f,y+s*.25f,Draw.type(s*.64f),Draw.GOLD,Painter.CENTER,true);
+    }
     final WardrobeScreen screen=new WardrobeScreen();
     static String outfitKey(int who,int slot) {
         return "accessory_outfit_"+Collect.progressKey(who)+"_"+SLOT_ID[slot];

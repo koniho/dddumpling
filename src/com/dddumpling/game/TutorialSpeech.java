@@ -36,7 +36,7 @@ final class TutorialSpeech extends Draw {
         {"A GLOWING PICKUP!", "TAP IT TO COLLECT!"},
         {"STEAMER TIME!", "COLLECT DUMPLINGS!"},
         {"YOUR DUMPLINGS!", "OPEN THEIR CASE!"},
-        {"TAP YOUR DUMPLING!", "DISCOVER ITS STORY!"},
+        {"MEET YOUR SQUISHY!", "STORIES AND DRESS-UP!"},
         {"YOUR FIRST FRIEND!", "LET'S PLAY TOGETHER!"},
         {"NEW LANDS!", "SWIPE TO CHOOSE!"},
         {"SWIPE, THEN SQUISH!", "WATCH HIS EYES!"},
@@ -78,7 +78,7 @@ final class TutorialSpeech extends Draw {
         if(message==POWER_TEAM)return "Team Squish! Tap matching keys to aim me!";
         if(message==MINIGAMES)return "Between each stage, you'll play a minigame! You can win dumplings! Steamer is one of these minigames. Let's free a dumpling!";
         if(message==DISPLAY_CASE)return "Your friends live here! Tap the case to visit them!";
-        if(message==STORIES)return "Tap a dumpling to read or hear its story!";
+        if(message==STORIES)return "Tap a squishy to hear its story and dress it up! Tap an accessory to put it on.";
         if(message==RESCUE)return "Swipe up from the glowing bar to push squishies back. Once per stage.";
         if(message==STARS)return "Slide left and right to steer your dumpling. Catch every star to win a new dumpling.";
         if(message==LEAN)return "Cart Rush is starting! Slide left and right to steer. Stay in the green and help your cart reach the finish!";

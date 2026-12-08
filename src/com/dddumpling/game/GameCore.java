@@ -2936,6 +2936,7 @@ final class GameCore {
         leaderboardUi.update(this);
         leaderboardNotice.update(this,elapsed);
         wardrobe.refresh(this);
+        wardrobe.updateNotice(this,elapsed);
         starPickups = 0;
         starBlastHaptic = 0;
         bossDeathHaptic = 0;
