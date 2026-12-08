@@ -129,7 +129,7 @@ final class Renderer extends Draw {
         if(c.state==GameCore.PLAY && c.ninja())c.ninjaSlashes.draw(p,L);
         if(c.state!=GameCore.TITLE)deckShade(p,c,L,hurt,gone);
         p.save();p.translate(0,c.starter.keyOffset(L));
-        if (!(c.state == GameCore.BONUS && c.starBonus)) keys(p, c, L);
+        if (c.state != GameCore.BONUS) keys(p, c, L);
         p.restore();
         p.restore();
 

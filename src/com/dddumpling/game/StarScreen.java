@@ -86,7 +86,7 @@ final class StarScreen extends Draw {
     static void draw(Painter p, GameCore c, Layout L) {
         StarPath q = c.stars;
         float fade = sceneFade(c);
-        Screens.scrim(p, L, (int) (175 * fade));
+        Screens.bonusScrim(p, c, L, (int) (175 * fade));
         // The grab beat's gold rim, redrawn here because the shared one goes on under the scrim,
         // which is dark enough to swallow it whole. Clamped: a ninja beat from the wave that opened
         // this interlude can still be running, and it is three times as long.
