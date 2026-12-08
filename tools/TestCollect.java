@@ -286,6 +286,7 @@ final class TestCollect extends Check {
         for (int award = 0; award < 180; award++) {
             long beforeOwned = counted.collected;
             int beforeScore = counted.score;
+            int selected=counted.caseIndex;
             counted.caseSlide = counted.caseSlideY = 0.4f;
             counted.caseFreePan = true;
             counted.cubeUnlocked = award >= 120;
@@ -295,7 +296,8 @@ final class TestCollect extends Check {
             else Interlude.awardBossPrize(counted, award % Boss.COUNT);
             sharedAwards &= counted.prizeNew == !Collect.has(beforeOwned, counted.prize)
                     && counted.score == beforeScore + (counted.prizeNew ? 0 : GameCore.DUPE_BONUS)
-                    && counted.caseIndex == counted.prize && !counted.caseFreePan
+                    && counted.caseIndex == (Collect.has(beforeOwned,selected)?selected:counted.prize)
+                    && new GameCore(countsStore,918L).caseIndex==counted.caseIndex && !counted.caseFreePan
                     && counted.caseSlide == 0f && counted.caseSlideY == 0f
                     && Collect.has(counted.roundPrizes, counted.prize);
             expectedCounts[counted.prize]++;
@@ -304,7 +306,7 @@ final class TestCollect extends Check {
         }
         check("every steamer, star, cube and boss award increments only its own count", exactCounts);
         check("duplicates and first discoveries persist their counts immediately", immediateCounts);
-        check("all reward sources share duplicate bonuses, run tracking and display focus", sharedAwards);
+        check("all reward sources share duplicate bonuses, run tracking and preserve the selected squishy", sharedAwards);
         check("all award sources increment the overall collection total", counted.collectTotal == 180);
         GameCore restoredCounts = new GameCore(countsStore, 919L);
         check("per-character counts survive app recreation",
