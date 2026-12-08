@@ -39,7 +39,7 @@ final class TutorialSpeech extends Draw {
         {"TAP YOUR DUMPLING!", "DISCOVER ITS STORY!"},
         {"YOUR FIRST FRIEND!", "LET'S PLAY TOGETHER!"},
         {"NEW LANDS!", "SWIPE TO CHOOSE!"},
-        {"PARRY, THEN TAP!", "WATCH HIS EYES!"},
+        {"SWIPE, THEN SQUISH!", "WATCH HIS EYES!"},
         {"RUSHING STARS!", "TAP THEIR MATCHING KEYS!"},
         {"TAP CAT TWICE!", "THEN TRACE SHAPE!"},
         {"LEFT, RIGHT, REPEAT!", "TAP THE PAIR FAST!"},
@@ -65,7 +65,7 @@ final class TutorialSpeech extends Draw {
         if(message==CAT_RUSH)return "Tap matching keys to stop his rushing stars.";
         if(message==CAT_TAPS)return "Tap Rainbow Cat twice, then trace the shape to catch him in a net. As the cat takes damage, the shape changes!";
         if(message==CAT_PROMPT)return "One key for each hand! Alternate left and right as fast as you can before the cat escapes!";
-        if(message==ALLIGATOR)return "Swipe to parry, then tap while "+Skins.bossTitle(skin,Boss.ALLIGATOR)+" is dizzy. Watch his eyes narrow, then stop before his guard returns! Four parry-and-hit rounds make him dizzy for longer. Taking damage resets your streak.";
+        if(message==ALLIGATOR)return "Follow the arrow to swipe and block the attack. Tap matching keys while "+Skins.bossTitle(skin,Boss.ALLIGATOR)+" is dizzy. Watch his eyes narrow, then stop before his guard returns! Four parry-and-hit rounds make him dizzy for longer. Taking damage resets your streak.";
         if(message==LANDS)return "New lands! Swipe to choose where your next run starts.";
         if(message==COMPANION)return "I'm your first squishy! I'll stay by your keys. I'll show you how to play as we go. Let's find more friends!";
         if(message==POWER_FLURRY)return "Flurry! Tap any key to clear the falling faces.";

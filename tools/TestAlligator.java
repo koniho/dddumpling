@@ -421,7 +421,7 @@ final class TestAlligator extends Check {
         c=fight(L);a=c.boss.alligator;
         check("first defense round has explicit guide",a.showGuide());
         for(int n=0;n<Alligator.ROUNDS_FOR_DAZE-1;n++)exchange(c,L);
-        advance(c,L,Alligator.OPEN+.04f);a.next=2;a.timer=0;a.tailPosition=a.tailSide=1;exchange(c,L);
+        advance(c,L,Alligator.INTRO_OPEN+.04f);a.next=2;a.timer=0;a.tailPosition=a.tailSide=1;exchange(c,L);
         check("first daze retires the guide",a.dazes==1 && !a.showGuide());
         check("daze keeps blocked tail for its recoil",a.limb==2 && a.blocked && a.recoil>0);
         float before=a.tailPosition;advance(c,L,a.recoil+.04f);
@@ -636,26 +636,30 @@ final class TestAlligator extends Check {
     static void parryOpenings(Layout L) {
         group("gator parry-and-punish rhythm");
         GameCore c=fight(L);Alligator a=c.boss.alligator;float hp=c.boss.hp;
-        block(c,L);check("one parry opens a short attack window",a.daze==Alligator.OPEN && c.boss.open() && a.roundStreak==0);
+        block(c,L);check("one parry opens a short attack window",a.daze==Alligator.INTRO_OPEN && c.boss.open() && a.roundStreak==0);
         float left=a.daze;c.paused=true;c.update(.2f,L);c.paused=false;
         check("pause preserves the short opening",a.daze==left);
-        advance(c,L,Alligator.OPEN+.01f);
+        advance(c,L,Alligator.INTRO_OPEN+.01f);
         check("unused opening gives no exchange credit",!c.boss.open() && a.roundStreak==0 && c.boss.hp==hp && a.closing>0);
         block(c,L);c.boss.press(0,c.rnd,L);c.boss.press(1,c.rnd,L);c.boss.press(2,c.rnd,L);
         check("extra short-window hits only count one round",a.roundStreak==1 && !a.longWindow && c.boss.hp==hp-3);
-        advance(c,L,Alligator.OPEN+.01f);float after=c.boss.hp;
+        advance(c,L,Alligator.INTRO_OPEN+.01f);float after=c.boss.hp;
         c.boss.press(0,c.rnd,L);c.boss.press(1,c.rnd,L);
         check("continuing after the window queues one counter",a.retaliation>0 && a.pendingShots==1 && c.boss.hp==after);
         advance(c,L,1.2f);
         check("late hits produce one defendable projectile",c.boss.boltCount()==1);
         c=fight(L);a=c.boss.alligator;
-        for(int n=0;n<3;n++) {exchange(c,L);advance(c,L,Alligator.OPEN+.01f);}
+        for(int n=0;n<3;n++) {exchange(c,L);advance(c,L,Alligator.INTRO_OPEN+.01f);}
         check("three completed exchanges keep their progress",a.roundStreak==3 && !a.longWindow);
         block(c,L);check("fourth parry alone is still short",!a.longWindow && a.roundStreak==3);
         c.boss.press(0,c.rnd,L);
         check("fourth follow-up hit earns the full long opening",a.longWindow && a.daze==Alligator.DAZE && a.dazes==1);
         advance(c,L,Alligator.DAZE+.01f);
         check("finishing long opening starts a fresh exchange cycle",a.roundStreak==0 && !a.longWindow && !c.boss.open());
+        block(c,L);
+        check("after the first long daze parries use the original window",a.daze==Alligator.OPEN);
+        a.reset();
+        check("a fresh encounter restores introductory timing",a.dazes==0);
         c.boss.leave();check("leaving clears window and guard-return state",a.daze==0 && a.closing==0 && !a.windowHit && !a.longWindow);
     }
     static void closingEyes(Layout L) {
@@ -663,7 +667,7 @@ final class TestAlligator extends Check {
         GameCore c=fight(L);Alligator a=c.boss.alligator;
         block(c,L);
         check("fresh opening has no guard hint",!a.guardReturning(c.boss));
-        advance(c,L,Alligator.OPEN-Alligator.GUARD_TELL+.03f);
+        advance(c,L,Alligator.INTRO_OPEN-Alligator.GUARD_TELL+.03f);
         c.boss.press(0,c.rnd,L);
         check("closing eyes remain readable through a last hit",a.guardReturning(c.boss)
                 && a.mood(c.boss)==Alligator.GUARD_EYES && c.boss.hurt>0);
@@ -698,7 +702,7 @@ final class TestAlligator extends Check {
         check("actual player damage breaks the streak immediately",a.roundStreak==0 && a.windowDamaged && c.lives==2 && !a.longWindow);
         c.boss.press(3,c.rnd,L);
         check("more hits cannot recover a damaged round",a.roundStreak==0 && !a.longWindow);
-        advance(c,L,Alligator.OPEN+.01f);
+        advance(c,L,Alligator.INTRO_OPEN+.01f);
         c.boss.press(0,c.rnd,L);
         check("a blocked key cannot earn a round",a.roundStreak==0 && a.pendingShots==1);
         // Both unblocked limbs and counter projectiles reach the shared damage hook.
@@ -710,7 +714,7 @@ final class TestAlligator extends Check {
         }
         c=fight(L);a=c.boss.alligator;
         for(int n=0;n<3;n++)exchange(c,L);
-        c.takeHit(L.w*.5f,L);advance(c,L,Alligator.OPEN+.02f);
+        c.takeHit(L.w*.5f,L);advance(c,L,Alligator.INTRO_OPEN+.02f);
         block(c,L);c.takeHit(L.w*.5f,L);
         c.boss.press(0,c.rnd,L);
         check("damage before the first hit also invalidates the round",a.roundStreak==0 && !a.longWindow);
