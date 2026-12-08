@@ -4,6 +4,7 @@ package com.dddumpling.game;
 final class Onboarding extends Draw {
     static final int CORE=1, STEAMER=2, STARS=4, CART=8, MINE=16, SLIME=32,
             SKIPPED=64, WORD_HINT=128, WRONG_HINT=256, STACK_HINT=512;
+    static final int DIVIDE_PENDING=1<<23;
     int saved, savedPowers, lesson, step, pointer=-1, speech, hintKind, speechPointer=-1;
     long introduced;
     boolean bossHelp, bossGuide, powerGuide, starGuide, titleGuide, rescueGuide, helpArmed;
@@ -17,7 +18,7 @@ final class Onboarding extends Draw {
 
     // Preserve the original ten lesson bits; successful actions have independent durable bits.
     private static boolean extraMessage(int message) {
-        return message>=TutorialSpeech.POWER_FLURRY && message<=TutorialSpeech.ACCESSORY;
+        return message>=TutorialSpeech.POWER_FLURRY && message<=TutorialSpeech.DIVIDE_TAPS;
     }
     private static int extraBit(int message) {
         // Bit 8 is the persisted first-companion introduction pending flag.
@@ -32,6 +33,7 @@ final class Onboarding extends Draw {
         if(teacher!=null) { teacher.onboarding.learn(teacher,message);return; }
         if(learned(message))return;
         c.diagnostic("tutorial-learn "+message);
+        if(message==TutorialSpeech.DIVIDE_TAPS)savedPowers&=~DIVIDE_PENDING;
         if(extraMessage(message))savedPowers|=extraBit(message);
         else saved|=1<<(message+9);
         if(message==TutorialSpeech.DANGER)saved|=WORD_HINT;
@@ -357,6 +359,16 @@ final class Onboarding extends Draw {
         word.baseX=L.w*.5f;word.y=L.playTop+(L.dangerY-L.playTop)*.45f;
         q.enemies.add(word);
     }
+    void divideDamaged(GameCore c) {
+        if(c.boss.kind!=Boss.SPLITTER || !c.boss.fighting() || learned(TutorialSpeech.DIVIDE_TAPS))return;
+        savedPowers|=DIVIDE_PENDING;save(c);
+    }
+    private void divideHint(GameCore c) {
+        if((savedPowers&DIVIDE_PENDING)==0 || learned(TutorialSpeech.DIVIDE_TAPS)
+                || c.state!=GameCore.PLAY || c.lives<=0 || c.boss.kind!=Boss.SPLITTER || !c.boss.fighting()
+                || briefing || practice!=null || rescueGuide)return;
+        clear();speech=TutorialSpeech.DIVIDE_TAPS;briefing=true;Pause.release(c);narrate(c);
+    }
     boolean update(GameCore c,float dt,float elapsed,Layout L) {
         if(c.state==GameCore.TITLE && teacher==null)return titleUpdate(c,elapsed,L);
         if(c.state!=GameCore.PLAY && c.state!=GameCore.BONUS) { clear();companionTravel=0;return false; }
@@ -385,6 +397,7 @@ final class Onboarding extends Draw {
         if(bossGuide && (!c.boss.fighting() || learned(speech)
                 || speech==TutorialSpeech.GLOB && !c.boss.hasGlob()))bossGuide=false;
         slimeGlobHint(c,elapsed);
+        divideHint(c);
         moveCompanion(c,elapsed);
         if(briefing || rescueGuide) {
             if(practice!=null) {
@@ -504,6 +517,7 @@ final class Onboarding extends Draw {
             learn(c,TutorialSpeech.COMPANION);
         }
         if(enemyLesson!=null) { learn(c,speech);clear();return; }
+        if(speech==TutorialSpeech.DIVIDE_TAPS) {learn(c,speech);clear();return;}
         if(speech==TutorialSpeech.RETRY)learn(c,TutorialSpeech.RETRY);
         if(bossHelp && nextBossHelp(c))return;
         if(bossHelp)bossGuide=true;
@@ -691,6 +705,10 @@ final class Onboarding extends Draw {
         if(!o.briefing && o.powerGuide && o.speech==TutorialSpeech.POWER_PICKUP && c.power!=null) {
             float y=c.power.y+(float)Math.sin(c.power.t*3.2f)*L.enemyR*.22f;
             Renderer.touchHint(p,c.power.x,y,L.keyR*.65f,1f,.85f,o.age);
+        }
+        if(o.briefing && o.speech==TutorialSpeech.DIVIDE_TAPS) {
+            int key=Roster.at(c.playRosterFull(),(int)(o.age*4)%Roster.count(c.playRosterFull()));
+            Renderer.touchHint(p,c.keyX(L,key),c.keyY(L,key),L.keyR*.65f,1f,.85f,o.age);
         }
         if(!o.briefing && o.practice==null && o.guidedKey()>=0) {
             int key=o.guidedKey();

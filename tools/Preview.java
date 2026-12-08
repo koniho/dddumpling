@@ -3834,6 +3834,11 @@ final class Preview {
             intro.boss.update(DT,L,intro.rnd);
             shot(dir,"266-octo-window-three-seconds",intro,L,w,h,ss);
         }
+        if(wanted("267-divide-hint")) {
+            GameCore hint=toBoss(L,Boss.SPLITTER,267,true);hint.stageBanner=0;
+            hint.onboarding.savedPowers&=~(1<<22);hint.takeHit(L.w*.5f,L);step(hint,L,.8f);
+            shot(dir,"267-divide-hint",hint,L,w,h,ss);
+        }
         GameCore defeatedOcto = toBoss(L, Boss.OCTOPUS, 538L, true);
         defeatedOcto.boss.hp = 1f;
         defeatedOcto.boss.octoVulnerableArm = 3; defeatedOcto.boss.held = -3;

@@ -258,7 +258,35 @@ final class TestOnboarding extends Check {
         c.update(Starter.EXIT,L);
         check("launch handoff neither repeats nor stops unrelated speech",ear.explanations==2 && ear.hushes==hushes+1);
     }
+    private static void divideDamageHint(Layout L) {
+        GameCore c=TestBoss.enterBoss(L,Boss.SPLITTER,267);c.onboarding.savedPowers&=~(1<<22);
+        c.tapKey(5,L);c.update(DT,L);
+        check("wrong Divide tap alone does not queue lesson",(c.onboarding.savedPowers&Onboarding.DIVIDE_PENDING)==0);
+        c.takeHit(L.w*.5f,L);c.update(DT,L);
+        check("first Divide damage opens rapid-tapping lesson",c.onboarding.briefing && c.onboarding.speech==TutorialSpeech.DIVIDE_TAPS);
+        float clock=c.clock,age=c.boss.age;int lives=c.lives;
+        for(int i=0;i<120;i++)c.update(DT,L);
+        check("Divide explanation freezes combat",c.clock==clock && c.boss.age==age && c.lives==lives);
+        acknowledge(c,L);
+        check("acknowledgement persists and clears pending",new GameCore(c.store,1).onboarding.learned(TutorialSpeech.DIVIDE_TAPS)
+                && (c.onboarding.savedPowers&Onboarding.DIVIDE_PENDING)==0);
+        c.takeHit(L.w*.5f,L);c.update(DT,L);
+        check("later damage does not repeat explanation",!c.onboarding.briefing);
+        c=TestBoss.enterBoss(L,Boss.SPLITTER,268);c.onboarding.savedPowers&=~(1<<22);c.lives=1;
+        c.takeHit(L.w*.5f,L);c.update(DT,L);
+        check("fatal first hit preserves death and pending hint",c.state==GameCore.OVER && !c.onboarding.briefing
+                && (c.onboarding.savedPowers&Onboarding.DIVIDE_PENDING)!=0);
+        GameCore loaded=new GameCore(c.store,1);loaded.startGame();loaded.boss.begin(Boss.SPLITTER,10,loaded.rnd);
+        for(int i=0;i<600 && !loaded.onboarding.briefing;i++)loaded.update(DT,L);
+        check("pending damage lesson survives restart",loaded.onboarding.speech==TutorialSpeech.DIVIDE_TAPS && loaded.onboarding.briefing);
+        loaded.onboarding.skip(loaded);
+        check("skipping retires only Divide strategy",loaded.onboarding.learned(TutorialSpeech.DIVIDE_TAPS));
+        loaded.onboarding.reset(loaded);
+        check("tutorial reset restores Divide strategy",!loaded.onboarding.learned(TutorialSpeech.DIVIDE_TAPS)
+                && (loaded.onboarding.savedPowers&Onboarding.DIVIDE_PENDING)==0);
+    }
     static void all(Layout L) {
+        divideDamageHint(L);
         titleKeyHint(L);
         starter(L);
         starterPreview(L);

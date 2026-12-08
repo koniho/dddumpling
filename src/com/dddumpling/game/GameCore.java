@@ -2411,7 +2411,7 @@ final class GameCore {
 
     /** Player pressed key {@code g}. Returns true when it advanced a word. */
     boolean tapKey(int g, Layout L) {
-        if (paused || onboarding.rescueGuide || onboarding.briefing && onboarding.speech==TutorialSpeech.RETRY
+        if (paused || onboarding.rescueGuide || onboarding.briefing && (onboarding.speech==TutorialSpeech.RETRY || onboarding.speech==TutorialSpeech.DIVIDE_TAPS)
                 || timeAttack.versus.active(this)) return false;
         if (boss.kind == Boss.SLIME && boss.slimeKeyLock > 0f
                 && Roster.active(playRosterFull(), g)) {
@@ -3857,6 +3857,7 @@ final class GameCore {
     }
 
     void takeHit(float px, Layout L) {
+        onboarding.divideDamaged(this);
         if(boss.kind==Boss.ALLIGATOR && boss.fighting())boss.alligator.playerDamaged();
         timeAttack.damaged();
         companion.react(RunCompanion.DAMAGE,1f);
