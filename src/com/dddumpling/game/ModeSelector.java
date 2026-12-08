@@ -62,7 +62,6 @@ final class ModeSelector extends Draw {
     int hit(GameCore c,Layout L,float x,float y) {
         if(TitleStart.hit(c,L,x,y))return FIRST_START;
         int bossHit=c.timeAttack.hit(c,L,x,y);if(bossHit!=0)return bossHit;
-        if(TitleTour.active(c) && c.onboarding.speech!=TutorialSpeech.MODES)return 0;
         if(!visible(c) || x<L.padL || x>L.w-L.padR)return 0;
         if(Math.abs(y-y(L))<=L.unit*(selected==TIME_ATTACK?2.7f:2f))
             return x<L.w*.11f?1:x>L.w*.89f?3:2;
@@ -71,7 +70,6 @@ final class ModeSelector extends Draw {
         return 0;
     }
     void select(GameCore c,int next,int direction) {
-        if(TitleTour.active(c) && c.onboarding.speech!=TutorialSpeech.MODES)return;
         if(!visible(c) || c.landTravelFrom>=0 || next<0 || next>=NAMES.length || next==selected)return;
         change(c,next,direction);
     }
@@ -100,7 +98,6 @@ final class ModeSelector extends Draw {
         if(c.sound!=null)c.sound.uiBloop();
     }
     boolean allowStart(GameCore c) {
-        if(TitleTour.active(c))return false;
         if(playable(c))return true;
         reject(c);return false;
     }

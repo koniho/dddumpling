@@ -181,12 +181,17 @@ final class TestHighScores extends Check {
         c.time=0f;float low=HighScoreScreen.titleTextScale(c);int lowColor=HighScoreScreen.titleTextColor(c);
         c.time=(float)Math.PI/3.5f;
         check("title text pulses in scale and color",HighScoreScreen.titleTextScale(c)>low && HighScoreScreen.titleTextColor(c)!=lowColor);
+        check("record run uses approved high-score copy",HighScoreScreen.attentionCaption(c).equals("New high score!"));
         check("completed run calls attention on returning to title",c.highScores.unread && c.state==GameCore.TITLE);
         advance(c,L,GameCore.ROSTER_SCENE_TIME+.1f);
         c.highScoreScreen.show(c);c.highScoreScreen.update(HighScoreScreen.ENTRY_TIME);
         check("viewing scores acknowledges attention",c.highScoreScreen.open && !c.highScores.unread);
         c.highScoreScreen.back(c);c.startGame();c.score=1;c.highScores.finish(c);c.toTitle();
         check("lower scoring run also calls attention",c.highScores.unread);
+        check("ordinary run uses neutral caption",HighScoreScreen.attentionCaption(c).equals("View your run"));
+        c.cloudUi.reduceMotion=true;c.time=0;float stable=HighScoreScreen.titleTextScale(c);c.time=1;
+        check("reduced motion keeps score highlight static",HighScoreScreen.titleTextScale(c)==stable);
+        c.cloudUi.reduceMotion=false;
         c.startGame();check("starting next run clears attention",!c.highScores.unread);
     }
     private static void onePage(Layout L) {

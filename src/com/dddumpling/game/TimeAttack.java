@@ -118,6 +118,7 @@ final class TimeAttack extends Draw {
         if(!active || finished)return;
         snapshot(c,success,true);
         versus.clear();finished=true;won=success;
+        c.onboarding.newMenuVisit(c);
         if(success && challenge==ALL && cleared==Boss.COUNT) c.progress.gauntletComplete();
         long duration=millis();
         TimeAttackHistory history=histories[profile][challenge];

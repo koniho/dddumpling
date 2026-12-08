@@ -4,7 +4,9 @@ package com.dddumpling.game;
 final class Onboarding extends Draw {
     static final int CORE=1, STEAMER=2, STARS=4, CART=8, MINE=16, SLIME=32,
             SKIPPED=64, WORD_HINT=128, WRONG_HINT=256, STACK_HINT=512;
-    static final int DIVIDE_PENDING=1<<23;
+    // Power-tutorial bits 23-25 are scheduling flags, not message completion bits.
+    static final int DIVIDE_PENDING=1<<23, MENU_USED=1<<24, COLLECTION_OFFERED=1<<25;
+    int menuTopic;
     int saved, savedPowers, lesson, step, pointer=-1, speech, hintKind, speechPointer=-1;
     long introduced;
     boolean bossHelp, bossGuide, powerGuide, starGuide, titleGuide, rescueGuide, helpArmed;
@@ -196,7 +198,7 @@ final class Onboarding extends Draw {
         if(c.store!=null) { c.store.saveTutorials(saved);c.store.savePowerTutorials(savedPowers); }
     }
     void reset(GameCore c) {
-        clear();saved=savedPowers=bossHelpUsed=0;companionTravel=0;
+        clear();menuTopic=0;saved=savedPowers=bossHelpUsed=0;companionTravel=0;
         save(c);
     }
     void clear() {
@@ -242,8 +244,9 @@ final class Onboarding extends Draw {
             return new int[]{TutorialSpeech.MATCH,TutorialSpeech.WORD,TutorialSpeech.DANGER,TutorialSpeech.RETRY};
         if(speech==TutorialSpeech.DISPLAY_CASE || speech==TutorialSpeech.STORIES)
             return new int[]{TutorialSpeech.DISPLAY_CASE,TutorialSpeech.STORIES};
-        if(speech>=TutorialSpeech.SCORES && speech<=TutorialSpeech.MODES)
-            return new int[]{TutorialSpeech.SCORES,TutorialSpeech.SCORE_DETAILS,TutorialSpeech.MODES};
+        if(speech==TutorialSpeech.SCORES || speech==TutorialSpeech.SCORE_DETAILS)
+            return new int[]{TutorialSpeech.SCORES,TutorialSpeech.SCORE_DETAILS};
+        if(speech==TutorialSpeech.MODES)return new int[]{TutorialSpeech.MODES};
         return speech==0?new int[0]:new int[]{speech};
     }
     void begin(GameCore c,int which,Layout L) {
@@ -310,6 +313,18 @@ final class Onboarding extends Draw {
     boolean collectionPending(GameCore c) {
         return c.collected!=0 && !learned(TutorialSpeech.STORIES);
     }
+    void newMenuVisit(GameCore c) {
+        menuTopic=0;savedPowers&=~MENU_USED;save(c);
+    }
+    boolean claimMenuTopic(GameCore c,int message) {
+        int topic=message==TutorialSpeech.STORIES?TutorialSpeech.DISPLAY_CASE:
+                message==TutorialSpeech.SCORE_DETAILS?TutorialSpeech.SCORES:message;
+        if(menuTopic==topic)return true;
+        if((savedPowers&MENU_USED)!=0)return false;
+        menuTopic=topic;savedPowers|=MENU_USED;
+        if(topic==TutorialSpeech.DISPLAY_CASE)savedPowers|=COLLECTION_OFFERED;
+        save(c);return true;
+    }
     private boolean titleUpdate(GameCore c,float elapsed,Layout L) {
         if(c.settingsOpen || c.paused || c.townOpen || c.releaseNotes.open || c.updatePrompt.open)return false;
         if(c.highScoreScreen.open) {
@@ -318,7 +333,7 @@ final class Onboarding extends Draw {
             return false;
         }
         if(TitleTour.active(c) && speech==TutorialSpeech.SCORE_DETAILS)clear();
-        if(c.starting() || Starter.hideCase(c) || c.collected==0) {
+        if(c.starting() || Starter.hideCase(c)) {
             if(titleGuide)clear();
             moveCompanion(c,elapsed);
             return false;
@@ -332,15 +347,25 @@ final class Onboarding extends Draw {
         if(c.caseOpen && c.caseFade<1)return false;
         if(titleGuide && learned(speech) && (speech!=TutorialSpeech.DISPLAY_CASE || c.caseOpen))clear();
         if(!titleGuide) {
-            int message;
-            if(collectionPending(c))message=c.caseOpen?TutorialSpeech.STORIES:TutorialSpeech.DISPLAY_CASE;
-            else if(LandPicker.visible(c) && c.landDiscovery<0 && LandDiscovery.next(c)<0
-                    && discoveredLand(c)>=0 && !learned(TutorialSpeech.LANDS))message=TutorialSpeech.LANDS;
-            else if(TitleTour.ready(c)) {
-                TitleTour.begin(c,learned(TutorialSpeech.SCORE_DETAILS)?TutorialSpeech.MODES:TutorialSpeech.SCORES);
-                moveCompanion(c,elapsed);return false;
+            int message=0;
+            boolean collection=collectionPending(c);
+            if(menuTopic==TutorialSpeech.DISPLAY_CASE && collection)
+                message=c.caseOpen?TutorialSpeech.STORIES:TutorialSpeech.DISPLAY_CASE;
+            else if(menuTopic==TutorialSpeech.SCORES && !learned(TutorialSpeech.SCORE_DETAILS) && c.modes.adventure())
+                message=TutorialSpeech.SCORES;
+            else if((savedPowers&MENU_USED)==0) {
+                if(collection && (savedPowers&COLLECTION_OFFERED)==0)
+                    message=c.caseOpen?TutorialSpeech.STORIES:TutorialSpeech.DISPLAY_CASE;
+                else if(TitleTour.ready(c))
+                    message=learned(TutorialSpeech.SCORE_DETAILS)?TutorialSpeech.MODES:TutorialSpeech.SCORES;
+                else if(LandPicker.visible(c) && c.landDiscovery<0 && LandDiscovery.next(c)<0
+                        && discoveredLand(c)>=0 && !learned(TutorialSpeech.LANDS))message=TutorialSpeech.LANDS;
+                else if(collection)message=c.caseOpen?TutorialSpeech.STORIES:TutorialSpeech.DISPLAY_CASE;
             }
-            else { moveCompanion(c,elapsed);return false; }
+            if(message==0 || !claimMenuTopic(c,message)) {moveCompanion(c,elapsed);return false;}
+            if(message==TutorialSpeech.SCORES || message==TutorialSpeech.MODES) {
+                TitleTour.begin(c,message);moveCompanion(c,elapsed);return false;
+            }
             if(message==TutorialSpeech.STORIES && !Collect.has(c.collected,c.caseIndex)) {
                 for(int who=0;who<Collect.COUNT;who++)if(Collect.has(c.collected,who)) { CaseUi.to(c,who);break; }
             }
