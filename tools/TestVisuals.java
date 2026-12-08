@@ -37,7 +37,7 @@ final class TestVisuals extends Check {
 
     private static void releaseBook(Layout L) {
         TestUpdatePrompt.run(L);TestReviewPrompt.run(L);
-        releaseHistory();releaseEntryBounds();releaseHomes(L);releaseMascots(L);releaseWardrobe(L);releaseCelebrations(L);
+        releaseHistory();releaseEntryBounds();releaseHomes(L);releaseMascots(L);releaseWardrobe(L);releaseKeyTaps(L);releaseCelebrations(L);
         releaseBonusDemo(L);releaseStaticScenery();
         releaseOutside(L);
         releaseFeedback(L);
@@ -89,6 +89,25 @@ final class TestVisuals extends Check {
                 check("release celebration leaves progress alone "+icon,c.progress.revision==revision);
             }
         } finally {ReleaseContent.ICONS[item]=saved;ReleaseContent.AUTO_RESET[item]=reset;}
+    }
+    private static void releaseKeyTaps(Layout L) {
+        int item=ReleaseContent.ITEMS[0][0],icon=ReleaseContent.ICONS[item];
+        boolean reset=ReleaseContent.AUTO_RESET[item];
+        try {
+            ReleaseContent.ICONS[item]=ReleaseChange.KEY_TAPS;
+            for(boolean auto:new boolean[]{false,true}) {
+                ReleaseContent.AUTO_RESET[item]=auto;
+                GameCore c=new GameCore(new Mem(),244);ReleaseNotes n=c.releaseNotes;
+                n.show(c,L);n.update(ReleaseTransition.DURATION,L);n.select(0,0,L);n.update(ReleaseNotes.PAGE_TIME,L);
+                n.touch(c,L,L.w*.5f,(n.demoTop(L)+n.demoBottom(L))*.5f);
+                n.update(.9f,L);check("first demo tap clears only first character",ReleaseChange.keyTapCleared(n.age)==1);
+                n.update(1f,L);check("second demo tap finishes prompt",ReleaseChange.keyTapCleared(n.age)==2);
+                n.update(.6f,L);n.update(1.5f,L);
+                check("completed prompt pauses before reset",ReleaseChange.keyTapCleared(n.age)==2);
+                n.update(.6f,L);
+                check("key demo honors automatic reset "+auto,auto?n.age==0:n.age>ReleaseChange.KEY_TAP_END);
+            }
+        } finally {ReleaseContent.ICONS[item]=icon;ReleaseContent.AUTO_RESET[item]=reset;}
     }
     private static void releaseWardrobe(Layout L) {
         int item=ReleaseContent.ITEMS[0][0],saved=ReleaseContent.ICONS[item];

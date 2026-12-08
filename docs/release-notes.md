@@ -113,6 +113,7 @@ Keep a separate entry only when it communicates a distinct change the player nee
 | `octopulse` | Octopulse battle changes | Waving Octopulse portrait |
 | `steamer_fan` | Steamer helper | Companion fans a bamboo steamer with the live working face, fan, glow and gusts |
 | `companion` | Starter choice and run companions | Bouncing Melon Wedge collectible |
+| `key_taps` | First-key guidance | Two-character prompt with sequential finger taps on matching keys |
 | `tutorial` | Companion guidance | Melon Wedge with a speech bubble |
 | `professor` | Guided introductions and lessons | Lavender cat in a mortarboard, round glasses and bow tie |
 | `difficulty` | Adaptive Adventure challenge | Squishy hops between steps as prompt length and variety change; tap to replay |

@@ -19,7 +19,8 @@ final class ReleaseNotes extends Draw {
     private float restartIn=-1f;
     float listScroll;
     float celebration=-1f;
-    private float listDownY,listStartScroll,age;
+    private float listDownY,listStartScroll;
+    float age;
     private int pressedRow=-1;
     private boolean listDragging,listMoved;
     private boolean detailTracking,detailMoved,detailVertical,detailOutside,demoGesture;
@@ -186,7 +187,7 @@ final class ReleaseNotes extends Draw {
         celebration=0;
         if(feedbackSound!=null)feedbackSound.squish(change()==ReleaseChange.MISC?Kawaii.DUMPLING:Kawaii.BLOB,0);
     }
-    private void activated() { restartIn=!ReleaseChange.homes(change()) && !ReleaseMascots.active(change()) && ReleaseContent.AUTO_RESET[item()] ? RESTART_DELAY : -1f; }
+    private void activated() { restartIn=!ReleaseChange.homes(change()) && !ReleaseMascots.active(change()) && ReleaseContent.AUTO_RESET[item()] ? (change()==ReleaseChange.KEY_TAPS?ReleaseChange.KEY_TAP_END:0f)+RESTART_DELAY : -1f; }
     void reset(Layout L) {
         age=0f;restartIn=-1f;celebration=-1f;homes=null;homeStep=0;
         if(!ReleaseChange.playable(change())) { demo=null;return; }
@@ -231,7 +232,10 @@ final class ReleaseNotes extends Draw {
         if(far!=null)far.advanceContent(dt,L);
     }
     private void advanceContent(float dt,Layout L) {
-        age+=dt;
+        float beforeAge=age;age+=dt;
+        if(change()==ReleaseChange.KEY_TAPS && beforeAge<ReleaseChange.KEY_TAP_END
+                && age>=ReleaseChange.KEY_TAP_END && ReleaseContent.AUTO_RESET[item()])
+            restartIn=RESTART_DELAY;
         if(celebration>=0f) {
             float before=celebration;celebration+=dt;
             if(change()==ReleaseChange.MISC && feedbackSound!=null)
@@ -422,7 +426,7 @@ final class ReleaseNotes extends Draw {
             homes.draw(p,0,0,L.w*.72f,artH,homeTime(),true);
         } else if(demo==null) {
             float bounce=(float)Math.sin(Math.min(1f,age/.5f)*Math.PI)*s*.35f;
-            ReleaseChange.icon(p,change(),L.w*.36f,artH*.5f-bounce,s*(change()==ReleaseChange.WARDROBE?2.4f:1.7f),ReleaseCelebrations.active(change())?Math.min(age,3.4f):(change()==ReleaseChange.WARDROBE || change()==ReleaseChange.DIFFICULTY || change()==ReleaseChange.STEAMER_FAN)?age:c.clock+age,celebration);
+            ReleaseChange.icon(p,change(),L.w*.36f,artH*.5f-bounce,s*(change()==ReleaseChange.WARDROBE?2.4f:1.7f),ReleaseCelebrations.active(change())?Math.min(age,3.4f):(change()==ReleaseChange.WARDROBE || change()==ReleaseChange.DIFFICULTY || change()==ReleaseChange.STEAMER_FAN || change()==ReleaseChange.KEY_TAPS)?age:c.clock+age,celebration);
         } else if(change()==ReleaseChange.TRAVEL) {
             p.translate(0,artH*.5f-LandPicker.cardY(mini));LandPicker.draw(p,demo,mini);
         } else if(change()==ReleaseChange.SHUFFLE) {

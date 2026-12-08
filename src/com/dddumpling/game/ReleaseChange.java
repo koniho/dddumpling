@@ -5,7 +5,7 @@ final class ReleaseChange extends Draw {
     static final int TRAVEL=0, STARS=1, BUGS=2, SHUFFLE=3, DISGUISE=4, SLIME=5,
             PAIR=6, FLEX=7, TEAM=8, NEWS=9, FLURRY=10, MISC=11, SETTINGS=12, SWIPE=13, SCORES=14, OCTOPULSE=15,
             COMPANION=16, TUTORIAL=17, TOWN=18, SURVIVAL=19, TIME_ATTACK=20, SWAMP=21, RUSH=22, FOG=23, HALLOWEEN=24, RAINBOW=25, BOSS_RETRY=26,
-            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38;
+            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38, KEY_TAPS=39;
     private static final class FogIcon {
         static final GameCore.Enemy WORD=new GameCore.Enemy();
         static {WORD.word=new int[]{0,1,2};WORD.enterT=1f;WORD.swampKind=SwampEnemies.FOG;}
@@ -14,6 +14,30 @@ final class ReleaseChange extends Draw {
     static boolean homes(int id) { return id==LAND_HOMES || id==ARENA_HOMES; }
     static boolean playable(int id) { return id==TRAVEL || id==SHUFFLE || id==PAIR; }
     static float artUnits(int id) { return homes(id) ? 8f : id==TRAVEL ? 8f : id==PAIR ? 9f : id==SHUFFLE ? 9f : id==ACHIEVEMENTS ? 7f : 5f; }
+    static final float KEY_TAP_FIRST=.8f, KEY_TAP_SECOND=1.8f, KEY_TAP_END=2.4f;
+    static int keyTapCleared(float time) {return time>=KEY_TAP_SECOND?2:time>=KEY_TAP_FIRST?1:0;}
+    private static void keyTaps(Painter p,float x,float y,float r,float time) {
+        int cleared=keyTapCleared(time);
+        float spacing=r*.85f,top=y-r*.62f,bottom=y+r*.40f,kr=r*.36f;
+        for(int i=0;i<2;i++) {
+            int key=i==0?Kawaii.STRAWBERRY:Kawaii.BLOB;
+            float xx=x+(i-.5f)*spacing;
+            Painter prompt=i<cleared?new OpacityPainter(p,.22f):p;
+            prompt.strokePoly(Glyph.hex(xx,top,kr),i==cleared?GOLD:INK_DIM,r*.045f);
+            Kawaii.draw(prompt,key,xx,top,kr*.78f,Glyph.COLOR[key],1f,0f);
+            p.fillPoly(Glyph.hex(xx,bottom,kr*1.08f),0xFF393354);
+            p.strokePoly(Glyph.hex(xx,bottom,kr*1.08f),Glyph.COLOR[key],r*.05f);
+            Kawaii.draw(p,key,xx,bottom,kr*.78f,Glyph.COLOR[key],1f,0f);
+            float since=time-(i==0?KEY_TAP_FIRST:KEY_TAP_SECOND);
+            if(since>=0 && since<.35f)p.strokeCircle(xx,bottom,kr*(1.1f+since*2),
+                    Glyph.withAlpha(GOLD,(int)(255*(1-since/.35f))),r*.05f);
+        }
+        if(time<KEY_TAP_END) {
+            float move=Math.max(0,Math.min(1,(time-1.05f)/.45f));move=move*move*(3-2*move);
+            float hx=x-spacing*.5f+spacing*move;
+            Renderer.touchHint(p,hx,bottom,r*.46f,1f,1f,time);
+        }
+    }
     private static void halloween(Painter p,float x,float y,float r,float time) {
         p=Skins.painter(p,Skins.HALLOWEEN);
         // Real costume art stays recognizable in both the small list and the roomy popup.
@@ -109,7 +133,9 @@ final class ReleaseChange extends Draw {
         if(homes(id)) {
             ReleaseHomes.icon(p,id==ARENA_HOMES,x,y,r,time);return;
         }
-        if(id==SWAMP_SCENERY) {
+        if(id==KEY_TAPS) {
+            keyTaps(p,x,y,r,time);
+        } else if(id==SWAMP_SCENERY) {
             ReleaseHomes.swampIcon(p,x,y,r,time,celebration);
         } else if(id==FOREST_SCENERY) {
             ReleaseHomes.icon(p,false,x,y,r,ReleaseHomes.PERIOD*3+1.8f+time%2f);
