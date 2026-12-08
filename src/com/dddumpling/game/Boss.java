@@ -1473,6 +1473,11 @@ final class Boss {
         return octoFeedback==OCTO_EARLY?"TOO EARLY!":octoFeedback==OCTO_WRONG?"WRONG CHOICE!":"TOO LATE!";
     }
 
+    float octoDragDuration() {
+        int removed=OCTO_ARMS-Integer.bitCount(octoArms);
+        return 4f-.4f*Math.min(5,removed);
+    }
+
     private void updateOctopus(float dt, Layout L, Random rnd) {
         octoImpact = octoPlayerHit = false;
         octoTaunt = Math.max(0f, octoTaunt - dt / 1.20f);
@@ -1480,7 +1485,7 @@ final class Boss {
         octoEscape = Math.max(0f, octoEscape - dt / 0.72f);
         if (octoVulnerableArm >= 0) {
             octoDragTime += dt;
-            if (octoDragTime >= 2f) {
+            if (octoDragTime >= octoDragDuration()) {
                 octoEscapeArm = octoVulnerableArm;
                 octoEscape = 1f;
                 octoVulnerableArm = -1;
@@ -1624,7 +1629,7 @@ final class Boss {
         float leanCos = (float)Math.cos(octoLean), leanSin = (float)Math.sin(octoLean);
         float resistedDragX = octoDragX, resistedDragY = octoDragY;
         if (held == -3) {
-            float resistance = Math.min(1f, octoDragTime / 2f);
+            float resistance = Math.min(1f, octoDragTime / octoDragDuration());
             resistance *= resistance;
             float towardX = cx - octoDragX, towardY = cy - octoDragY;
             float towardD = Math.max(1f, (float) Math.sqrt(towardX * towardX + towardY * towardY));
@@ -1766,7 +1771,7 @@ final class Boss {
                     tx += (coilX - tx) * coil;
                     ty += (coilY - ty) * coil;
                     if (held != -3) {
-                        float urgency = Math.min(1f, octoDragTime / 2f);
+                        float urgency = Math.min(1f, octoDragTime / octoDragDuration());
                         float safeTop = L.playTop + L.keyR * 1.15f;
                         float safeBottom = L.deckTop - L.keyR * 1.35f;
                         float playCX = (L.playLeft + L.playRight) * 0.5f;
@@ -2506,7 +2511,7 @@ final class Boss {
             } else {
                 float bounce = 0f;
                 if (kind == OCTOPUS && octoVulnerableArm >= 0) {
-                    float urgency = Math.min(1f, octoDragTime / 2f);
+                    float urgency = Math.min(1f, octoDragTime / octoDragDuration());
                     // Slow enough for the pressurised body to follow, broad enough to read.
                     bounce = (float) Math.sin(octoDragTime * (4.2f + urgency * 1.8f))
                             * bodyR(L) * (0.34f + urgency * 0.24f);
