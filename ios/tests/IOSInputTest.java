@@ -499,8 +499,17 @@ public final class IOSInputTest extends Check {
         for(int i=0;i<30;i++)game.update(.05f);
         check("native result title returns with Survival selected",c.state==GameCore.TITLE && !c.starting() && !c.survival.active
                 && c.modes.selected==ModeSelector.SURVIVAL);
-        check("native Survival rewards unlock without interrupting the title",
-                c.wardrobe.pending(c)>=0 && !c.wardrobe.screen.open && !c.starting());
+        check("native Survival presents its earned achievement on return",
+                c.wardrobe.pending(c)>=0 && c.wardrobe.screen.open && c.wardrobe.screen.reward && !c.starting());
+        // Acknowledge earned celebrations through native input before opening history.
+        for(int i=0;i<Achievements.size() && c.wardrobe.screen.reward;i++) {
+            int reward=c.wardrobe.screen.rewardAchievement;
+            tap(game,l.w*.5f,WardrobeScreen.y(l,.94f));
+            check("native reward dismissal acknowledges the achievement",
+                    c.progress.maximum(AchievementRewards.seen(reward))>0);
+            game.update(DT);
+        }
+        check("native reward dismissal restores title controls",!c.wardrobe.screen.open && !c.starting());
         tap(game,l.w*.5f,HighScoreScreen.titleY(l));
         for(int i=0;i<15;i++)game.update(.05f);
         check("native Survival score entry opens its own saved history",c.highScoreScreen.open
