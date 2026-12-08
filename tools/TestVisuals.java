@@ -993,6 +993,43 @@ final class TestVisuals extends Check {
         }
     }
 
+    private static void minigameDeck(Layout L) {
+        group("minigame dimming covers the exposed deck");
+        for(int scene=0;scene<5;scene++) {
+            GameCore c=new GameCore(new Mem(),371);c.startGame();c.starNext=scene==1;
+            Interlude.enterBonus(c,L);c.time=2;c.prize=Collect.bossPrize(Boss.SLIME);
+            if(scene==2) {c.bonusTimer=0;c.paradeTimer=Parade.HANDOFF;}
+            if(scene==3)c.bossReward=true;
+            if(scene==4)c.time=0;
+            final boolean[] seen=new boolean[3];
+            final int[] keys={0};
+            Painter p=(Painter)java.lang.reflect.Proxy.newProxyInstance(Painter.class.getClassLoader(),new Class<?>[]{Painter.class},(proxy,method,args)->{
+                String name=method.getName();
+                if(name.equals("fillRect") && (((Integer)args[4])&0xFFFFFF)==(Screens.SCRIM&0xFFFFFF) && ((Integer)args[4]>>>24)>0) {
+                    seen[0]=true;
+                    seen[1]=(Float)args[0]<=0 && (Float)args[1]<=0 && (Float)args[2]>=L.w && (Float)args[3]>=L.h;
+                }
+                if(name.equals("fillPoly")) {
+                    float[] points=(float[])args[0];
+                    if(points.length==12) {
+                        float x=0,y=0;for(int i=0;i<12;i+=2) {x+=points[i]/6;y+=points[i+1]/6;}
+                        for(int g=0;g<Glyph.COUNT;g++)if(Math.abs(x-c.keyX(L,g))<.01f && Math.abs(y-c.keyY(L,g))<.01f) {
+                            keys[0]++;if(!seen[0])seen[2]=true;
+                        }
+                    }
+                }
+                if(name.equals("accessory"))return -1;
+                if(method.getReturnType()==boolean.class)return false;
+                if(method.getReturnType()==int.class)return 0;
+                if(method.getReturnType()==float.class)return 0f;
+                return null;
+            });
+            Renderer.draw(p,c,L);
+            check("scene "+scene+" dims to the bottom",scene==4?!seen[0]:seen[0]&&seen[1]);
+            check("scene "+scene+" keeps controls above the scrim",(scene==4 || !seen[2]) && (c.starBonus?keys[0]==0:keys[0]>0));
+        }
+    }
+
     private static void backgroundShake(Layout L) {
         GameCore c = new GameCore(new Mem(), 8801L); c.startGame();
         c.clock = .137f; c.shake = 1.2f;
@@ -1112,6 +1149,7 @@ final class TestVisuals extends Check {
         reactiveLandSkits();
         backgroundShake(L);
         translucentDeck(L);
+        minigameDeck(L);
         group("cloud sky");
         for (int land = 0; land < Lands.COUNT; land++) {
             if(!Lands.playable(land))continue;

@@ -417,10 +417,16 @@ final class Screens extends Draw {
                 && Math.abs(y - lidY) <= Math.max(s * 1.8f, rimRy * 1.9f);
     }
 
+    static void bonusScrim(Painter p, GameCore c, Layout L, int alpha) {
+        p.fillRect(0, 0, L.w, L.h, Glyph.withAlpha(SCRIM, alpha));
+        // Keep the controls above the dimmed scenery now visible through the deck.
+        if (!c.starBonus) Renderer.keys(p, c, L);
+    }
+
     static void bonus(Painter p, GameCore c, Layout L) {
         float s = L.unit;
         if (c.bossReward) {
-            scrim(p, L, 110);
+            bonusScrim(p, c, L, 110);
             BossCollect.celebration(p, c, L);
             return;
         }
@@ -430,7 +436,7 @@ final class Screens extends Draw {
         // already spent by now, so it would render the whole parade invisible.
         if (c.bonusParading()) {
             float pf = Math.min(1f, c.paradeTimer / Parade.HANDOFF);
-            scrim(p, L, (int) (195 * pf));
+            bonusScrim(p, c, L, (int) (195 * pf));
             Parade.draw(p, c, L, pf);
             return;
         }
@@ -442,10 +448,9 @@ final class Screens extends Draw {
         // Eases in on arrival and back out as the timer expires, so neither edge of the
         // interlude is a hard cut between scenes. Every colour below is scaled by it.
         float fade = Math.min(1f, c.time / 0.40f) * Math.min(1f, c.bonusTimer / 0.40f);
+        // Dim the scenery beneath the deck; the playable keys stay lit.
+        bonusScrim(p, c, L, (int) (195 * fade));
         if (fade <= 0.01f) return;
-
-        // Dim only the sky: the keys are the instrument here and must stay lit.
-        scrim(p, L, (int) (195 * fade));
 
         // The tail of the interlude reports the round instead of showing the steamer.
         if (c.bonusStatus()) {
