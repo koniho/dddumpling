@@ -911,11 +911,21 @@ final class BossScreen extends Draw {
                     faceX + stemHalf * 0.08f, faceY, tauntCol, ry * 0.055f);
         }
 
+        if (!c.onboarding.briefing && !c.onboarding.learned(TutorialSpeech.SHAKE)
+                && b.held != -2 && b.mushroomEscape <= 0f && b.fighting())
+            Renderer.touchHint(p,capX,capY,L.keyR*.65f,1f,.85f,c.clock);
         if (b.mushroomMeterAlpha > 0f) {
             float meterFade = fade * b.mushroomMeterAlpha;
             float meterW = L.w * 0.68f, meterH = Math.max(20f, L.unit * 0.42f);
             float meterX = L.w * 0.5f;
-            float meterY = L.playTop + L.unit * 2.55f;
+            float meterY = nameY(L) + meterH * 2f;
+            String guidance=b.mushroomReject>0?"EASY DOES IT!":"FOLLOW THE BAR!";
+            p.text(guidance,meterX,meterY-meterH*1.65f,type(L.unit*.62f),
+                    Glyph.withAlpha(GOLD,(int)(255*meterFade)),Painter.CENTER,true);
+            p.text("NICE AND STEADY",meterX,meterY+meterH*3.25f,type(L.unit*.48f),
+                    Glyph.withAlpha(INK,(int)(255*meterFade)),Painter.CENTER,true);
+            p.strokePoly(pill(meterX,meterY,meterW*.5f+L.unit*.16f,meterH*1.45f,16),
+                    Glyph.withAlpha(GOLD,(int)(180*meterFade)),L.unit*.12f);
             int white = Glyph.withAlpha(0xFFFFFFFF, (int) (250 * meterFade));
             int shadow = Glyph.withAlpha(0xFF27152F, (int) (185 * meterFade));
             p.fillPoly(pill(meterX, meterY, meterW * 0.5f, meterH * 1.28f, 16), shadow);
@@ -1760,6 +1770,7 @@ final class BossScreen extends Draw {
         if(b.intro>0f)fade*=1f-introExitFade(b);
         if(fade<=.01f)return;
 
+        if(b.kind==Boss.MUSHROOM && b.mushroomMeterAlpha>0f)return;
         String name = b.enrage() > 0.35f ? b.name(p.skin()) + "!" : b.name(p.skin());
         p.text(name, L.w / 2f, nameY(L), nameSize(L),
                 Glyph.withAlpha(col, (int) (255 * fade)), Painter.CENTER, true);
