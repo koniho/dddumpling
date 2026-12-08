@@ -499,17 +499,8 @@ public final class IOSInputTest extends Check {
         for(int i=0;i<30;i++)game.update(.05f);
         check("native result title returns with Survival selected",c.state==GameCore.TITLE && !c.starting() && !c.survival.active
                 && c.modes.selected==ModeSelector.SURVIVAL);
-        check("native Survival presents its earned achievement on return",
-                c.wardrobe.pending(c)>=0 && c.wardrobe.screen.open && c.wardrobe.screen.reward && !c.starting());
-        // Acknowledge earned celebrations through native input before opening history.
-        for(int i=0;i<Achievements.size() && c.wardrobe.screen.reward;i++) {
-            int reward=c.wardrobe.screen.rewardAchievement;
-            tap(game,l.w*.5f,WardrobeScreen.y(l,.94f));
-            check("native reward dismissal acknowledges the achievement",
-                    c.progress.maximum(AchievementRewards.seen(reward))>0);
-            game.update(DT);
-        }
-        check("native reward dismissal restores title controls",!c.wardrobe.screen.open && !c.starting());
+        check("native Survival accessory reward leaves title controls available",
+                !c.wardrobe.screen.open && !c.starting());
         tap(game,l.w*.5f,HighScoreScreen.titleY(l));
         for(int i=0;i<15;i++)game.update(.05f);
         check("native Survival score entry opens its own saved history",c.highScoreScreen.open
@@ -1673,7 +1664,7 @@ public final class IOSInputTest extends Check {
     private static void collectionGuidanceInput() {
         Mem store=new Mem();store.tutorials=store.powerTutorials=0;
         Ear ear=new Ear();IOSGame game=new IOSGame(store,ear,114);game.layout(393,852,0,59,0,34);
-        GameCore c=game.core();Layout l=game.geometry();c.startGame();c.collected=store.collected=1;c.toTitle();
+        GameCore c=game.core();Layout l=game.geometry();c.startGame();c.collected=store.collected=1;c.collectTotal=store.collectTotal=2;c.toTitle();
         for(int i=0;i<120 && !c.onboarding.briefing;i++)game.update(DT);
         tap(game,Showcase.iconCx(l,c.clock),Showcase.iconCy(c, l,c.clock));
         check("collection explanation blocks taps through to title",c.onboarding.briefing && !c.caseOpen);

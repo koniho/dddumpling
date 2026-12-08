@@ -8,6 +8,12 @@ final class AchievementRewards extends Draw {
         return Achievements.steps(c.progress,achievement)>=Achievements.target(achievement);
     }
     static void restore(GameCore c) {
+        if(c.progress.maximum("accessory_notice_ready")==0 && c.progress.available()) {
+            java.util.ArrayList<String> baseline=new java.util.ArrayList<>();baseline.add("accessory_notice_ready");
+            for(int i=0;i<Accessories.COUNT;i++)if(c.wardrobe.owned[i])baseline.add(Accessories.key("seen",i));
+            long[] values=new long[baseline.size()];java.util.Arrays.fill(values,1);
+            c.progress.accessories(baseline.toArray(new String[0]),values,false);
+        }
         if(c.progress.maximum(READY)>0 || !c.progress.available())return;
         java.util.ArrayList<String> keys=new java.util.ArrayList<>();keys.add(READY);
         for(int i=0;i<Achievements.size();i++)if(earned(c,i))keys.add(seen(i));
@@ -16,7 +22,7 @@ final class AchievementRewards extends Draw {
     }
     static int pending(GameCore c) {
         if(c.progress.maximum(READY)==0)return -1;
-        for(int i=0;i<Achievements.size();i++)if(earned(c,i) && c.progress.maximum(seen(i))==0)return i;
+        for(int i=0;i<Achievements.size();i++)if(accessory(i)<0 && earned(c,i) && c.progress.maximum(seen(i))==0)return i;
         return -1;
     }
     static boolean acknowledge(GameCore c,int achievement) {

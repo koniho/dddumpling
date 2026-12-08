@@ -183,35 +183,46 @@ final class TestAccessories extends Check {
     }
     private static void achievementSequence(Layout L) {
         GameCore c=firstAchievement();
-        check("first collection queues one achievement with both hats",AchievementRewards.pending(c)==0 && c.wardrobe.owned[0] && c.wardrobe.owned[19]);
-        c.state=GameCore.PLAY;AchievementRewards.offer(c);
-        check("achievement waits for a break in play",!c.wardrobe.screen.open);
-        c.state=GameCore.TITLE;c.onboarding.briefing=true;AchievementRewards.offer(c);
-        check("achievement waits for active tutorial",!c.wardrobe.screen.open);
-        c.onboarding.briefing=false;c.settingsOpen=true;AchievementRewards.offer(c);
-        check("achievement waits for settings",!c.wardrobe.screen.open);
-        c.settingsOpen=false;c.update(0,0,L);
-        WardrobeScreen ui=c.wardrobe.screen;
-        check("settled title presents earned achievement",ui.open && ui.reward && ui.rewardAchievement==0);
-        GameCore interrupted=new GameCore(c.store,215,true);
-        check("unacknowledged achievement survives restart",AchievementRewards.pending(interrupted)==0);
-        ui.choose(c,2);
-        check("try on opens earned hat on a collected friend",c.storyOpen() && ui.open && !ui.reward && ui.guideItem==0 && ui.slot==Accessories.HAT);
-        check("opening reward does not complete equip tutorial",!c.onboarding.learned(TutorialSpeech.ACCESSORY));
+        check("first collection grants both hats without an achievement popup",AchievementRewards.pending(c)<0 && c.wardrobe.owned[0] && c.wardrobe.owned[19]);
+        c.state=GameCore.PLAY;
+        for(int i=0;i<40;i++)c.wardrobe.updateNotice(c,.1f);
+        check("accessory cue waits during active play",c.wardrobe.noticeItem<0);
+        c.state=GameCore.TITLE;
+        for(int i=0;i<7;i++)c.wardrobe.updateNotice(c,.1f);
+        check("earned hats share one nonblocking cue",c.wardrobe.noticeItem==0 && !c.wardrobe.screen.open);
+        c.paused=true;float left=c.wardrobe.noticeLeft;c.wardrobe.updateNotice(c,.1f);
+        check("pause freezes reward cue",c.wardrobe.noticeLeft==left);c.paused=false;
+        GameCore interrupted=new GameCore(c.store,215,true);interrupted.time=2;
+        check("unseen accessory cue survives restart",interrupted.wardrobe.pending(interrupted)==0);
+        for(int i=0;i<40;i++)interrupted.wardrobe.updateNotice(interrupted,.1f);
+        check("one cue acknowledges both hats",interrupted.wardrobe.pending(interrupted)<0);
+        GameCore completed=new GameCore(c.store,216,true);
+        check("completed cue stays completed",completed.wardrobe.pending(completed)<0);
+        c.caseOpen=true;c.caseIndex=0;c.openStory();WardrobeScreen ui=c.wardrobe.screen;
+        check("display case allows dress-up without a separate guide",ui.open && !ui.reward && ui.guideItem<0);
         c.storyT=2;ui.trayT=1;tapCard(c,L,0);
-        check("real equip completes tutorial and saves hat",c.wardrobe.equipped(c.story,Accessories.HAT)==0 && c.onboarding.learned(TutorialSpeech.ACCESSORY) && ui.guideItem<0);
-        GameCore reload=new GameCore(c.store,216,true);
-        check("celebration and equip tutorial stay completed after restart",AchievementRewards.pending(reload)<0 && reload.onboarding.learned(TutorialSpeech.ACCESSORY) && reload.wardrobe.equipped(0,Accessories.HAT)==0);
+        check("manual dress-up saves the hat",c.wardrobe.equipped(c.story,Accessories.HAT)==0);
         c.closeStory();c.caseOpen=false;c.caseFade=0;
         c.progress.timeAttackBossWon(Boss.RAINBOW_CAT);c.wardrobe.refresh(c);AchievementRewards.offer(c);
-        check("achievement without accessory also celebrates",ui.reward && AchievementRewards.accessory(ui.rewardAchievement)<0);
+        check("achievement without accessory still celebrates",ui.reward && AchievementRewards.accessory(ui.rewardAchievement)<0);
         ui.choose(c,2);check("plain achievement continues without opening dress up",!ui.open && !c.storyOpen());
-        GameCore later=firstAchievement();AchievementRewards.offer(later);later.wardrobe.screen.back(later);
-        check("later acknowledges reward without pretending to equip",AchievementRewards.pending(later)<0 && !later.onboarding.learned(TutorialSpeech.ACCESSORY));
+        GameCore survival=firstAchievement();survival.survival.active=true;survival.state=GameCore.PLAY;
+        for(int i=0;i<40;i++)survival.wardrobe.updateNotice(survival,.1f);
+        check("Survival defers accessory cues throughout the run",survival.wardrobe.noticeItem<0);
+        survival.state=GameCore.OVER;survival.time=100;survival.survival.reward.pending=true;
+        for(int i=0;i<10;i++)survival.wardrobe.updateNotice(survival,.1f);
+        check("Survival cue waits for squishy celebration",survival.wardrobe.noticeItem<0);
+        survival.survival.reward.pending=false;
+        for(int i=0;i<7;i++)survival.wardrobe.updateNotice(survival,.1f);
+        check("Survival announces accessories with settled results",survival.wardrobe.noticeItem==0);
+        GameCore lesson=firstAchievement();lesson.onboarding.savedPowers=0;
+        check("first squishy does not start display-case lesson",!lesson.onboarding.collectionPending(lesson));
+        lesson.progress.reward(0,false,"steamer",0);lesson.progress.apply(lesson);
+        check("second earn enables combined case lesson, including duplicates",lesson.onboarding.collectionPending(lesson));
         try {
             Mem old=new Mem();ProgressData history=new ProgressData();history.increment("old",Collect.progressKey(0),1);history.maximum("highest_stage",20);old.progress=history.encode();
             GameCore migrated=new GameCore(old,217,true);
-            check("existing achievements establish a quiet baseline",AchievementRewards.pending(migrated)<0 && migrated.wardrobe.owned[0]);
+            check("existing achievements establish a quiet baseline",AchievementRewards.pending(migrated)<0 && migrated.wardrobe.owned[0] && migrated.wardrobe.pending(migrated)<0);
         } catch(Exception e){check("achievement migration fixture",false);}
     }
     private static void startup() {

@@ -56,11 +56,6 @@ final class WardrobeScreen extends Draw {
         revealSelected();scroll=scrollTarget;flight.clear();pendingCelebration=false;
         rewardAchievement=guideItem=-1;
         open=true;reward=false;narrationPaused=false;exiting=false;exitT=0;error="";pulse=0;danceT=3;scrambleT=2;feedback=0;cancelTouch();
-        if(!c.onboarding.learned(TutorialSpeech.ACCESSORY)) {
-            for(int i=0;i<Accessories.COUNT;i++)if(c.wardrobe.owned[i]) {
-                guideItem=selected=i;slot=Accessories.slot(i);revealSelected();scroll=scrollTarget;break;
-            }
-        }
     }
     void close() {rewardAchievement=guideItem=-1;undoOutfit=null;undoApplied=null;flight.clear();pendingCelebration=false;open=reward=narrationPaused=exiting=false;exitT=0;lastSlot=-1;trayT=1;swoosh=0;error="";danceT=3;scrambleT=2;feedback=0;cancelTouch();}
     void back(GameCore c) {
@@ -350,10 +345,6 @@ final class WardrobeScreen extends Draw {
                 if(item>=0 && target>=0){
                     c.caseIndex=target;c.caseOpen=true;c.caseFade=1;c.openStory();
                     choose(c,10+Accessories.slot(item));selected=item;revealSelected();scroll=scrollTarget;
-                    if(!c.onboarding.learned(TutorialSpeech.ACCESSORY)) {
-                        guideItem=item;pauseNarration(c);
-                        if(c.sound!=null)c.sound.explain(TutorialSpeech.spoken(TutorialSpeech.ACCESSORY));
-                    }
                 }
             }
             return;

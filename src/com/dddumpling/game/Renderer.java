@@ -209,6 +209,7 @@ final class Renderer extends Draw {
         if (c.storyOpen()) Storybook.draw(p, c, L);
         if (c.settingsOpen) PlayerSettings.draw(p, c, L);
         if(!c.timeAttack.versus.active(c))Onboarding.draw(p, c, L);
+        c.wardrobe.drawNotice(p,c,L);
         Pause.draw(p, c, L);
         p.save();p.translate(-L.w*Starter.controlsOut(c),0);
         ReleaseNotes.entry(p,c,L);

@@ -311,7 +311,7 @@ final class Onboarding extends Draw {
         return -1;
     }
     boolean collectionPending(GameCore c) {
-        return c.collected!=0 && !learned(TutorialSpeech.STORIES);
+        return c.collectTotal>=2 && c.collected!=0 && !learned(TutorialSpeech.STORIES);
     }
     void newMenuVisit(GameCore c) {
         menuTopic=0;savedPowers&=~MENU_USED;save(c);
