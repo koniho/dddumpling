@@ -239,12 +239,19 @@ final class TutorialSpeech extends Draw {
             p.text(buttonText,x,buttonY(L)+s*.38f,type(s*.92f),0xFFFFFFFF,Painter.CENTER,true);
         }
     }
+    static float reminderTop(GameCore c,Layout L) {
+        float s=unit(L),top=L.topSafe+s*2.6f;
+        GameCore.Enemy prompt=c.onboarding.keyWord;
+        if(prompt==null || c.onboarding.briefing)return top;
+        float gap=L.enemyR*2+s,below=Math.max(top,prompt.y+gap);
+        return below+s*4<=L.deckTop-s?below:Math.max(top,prompt.y-gap-s*4);
+    }
     static void reminder(Painter p,GameCore c,Layout L,int message) {
-        float s=unit(L),t=L.topSafe+s*2.6f,b=t+s*4f,l=L.w*.25f;
+        float s=unit(L),t=reminderTop(c,L),b=t+s*4f,l=L.w*.25f;
         float growth=c.onboarding.bubbleProgress();
         if(growth<=0)return;
         bubble(p,l,t,L.w*.97f,b,s*.7f,2,
-                new float[]{l,b-s*.8f,l-s*.9f,b-s,l,t+s*1.2f},growth,L.w*.13f,L.topSafe+s*5.3f,TEXT_INK);
+                new float[]{l,b-s*.8f,l-s*.9f,b-s,l,t+s*1.2f},growth,L.w*.13f,t+s*2.7f,TEXT_INK);
         if(growth<1)return;
         float x=(l+L.w*.97f)*.5f;
         speechText(p,LINES[message][0],x,t+s*(c.onboarding.keyWord!=null?2.1f:1.5f),type(s*.70f),0xFFFFF5DD);
@@ -277,7 +284,7 @@ final class TutorialSpeech extends Draw {
         } else if(!q.buddy.out()) {
             x=q.buddy.x;y=q.buddy.y;r=q.buddy.radius(L)*.74f;
         }
-        float targetY=EnemyTutorial.message(o.companionSpeech)?EnemyTutorial.companionY(L):o.companionSpeech>=SCORES && o.companionSpeech<=MODES?TitleTour.companionY(L):L.topSafe+s*4.9f,lift=hopLift(o.companionTravel,y,targetY,s);
+        float targetY=EnemyTutorial.message(o.companionSpeech)?EnemyTutorial.companionY(L):o.companionSpeech>=SCORES && o.companionSpeech<=MODES?TitleTour.companionY(L):reminderTop(c,L)+s*2.3f,lift=hopLift(o.companionTravel,y,targetY,s);
         x+=(L.w*.13f-x)*u;y+=(targetY-y)*u-lift;r+=(s*1.6f-r)*u;
         Trinket.drawReacting(p,speaker(c),x,y,r,o.age,1f,1,0);
     }

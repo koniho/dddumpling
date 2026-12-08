@@ -886,6 +886,19 @@ final class TestOnboarding extends Check {
         float y=c.enemies.get(0).y,clock=c.clock;
         check("first key waits with a finger on the actual deck",!c.onboarding.briefing
                 && c.onboarding.waitingForKey() && c.onboarding.guidedKey()==0);
+        for(int[] size:new int[][]{{390,844},{834,1862},{360,640}}) {
+            Layout portrait=new Layout();portrait.compute(size[0],size[1],0,size[1]*.06f,0,size[1]*.04f);
+            float s=TutorialSpeech.unit(portrait);
+            for(float progress:new float[]{0,.5f,.9f}) {
+                c.onboarding.keyWord.y=portrait.playTop+portrait.enemyR*3
+                        +progress*(portrait.deckTop-portrait.playTop-portrait.enemyR*4);
+                float top=TutorialSpeech.reminderTop(c,portrait),bottom=top+s*4,py=c.onboarding.keyWord.y;
+                check("key lesson clears prompt and deck "+size[1]+" / "+progress,
+                        (top>=py+portrait.enemyR*2 || bottom<=py-portrait.enemyR*2)
+                        && bottom<portrait.deckTop);
+            }
+        }
+        c.onboarding.keyWord.y=y;
         float spawn=c.spawnTimer,time=c.time;int lives=c.lives,misses=c.misses;
         for(int i=0;i<240;i++)c.update(DT,L);
         check("first key freezes field timers and damage but animates guidance",c.clock==clock && c.enemies.get(0).y==y
