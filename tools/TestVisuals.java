@@ -993,6 +993,31 @@ final class TestVisuals extends Check {
         }
     }
 
+    private static void practiceHeader(Layout L) {
+        for(int lesson:new int[]{0,Onboarding.CORE,Onboarding.SLIME,Onboarding.STEAMER}) {
+            GameCore c=new GameCore(new Mem(),114);c.startGame();
+            if(lesson!=0)c.onboarding.begin(c,lesson,L);
+            final boolean[] seen=new boolean[3];
+            Painter p=(Painter)java.lang.reflect.Proxy.newProxyInstance(Painter.class.getClassLoader(),new Class<?>[]{Painter.class},(proxy,method,args)->{
+                if(method.getName().equals("text")) {
+                    if("SCORE".equals(args[0]))seen[0]=true;
+                    if("PRACTICE".equals(args[0]))seen[1]=true;
+                }
+                if(method.getName().equals("fillRect") && ((Integer)args[4])==0xFF171426
+                        && (Float)args[0]==0 && (Float)args[1]==0
+                        && (Float)args[3]==L.topSafe+L.unit*2.4f)seen[2]=true;
+                if(method.getName().equals("accessory"))return -1;
+                if(method.getReturnType()==boolean.class)return false;
+                if(method.getReturnType()==int.class)return 0;
+                if(method.getReturnType()==float.class)return 0f;
+                return null;
+            });
+            Renderer.draw(p,c,L);
+            check("practice hides HUD without painting over scenery "+lesson,
+                    seen[0]==(lesson==0) && seen[1]==(lesson!=0) && !seen[2]);
+        }
+    }
+
     private static void minigameDeck(Layout L) {
         group("minigame dimming covers the exposed deck");
         for(int scene=0;scene<5;scene++) {
@@ -1150,6 +1175,7 @@ final class TestVisuals extends Check {
         backgroundShake(L);
         translucentDeck(L);
         minigameDeck(L);
+        practiceHeader(L);
         group("cloud sky");
         for (int land = 0; land < Lands.COUNT; land++) {
             if(!Lands.playable(land))continue;

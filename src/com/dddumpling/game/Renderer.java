@@ -160,8 +160,10 @@ final class Renderer extends Draw {
 
         // The title and game-over screens carry their own numbers; a second copy is clutter.
         if (c.state == GameCore.PLAY) {
-            Sky.hudBacking(p, L, Glyph.mix(Lands.background(c), BG_HURT, hurt * 0.45f));
-            Hud.hud(p, c, L);
+            if(c.onboarding.teacher==null) {
+                Sky.hudBacking(p, L, Glyph.mix(Lands.background(c), BG_HURT, hurt * 0.45f));
+                Hud.hud(p, c, L);
+            }
             Hud.modeBar(p, c, L);
             // Shares the mode bar's slot, and cannot collide with it: powerups are suppressed for
             // the whole of a boss stage, so exactly one of the two is ever up.

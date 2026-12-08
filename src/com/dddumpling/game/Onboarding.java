@@ -699,8 +699,6 @@ final class Onboarding extends Draw {
         if(c.settingsOpen && o.practice==null)return;
         if(o.practice!=null) {
             Renderer.draw(p,o.practice,L);
-            if(o.practice.state!=GameCore.BONUS)
-                p.fillRect(0,0,L.w,L.topSafe+L.unit*2.4f,0xFF171426);
             p.text("PRACTICE",L.w*.05f,skipY(L)+L.unit*.3f,type(L.unit*.65f),INK,Painter.LEFT,true);
         }
         if(c.settingsOpen || o.starGuide && o.sceneWait>0
