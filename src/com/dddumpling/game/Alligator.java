@@ -3,7 +3,7 @@ package com.dddumpling.game;
 /** Swipe defense owns its timing, collision geometry and finger; Boss owns health and lifecycle. */
 final class Alligator {
     static final int ROUNDS_FOR_DAZE=4;
-    static final float WARN=.60f, REACH=.85f, RETURN=.38f, GAP=.25f, OPEN=.85f, DAZE=3.4f, GUARD_TELL=.28f;
+    static final float WARN=.60f, REACH=.85f, RETURN=.38f, GAP=.25f, OPEN=.85f, INTRO_OPEN=1.4f, DAZE=3.4f, GUARD_TELL=.28f;
     static final int WINDUP_EYES=10, STRIKE_EYES=11, DAZED_EYES=12, CHEEKY_EYES=13, GUARD_EYES=14;
     static final int SEGMENTS=6;
     static final float COUNTER_SPEED=3f, COUNTER_WINDUP=.30f, COUNTER_COOLDOWN=1.5f;
@@ -545,7 +545,7 @@ final class Alligator {
         if(distance(tipX,tipY,x0,y0,x1,y1)>tipRadius(L)+L.w*.07f)return false;
         blocked=true;recoil=RETURN/tempo;pointer=-1;
         if(!comboActive || ++comboParried==comboCount) {
-            daze=OPEN;longWindow=windowHit=windowDamaged=false;windowDamage=closing=0;dazeCue=true;
+            daze=dazes==0?INTRO_OPEN:OPEN;longWindow=windowHit=windowDamaged=false;windowDamage=closing=0;dazeCue=true;
         }
         strokeX=x0;strokeY=y0;strokeEndX=x1;strokeEndY=y1;strokeFade=.3f;
         return true;

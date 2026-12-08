@@ -136,6 +136,13 @@ final class AlligatorArt extends Draw {
         p=scene;
         float y=b.bodyY(L)+Boss.bodyR(L)*1.70f;
         if(!b.beaten && !victory && b.intro<=0) {
+            if(a.daze>0) {
+                boolean closing=a.guardReturning(b);
+                p.text(closing?"GUARD RETURNING!":"DIZZY GATOR!",L.w*.5f,y+L.unit*1.5f,
+                        type(L.unit*.65f),DARK,Painter.CENTER,true);
+                if(!closing)p.text("TAP MATCHING KEYS!",L.w*.5f,y+L.unit*2.65f,
+                        type(L.unit*.50f),DARK,Painter.CENTER,true);
+            }
             if(a.daze<=0 && a.closing<=0 && a.showGuide() && a.retaliation==0 && !a.showoff())
                 p.text("SWIPE TO PARRY",L.w*.5f,y+L.unit*1.5f,type(L.unit*.65f),DARK,Painter.CENTER,true);
         }
