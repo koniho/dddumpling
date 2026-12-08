@@ -78,8 +78,8 @@ final class TestStars extends Check {
         Interlude.awardBossPrize(c, 0);
         c.bossPrizePending = false;
         Interlude.enterBonus(c, L);
-        check("a new boss collectible changes the case but not the pilot",
-                c.caseIndex == Collect.BOSS_FIRST && c.stars.who == 7 && c.stars.count() == 3);
+        check("a new boss collectible preserves the case selection and pilot",
+                c.caseIndex == 7 && c.stars.who == 7 && c.stars.count() == 3);
         Interlude.awardPrize(c);
         Interlude.enterBonus(c, L);
         check("a steamer award never replaces the run's pilot", c.stars.who == 7);

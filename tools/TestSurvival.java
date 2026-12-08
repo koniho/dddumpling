@@ -278,10 +278,13 @@ final class TestSurvival extends Check {
         for(double time:new double[]{300,300.001,900})
             check("five-minute champion replaces pool",DuckReward.choose(time,random)==Collect.DUCK_FIRST+Collect.DUCK_COUNT-1);
         Mem m=store();GameCore c=start(m,156);c.survival.seconds=300;c.score=50;
+        CaseUi.highlight(c,Collect.BOSS_FIRST);
         c.lives=1;c.takeHit(L.w*.5f,L);
         int who=c.survival.reward.who;long sequence=c.survival.reward.sequence;
         check("one saved duck without changing score",who==Collect.DUCK_FIRST+Collect.DUCK_COUNT-1 && c.collectionCounts[who]==1
                 && c.score==50 && c.survival.history().latestRun.prizes.length==1);
+        check("duck reward preserves the selected squishy across reload",c.caseIndex==Collect.BOSS_FIRST
+                && new GameCore(m,156).caseIndex==Collect.BOSS_FIRST);
         String journal=m.survivalAward;
         c.survival.finish(c);c.dismissGameOver();
         check("early taps and repeated finish cannot reroll",m.survivalAward.equals(journal) && c.collectionCounts[who]==1);

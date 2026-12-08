@@ -42,9 +42,9 @@ final class DuckReward extends Draw {
         c.prize=who;c.prizeNew=fresh;
         c.collectionCounts[who]=Math.max(c.collectionCounts[who],targetCount);
         c.collectTotal=Math.max(c.collectTotal,total);
+        if(!Collect.has(c.collected,c.caseIndex))CaseUi.highlight(c,who);
         c.collected=Collect.add(c.collected,who);
         c.progress.duckReward(sequence,who,fresh);
-        CaseUi.highlight(c,who);
         if(c.store!=null) {
             c.store.saveCollected(Collect.encode(c.collected));
             c.store.saveCollectionCounts(c.collectionCounts);
