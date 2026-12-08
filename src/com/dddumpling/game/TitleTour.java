@@ -9,10 +9,11 @@ final class TitleTour extends Draw {
     static boolean ready(GameCore c) {
         return c.highScores.latest>0 && c.modes.adventure() && !c.caseOpen && c.caseFade<=0
                 && c.landDiscovery<0 && c.landTravelFrom<0 && LandDiscovery.next(c)<0
-                && !c.onboarding.learned(TutorialSpeech.MODES);
+                && (!c.onboarding.learned(TutorialSpeech.SCORE_DETAILS)
+                    || ModeSelector.unlocked(c,ModeSelector.SURVIVAL) && !c.onboarding.learned(TutorialSpeech.MODES));
     }
     static void begin(GameCore c,int message) {
-        Onboarding o=c.onboarding;o.clear();o.titleGuide=true;o.speech=message;o.age=0;
+        Onboarding o=c.onboarding;if(!o.claimMenuTopic(c,message))return;o.clear();o.titleGuide=true;o.speech=message;o.age=0;
         Pause.release(c);o.narrate(c);
     }
     static void openedScores(GameCore c) {
@@ -25,7 +26,8 @@ final class TitleTour extends Draw {
         c.onboarding.learn(c,TutorialSpeech.SCORE_DETAILS);c.onboarding.clear();
     }
     static void modeChanged(GameCore c) {
-        if(!active(c) || c.onboarding.speech!=TutorialSpeech.MODES)return;
+        if(!active(c))return;
+        if(c.onboarding.speech!=TutorialSpeech.MODES) {c.onboarding.clear();return;}
         c.onboarding.learn(c,TutorialSpeech.MODES);c.onboarding.clear();
     }
     static float skipY(Layout L) { return Math.min(L.deckTop-L.unit*.75f,L.h*.88f); }

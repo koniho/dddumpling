@@ -52,7 +52,8 @@ final class HighScores {
     final ArrayList<Integer> prizes=new ArrayList<>();
     private boolean recording;
     private int character=-1;
-    boolean unread;
+    boolean unread, newRecord;
+    int startingBest;
 
     static final class Run {
         final long id;
@@ -94,14 +95,14 @@ final class HighScores {
         }
     }
     void clear() {
-        runs.clear();latest=0;highestStage=0;latestRun=null;unread=false;recording=false;
+        runs.clear();latest=0;highestStage=0;latestRun=null;unread=newRecord=false;recording=false;
         stages=dumplings=powers=swipes=bosses=bossRetries=0;character=-1;
         java.util.Arrays.fill(effects,0);
         prizes.clear();
     }
     void start(int selection) {
         character=selection;stages=dumplings=powers=swipes=bosses=bossRetries=0;
-        java.util.Arrays.fill(effects,0);prizes.clear();recording=true;unread=false;
+        java.util.Arrays.fill(effects,0);prizes.clear();recording=true;unread=newRecord=false;
     }
     void effect(int effect) {
         if(effect>=0 && effect<effects.length) effects[effect]++;
@@ -131,7 +132,9 @@ final class HighScores {
         }
         Run run=new Run(++latest,values,won,survival?c.survival.millis():0,survival?0:bossRetries);
         if(!survival)highestStage=Math.max(highestStage,run.stage);
+        newRecord=!survival && c.score>startingBest;
         unread=true;
+        c.onboarding.newMenuVisit(c);
         latestRun=run;
         insert(run);
         if(!survival)c.leaderboards.finish(c,LeaderboardCatalog.ADVENTURE,Math.max(0,c.score));

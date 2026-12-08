@@ -2003,6 +2003,8 @@ final class GameCore {
         }
         if (!startAnnounced && sound != null) sound.gameStart();
         startAnnounced = true;
+        if(TitleTour.active(this))onboarding.clear();
+        highScores.unread=false;
         if (Starter.eligible(this)) {
             Pause.release(this);closeCase();closeStory();starter.begin(this);return;
         }
@@ -2119,6 +2121,7 @@ final class GameCore {
         runStartLand = modes.adventure() && landChoice < Lands.COUNT && LandPicker.unlocked(this, landChoice) ? landChoice : 0;
         if(modes.adventure())landChoice = runStartLand;
         best = landBests[runStartLand];
+        highScores.startingBest=best;
         landPickerDragging = false;
         if(modes.adventure())progress.startRun(runStartLand);
         Pause.resume(this);

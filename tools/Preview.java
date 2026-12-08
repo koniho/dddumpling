@@ -1423,6 +1423,8 @@ final class Preview {
         tour.highScoreScreen.action(tour,HighScoreScreen.ROW);step(tour,L,.6f);
         shot(dir,"114-title-tour-details",tour,L,w,h,ss);
         tour.highScoreScreen.back(tour);tour.highScoreScreen.back(tour);step(tour,L,1.2f);
+        tour.collected=Collect.add(tour.collected,Collect.BOSS_FIRST);tour.landSeen=0x7fffffff;
+        tour.onboarding.newMenuVisit(tour);step(tour,L,.8f);
         shot(dir,"114-title-tour-modes",tour,L,w,h,ss);
         GameCore settings=new GameCore(new Mem(),114);PlayerSettings.open(settings);
         settings.preferences.updatePanel(settings,PlayerSettings.PANEL_TIME);
@@ -1964,6 +1966,15 @@ final class Preview {
             shot(dir,"237-leaderboard-ineligible",c,L,w,h,ss);
         }
 
+        if(wanted("268-score")) {
+            GameCore attention=new GameCore(new Mem(),268);attention.collected=1;
+            attention.onboarding.saved|=Onboarding.SKIPPED;
+            attention.startGame();attention.score=500;attention.highScores.finish(attention);attention.toTitle();
+            attention.time=2;attention.returnFade=attention.homeT=0;
+            shot(dir,"268-score-record",attention,L,w,h,ss);
+            attention.highScores.newRecord=false;
+            shot(dir,"268-score-run",attention,L,w,h,ss);
+        }
         if(wanted("130")) {
             GameCore scores=new GameCore(new Mem(),101L);
             shot(dir,"130-high-scores-title",scores,L,w,h,ss);

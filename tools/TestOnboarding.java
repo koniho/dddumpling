@@ -479,7 +479,9 @@ final class TestOnboarding extends Check {
         c.openCase();c.update(1,L);c.openStory();c.update(DT,L);
         check("story action completes collection before lands",c.onboarding.learned(TutorialSpeech.STORIES)
                 && !c.onboarding.titleGuide && !c.onboarding.learned(TutorialSpeech.LANDS));
-        c.closeStory();c.closeCase();
+        c.closeStory();c.closeCase();c.update(1,L);
+        check("collection completion defers lands to another return",!c.onboarding.titleGuide);
+        c.onboarding.newMenuVisit(c);
         for(int i=0;i<240 && !c.onboarding.briefing;i++)c.update(DT,L);
         check("lands waits for collection and discovery to finish",c.onboarding.briefing
                 && c.onboarding.speech==TutorialSpeech.LANDS && c.landDiscovery<0);
@@ -510,8 +512,7 @@ final class TestOnboarding extends Check {
                 && !c.onboarding.briefing && c.modes.visible(c));
         check("tour leaves score entry touch available",HighScoreScreen.entryHit(c,L,L.w*.5f,HighScoreScreen.titleY(L))
                 && !c.onboarding.wantsTouch(c,L,0,L.w*.5f,HighScoreScreen.titleY(L)));
-        c.modes.select(c,ModeSelector.SURVIVAL,1);c.beginStart();
-        check("score lesson keeps records in Adventure",c.modes.adventure() && !c.starting());
+        check("score lesson does not block another run",c.modes.allowStart(c));
         c.highScoreScreen.show(c);c.update(HighScoreScreen.ENTRY_TIME,L);
         check("opening scores introduces tapping a saved run",c.onboarding.speech==TutorialSpeech.SCORE_DETAILS
                 && !c.onboarding.learned(TutorialSpeech.SCORE_DETAILS));
@@ -531,30 +532,38 @@ final class TestOnboarding extends Check {
         c.update(1,L);
         check("mode tour waits while reading details",!TitleTour.active(c) && c.onboarding.companionTravel==0);
         c.highScoreScreen.back(c);c.highScoreScreen.back(c);c.update(HighScoreScreen.ENTRY_TIME,L);c.update(DT,L);
-        check("closing records introduces visible modes",c.onboarding.speech==TutorialSpeech.MODES && c.modes.visible(c));
+        check("closing records does not chain another topic",!TitleTour.active(c));
+        c.collected=store.collected=Collect.add(c.collected,Collect.BOSS_FIRST);c.landSeen=0x7fffffff;
+        c.onboarding.newMenuVisit(c);c.update(DT,L);
+        check("later return introduces unlocked modes",c.onboarding.speech==TutorialSpeech.MODES && c.modes.visible(c));
         y=ModeSelector.y(L);
         c.modes.touch(c,L,0,7,x,y);c.modes.touch(c,L,1,7,x-L.w*.12f,y);
         check("short swipe keeps modes lesson",!c.onboarding.learned(TutorialSpeech.MODES));
         c.modes.update(c,ModeSelector.SWIPE_RETURN);
         c.modes.touch(c,L,0,7,x,y);c.modes.touch(c,L,1,7,x-L.w*.25f,y);
-        check("mode swipe completes tour without unlocking modes",c.modes.selected==ModeSelector.SURVIVAL
-                && c.onboarding.learned(TutorialSpeech.MODES) && !c.modes.playable(c));
-        c=new GameCore(store,114);c.modes.restore(ModeSelector.ADVENTURE);c.time=2;c.update(DT,L);
+        check("mode swipe completes the unlocked modes topic",c.modes.selected==ModeSelector.SURVIVAL
+                && c.onboarding.learned(TutorialSpeech.MODES) && c.modes.playable(c));
+        c=new GameCore(store,114);c.landSeen=0x7fffffff;c.modes.restore(ModeSelector.ADVENTURE);c.time=2;c.update(DT,L);
         check("completed tour stays complete across app opens",!TitleTour.ready(c) && !TitleTour.active(c));
         c.onboarding.reset(c);c.update(DT,L);
         check("reset restores collection priority before new tour",c.onboarding.speech==TutorialSpeech.DISPLAY_CASE);
         c.onboarding.skip(c);c.update(DT,L);
-        check("skipping collection keeps separate title tour available",!c.onboarding.collectionPending(c) && TitleTour.ready(c));
+        check("skipping collection keeps scores pending but deferred",!c.onboarding.collectionPending(c) && TitleTour.ready(c) && !TitleTour.active(c));
+        GameCore reopened=new GameCore(c.store,114);reopened.landSeen=0x7fffffff;reopened.time=2;reopened.update(DT,L);
+        check("app restart does not bypass menu topic limit",!reopened.onboarding.titleGuide);
+        reopened.modes.restore(ModeSelector.ADVENTURE);reopened.startGame();reopened.highScores.finish(reopened);reopened.toTitle();reopened.time=2;reopened.returnFade=reopened.homeT=0;reopened.update(DT,L);
+        check("a later recorded run releases the score lesson",reopened.onboarding.speech==TutorialSpeech.SCORES);
         c=titleTourFixture(L,new Mem());c.onboarding.clear();c.settingsOpen=true;c.update(DT,L);
         check("settings delays title tour",!TitleTour.active(c));
         c.settingsOpen=false;c.update(DT,L);
         touch(c,L,0,L.w*.84f,TitleTour.skipY(L));touch(c,L,1,L.w*.84f,TitleTour.skipY(L));
-        c.update(DT,L);check("compact skip control skips tour",!TitleTour.active(c) && !TitleTour.ready(c));
+        c.update(DT,L);check("compact skip completes scores without retiring modes",!TitleTour.active(c)
+                && c.onboarding.learned(TutorialSpeech.SCORE_DETAILS) && !c.onboarding.learned(TutorialSpeech.MODES));
         c=titleTourFixture(L,new Mem());c.onboarding.reset(c);c.onboarding.learn(c,TutorialSpeech.STORIES);
         c.collected=Collect.add(c.collected,Collect.BOSS_FIRST);c.update(DT,L);
         check("new land discovery precedes first-run tour",c.landDiscovery>=0 && !TitleTour.active(c));
         for(int i=0;i<240 && !c.onboarding.titleGuide;i++)c.update(DT,L);
-        check("land swipe lesson precedes first-run tour",c.onboarding.speech==TutorialSpeech.LANDS);
+        check("scores get priority once discovery finishes",c.onboarding.speech==TutorialSpeech.SCORES);
         c=new GameCore(new Mem(),114);c.collected=1;
         check("starter collectible alone cannot trigger post-run tour",!TitleTour.ready(c));
         for(int message=TutorialSpeech.SCORES;message<=TutorialSpeech.MODES;message++)
@@ -819,9 +828,10 @@ final class TestOnboarding extends Check {
     }
     private static void scopedSkip(Layout L) {
         Mem store=new Mem();GameCore c=titleTourFixture(L,store);
-        TitleTour.begin(c,TutorialSpeech.MODES);
+        c.onboarding.newMenuVisit(c);TitleTour.begin(c,TutorialSpeech.MODES);
         touch(c,L,0,L.w*.84f,TitleTour.skipY(L));touch(c,L,1,L.w*.84f,TitleTour.skipY(L));
-        check("skipping title tour preserves Steamer and other guidance",!TitleTour.ready(c)
+        check("skipping mode topic preserves scores and other guidance",c.onboarding.learned(TutorialSpeech.MODES)
+                && !c.onboarding.learned(TutorialSpeech.SCORE_DETAILS)
                 && c.onboarding.eligible(Onboarding.STEAMER) && !c.onboarding.learned(TutorialSpeech.RESCUE)
                 && !c.onboarding.learned(TutorialSpeech.POWER_NINJA));
         c=new GameCore(store,243);c.startGame();Interlude.enterBonus(c,L);

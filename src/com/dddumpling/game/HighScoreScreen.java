@@ -58,8 +58,8 @@ final class HighScoreScreen extends Draw {
         return (timeAttack(c)?c.timeAttack.titleHistory(c).unread:records(c).unread)
                 && !c.settingsOpen && !c.releaseNotes.open && !c.highScoreScreen.open && !c.storyOpen();
     }
-    static float titleTextScale(GameCore c) { return titleAttention(c)?1f+.1f*pulse(c.time):1f; }
-    static int titleTextColor(GameCore c) { return titleAttention(c)?Glyph.mix(ROSE,GOLD,pulse(c.time)*.8f):ROSE; }
+    static float titleTextScale(GameCore c) { return titleAttention(c) && !c.cloudUi.reduceMotion?1f+.1f*pulse(c.time):1f; }
+    static int titleTextColor(GameCore c) { return titleAttention(c)?Glyph.mix(ROSE,GOLD,(c.cloudUi.reduceMotion?.5f:pulse(c.time))*.8f):ROSE; }
     static String titleText(GameCore c) {
         if(timeAttack(c))return c.timeAttack.title(c);
         if(c.modes.selected==ModeSelector.SURVIVAL)return c.survival.title(c);
@@ -69,11 +69,16 @@ final class HighScoreScreen extends Draw {
     static float titleFont(GameCore c,Layout L) {
         return Math.min(type(L.unit*.74f)*titleTextScale(c),L.w*.84f/(titleText(c).length()*.72f));
     }
+    static String attentionCaption(GameCore c) {return c.modes.adventure() && c.highScores.newRecord?"New high score!":"View your run";}
     static void titleGlow(Painter p,GameCore c,Layout L,float fade) {
         if(!titleAttention(c)) return;
         float s=L.unit,font=titleFont(c,L),y=titleY(L)-font*.36f;
-        float pulse=pulse(c.time);
+        float pulse=c.cloudUi.reduceMotion?.5f:pulse(c.time);
         float width=Math.min(L.w*.42f,titleText(c).length()*font*.36f+s*.3f);
+        float emphasis=c.onboarding.titleGuide || c.homeT>0?.4f:1f;
+        p.strokePoly(pill(L.w*.5f,y,L.w*.44f,s*1.05f,16),fadeBy(GOLD,fade*emphasis*(.65f+.25f*pulse)),s*.10f);
+        String caption=attentionCaption(c);
+        p.text(caption,L.w*.5f,titleY(L)+s*1.65f,type(s*.55f),fadeBy(GOLD,fade*emphasis),Painter.CENTER,true);
         for(int i=6;i>0;i--) {
             float spread=s*i*(.09f+.04f*pulse);
             p.fillEllipse(L.w*.5f,y,width+spread,font*.55f+spread,
