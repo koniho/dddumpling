@@ -88,7 +88,7 @@ final class TestOctoThrow extends Check {
         // Reuse a fast projectile slot for the missed-tear punishment.
         slow.bfast[0] = true;
         slow.octoVulnerableArm = 3;
-        slow.octoDragTime = 1.99f;
+        slow.octoDragTime = slow.octoDragDuration()-.01f;
         slow.update(DT, L, missed.rnd);
         check("missed tear launches at the original speed even in a reused slot", slow.blive[0] && !slow.bfast[0]);
         for (int i = 0; i < 72; i++) slow.update(DT, L, missed.rnd);

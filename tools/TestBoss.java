@@ -1937,22 +1937,32 @@ final class TestBoss extends Check {
         for (int i = 0; i < 60 && escape.boss.octoCoil < 0.72f; i++) escape.update(DT, L);
         float escapeTipX = escape.boss.octoX[escapeArm][tip];
         float escapeTipY = escape.boss.octoY[escapeArm][tip];
-        check("an exposed Octopulse arm begins its two-second tug timer",
+        check("an exposed Octopulse arm begins its introductory tug timer",
                 escape.grabBoss(escapeTipX, escapeTipY));
-        for (int i = 0; i < 60; i++) escape.update(DT, L);
+        for (int i = 0; i < 180; i++) escape.update(DT, L);
         float resistedDX = escape.boss.octoX[escapeArm][tip] - escapeTipX;
         float resistedDY = escape.boss.octoY[escapeArm][tip] - escapeTipY;
         check("Octopulse pulls farther away from a held drag point as time expires",
                 resistedDX * resistedDX + resistedDY * resistedDY
                         > Boss.bodyR(L) * Boss.bodyR(L) * 0.12f);
         for (int i = 0; i < 40; i++) escape.update(DT, L);
-        check("an arm escapes when its two-second drag expires",
+        check("an arm escapes when its introductory drag window expires",
                 escape.boss.held == -1 && escape.boss.octoVulnerableArm == -1
                         && escape.boss.octoEscape > 0f);
         for (int i = 0; i < 32; i++) escape.update(DT, L);
         check("an escaped arm retaliates with three staggered projectiles",
                 escape.boss.boltCount() == 3 && escape.boss.octoFlurryLeft == 0);
 
+        for(int removed=0;removed<8;removed++) {
+            Boss duration=new Boss();duration.begin(Boss.OCTOPUS,15,new java.util.Random(5));
+            duration.octoArms=255>>>removed;
+            float expected=4f-.4f*Math.min(5,removed);
+            check("arm window tapers by successful removals "+removed,Math.abs(duration.octoDragDuration()-expected)<.001f);
+            duration.octoEscape=1;duration.octoDragTime=0;
+            check("failed attempt retains arm window "+removed,Math.abs(duration.octoDragDuration()-expected)<.001f);
+            duration.begin(Boss.OCTOPUS,15,new java.util.Random(5));
+            check("new encounter restores four seconds "+removed,duration.octoDragDuration()==4f);
+        }
         boolean flurryPlayable = true, flurryComplete = true;
         for (int mask = 0; mask < (1 << Glyph.COUNT); mask++) {
             if (Integer.bitCount(mask & 0x07) > 2 || Integer.bitCount(mask & 0x38) > 2) continue;

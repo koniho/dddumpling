@@ -3828,6 +3828,12 @@ final class Preview {
             }
         }
 
+        if(wanted("266-octo-window")) {
+            GameCore intro=toBoss(L,Boss.OCTOPUS,538L,true);intro.stageBanner=0;
+            intro.boss.octoVulnerableArm=3;intro.boss.octoCoil=1;intro.boss.octoDragTime=2.9f;
+            intro.boss.update(DT,L,intro.rnd);
+            shot(dir,"266-octo-window-three-seconds",intro,L,w,h,ss);
+        }
         GameCore defeatedOcto = toBoss(L, Boss.OCTOPUS, 538L, true);
         defeatedOcto.boss.hp = 1f;
         defeatedOcto.boss.octoVulnerableArm = 3; defeatedOcto.boss.held = -3;
