@@ -3903,6 +3903,12 @@ final class Preview {
         agaric.stageBanner = agaric.rosterSceneT = 0f;
         agaric.boss.mushroomCharge = Boss.MUSHROOM_CHARGE_TIME * 0.5f;
         shot(dir, "77b-agaric-charged", agaric, L, w, h, ss);
+        agaric.boss.mushroomMeterAlpha=1;agaric.boss.held=-2;
+        agaric.boss.mushroomGuideX=.4f;agaric.boss.mushroomPlayerX=-.2f;
+        shot(dir,"77-meter-guide",agaric,L,w,h,ss);
+        agaric.boss.mushroomReject=1;
+        shot(dir,"77-meter-retry",agaric,L,w,h,ss);
+        agaric.boss.mushroomReject=agaric.boss.mushroomMeterAlpha=0;agaric.boss.held=-1;
         agaric.boss.mushroomCharge = 0f;
         agaric.boss.mushroomCapDX = Boss.bodyR(L) * 0.55f;
         agaric.boss.mushroomCapDY = -Boss.bodyR(L) * 0.15f;

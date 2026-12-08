@@ -28,7 +28,7 @@ final class TutorialSpeech extends Draw {
         {"KEEP MATCHING KEYS!", "FLASHING? SPREAD FINGERS."},
         {"SAVE YOUR KEYS!", "TAP THE SHOWN KEY."},
         {"GRAB THE ARM TIP!", "PULL IT AWAY."},
-        {"GRAB THE CAP!", "SHAKE SIDE TO SIDE."},
+        {"FOLLOW THE BAR!", "NICE AND STEADY!"},
         {"STEAMER: WAIT!", "WATCH YOUR KEYS SPIN!"},
         {"FLURRY: ANY KEY!", "TAP, TAP, TAP!"},
         {"NINJA: SWIPE!", "SLICE THE SQUISHIES!"},
@@ -91,7 +91,7 @@ final class TutorialSpeech extends Draw {
         if(message==PINCH)return "Keep tapping matching keys until the cube flashes vulnerable. Then spread two fingers on the cube to split it.";
         if(message==DEFEND)return Skins.bossTitle(skin,Boss.OCTOPUS)+" reaches for your keys. Tap the matching key to defend it.";
         if(message==TEAR)return "Wait for an exposed arm tip. Grab it and drag it away from "+Skins.bossTitle(skin,Boss.OCTOPUS)+".";
-        if(message==SHAKE)return "Grab "+Skins.bossTitle(skin,Boss.MUSHROOM)+"'s cap. Keep holding it and shake it from side to side.";
+        if(message==SHAKE)return "Give that cap a wiggle! Grab "+Skins.bossTitle(skin,Boss.MUSHROOM)+"'s cap and hold on. Follow the bar as you shake side to side. Nice and steady, not too fast!";
         return (LINES[message][0]+" "+LINES[message][1]).toLowerCase(java.util.Locale.ROOT);
     }
     private static final int LINE_CHARS=22, PAGE_LINES=3;
@@ -425,7 +425,9 @@ final class TutorialSpeech extends Draw {
             handX=x+s*(travel*8-4);handY=y+s*2;
             arrow(p,x-s*4,handY,s*8,0,s*.6f);
         } else if(message==SHAKE) {
-            float dx=(float)Math.sin(age*6f)*s*2.4f;
+            float dx=(float)Math.sin(age*3.2f)*s*2.4f;
+            p.line(x-s*3,y+s*2.8f,x+s*3,y+s*2.8f,GOLD,s*.3f);
+            p.fillCircle(x+dx,y+s*2.8f,s*.45f,ROSE);
             p.fillRect(x-s*.45f,y,x+s*.45f,y+s*2,0xFFE8CD9D);
             p.fillEllipse(x+dx,y-s*.5f,s*2.4f,s*1.2f,0xFFCB526A);
             arrow(p,x-s*4,y+s*2,s*8,0,s*.6f);handX=x+dx;handY=y-s*.5f;
