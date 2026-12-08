@@ -846,17 +846,35 @@ final class TestOnboarding extends Check {
         c=new GameCore(hintStore,55);c.startGame();
         add(c,L,new int[]{0},L.playTop+L.enemyR*3);c.update(DT,L);
         float y=c.enemies.get(0).y,clock=c.clock;
-        check("word hint pauses at relevant threat",c.onboarding.briefing && c.onboarding.hintKind==Onboarding.WORD_HINT);
+        check("first key waits with a finger on the actual deck",!c.onboarding.briefing
+                && c.onboarding.waitingForKey() && c.onboarding.guidedKey()==0);
+        float spawn=c.spawnTimer,time=c.time;int lives=c.lives,misses=c.misses;
         for(int i=0;i<240;i++)c.update(DT,L);
-        check("hint freezes actual field and does not auto-dismiss",c.clock==clock && c.enemies.get(0).y==y && c.onboarding.briefing);
-        check("unacknowledged hints remain eligible after restart",new GameCore(c.store,4).onboarding.eligible(Onboarding.WORD_HINT));
-        acknowledge(c,L);c.update(DT,L);
-        check("acknowledging hint resumes play but waits for success",!c.onboarding.briefing && c.clock>clock
-                && new GameCore(c.store,4).onboarding.eligible(Onboarding.WORD_HINT));
+        check("first key freezes field timers and damage but animates guidance",c.clock==clock && c.enemies.get(0).y==y
+                && c.spawnTimer==spawn && c.time==time && c.lives==lives && c.onboarding.age>1);
+        c.tapKey(1,L);c.update(DT,L);
+        check("wrong first key cannot resume or explain sequence reset",c.onboarding.waitingForKey()
+                && !c.onboarding.briefing && c.misses==misses+1);
+        check("waiting remains eligible after restart",!new GameCore(c.store,4).onboarding.learned(TutorialSpeech.MATCH));
         c.tapKey(0,L);c.update(DT,L);
-        check("successful hinted action persists",!new GameCore(c.store,4).onboarding.eligible(Onboarding.WORD_HINT));
-        c.misses=1;c.update(DT,L);check("wrong-key hint pauses contextually",c.onboarding.hintKind==Onboarding.WRONG_HINT);
-        acknowledge(c,L);c.enemies.clear();add(c,L,new int[]{0,1},L.playTop+L.enemyR*3);
+        check("first matching key resumes play and persists",c.clock>clock
+                && new GameCore(c.store,4).onboarding.learned(TutorialSpeech.MATCH));
+        c.enemies.clear();add(c,L,new int[]{0,1},L.playTop+L.enemyR*3);c.update(DT,L);
+        c.tapKey(0,L);
+        check("finger follows the next prompt",c.onboarding.guidedKey()==1);
+        misses=c.misses;c.tapKey(0,L);
+        check("first mid-sequence mistake resets once and opens explanation",c.onboarding.briefing
+                && c.onboarding.speech==TutorialSpeech.RETRY && c.enemies.get(0).pos==0 && c.misses==misses+1);
+        clock=c.clock;y=c.enemies.get(0).y;
+        for(int i=0;i<120;i++)c.update(DT,L);
+        c.tapKey(0,L);
+        check("reset popup freezes gameplay and blocks key presses",c.clock==clock && c.enemies.get(0).y==y
+                && c.enemies.get(0).pos==0 && c.misses==misses+1);
+        acknowledge(c,L);
+        check("dismissal points back to the first key and persists explanation",!c.onboarding.briefing
+                && c.onboarding.guidedKey()==0 && new GameCore(c.store,4).onboarding.learned(TutorialSpeech.RETRY));
+        c.tapKey(0,L);c.tapKey(0,L);
+        check("later mistakes do not repeat the popup",!c.onboarding.briefing && c.enemies.get(0).pos==0);
         c.tapKey(0,L);c.tapKey(1,L);
         c.enemies.clear();add(c,L,new int[]{0},new int[]{2},L.playTop+L.enemyR*3);c.update(DT,L);
         check("stack hint pauses contextually",c.onboarding.hintKind==Onboarding.STACK_HINT);
@@ -989,7 +1007,7 @@ final class TestOnboarding extends Check {
         add(c,L,new int[]{0,1},new int[]{2,1},L.playTop);
         c.tapKey(0,L);c.tapKey(0,L);c.tapKey(1,L);
         check("successful normal play retires individual hints",c.onboarding.learned(TutorialSpeech.DANGER)
-                && c.onboarding.learned(TutorialSpeech.RETRY) && c.onboarding.learned(TutorialSpeech.STACK));
+                && !c.onboarding.learned(TutorialSpeech.RETRY) && c.onboarding.learned(TutorialSpeech.STACK));
         GameCore loaded=new GameCore(store,114);
         check("learned actions survive restart without suppressing new mechanics",loaded.onboarding.learned(TutorialSpeech.STACK)
                 && !loaded.onboarding.learned(TutorialSpeech.ALTERNATE));

@@ -1391,11 +1391,15 @@ final class Preview {
         chosen.onboarding.begin(chosen,Onboarding.MINE,L);step(chosen,L,.9f);
         shot(dir,"114-chosen-companion",chosen,L,w,h,ss);
         for(int hint=0;hint<3;hint++) {
-            GameCore c=new GameCore(new Mem(),114);c.startGame();c.onboarding.saved=Onboarding.CORE;
-            if(hint==1)c.misses=1;
-            if(hint==2)c.onboarding.saved|=Onboarding.WORD_HINT;
+            GameCore c=new GameCore(new Mem(),114);c.startGame();c.onboarding.saved=Onboarding.CORE;c.time=2;c.stageBanner=0;
+
+            if(hint==2) {c.onboarding.learn(c,TutorialSpeech.MATCH);c.onboarding.learn(c,TutorialSpeech.WORD);}
             Check.add(c,L,new int[]{0,1},new int[]{hint==2?2:1,1},L.playTop+L.enemyR*4);
-            step(c,L,.6f);shot(dir,"114-hint-"+hint,c,L,w,h,ss);
+            step(c,L,.8f);
+            if(hint==1) {c.tapKey(0,L);c.tapKey(0,L);step(c,L,.8f);}
+            shot(dir,"114-hint-"+hint,c,L,w,h,ss);
+            if(hint==0) {c.tapKey(0,L);step(c,L,.3f);shot(dir,"114-key-next",c,L,w,h,ss);}
+            if(hint==1) {TestOnboarding.acknowledge(c,L);step(c,L,.3f);shot(dir,"114-key-retry",c,L,w,h,ss);}
             if(hint==2)for(int hits=0;hits<3;hits++) {
                 c.onboarding.age=hits/1.2f+.05f;
                 shot(dir,"114-stack-pips-"+(3-hits),c,L,w,h,ss);

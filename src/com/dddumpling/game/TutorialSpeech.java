@@ -9,8 +9,8 @@ final class TutorialSpeech extends Draw {
             MINIGAMES=26, DISPLAY_CASE=27, STORIES=28, COMPANION=29, LANDS=30, ALLIGATOR=31, CAT_RUSH=32, CAT_TAPS=33, CAT_PROMPT=34, SCORES=35, SCORE_DETAILS=36, MODES=37, FOG=38, DIVEBOMB=39, RUSH=40, LINKED=41, ACCESSORY=42;
     private static final int PAPER=0x4DFFF5DD, TEXT_INK=0xFF302440, ACCENT=0xFF754070;
     private static final String[][] LINES={
-        {"", ""}, {"MATCH THE FACE!", "TAP ITS KEY BELOW."},
-        {"TAP KEYS IN ORDER!", "START ON THE LEFT."},
+        {"", ""}, {"READY, SET, SQUISH!", "TAP MATCHING KEY BELOW."},
+        {"TAP TAP TAP", "MATCH LEFT TO RIGHT."},
         {"TAP KEYS IN TURN!", "FILL THE METER!"},
         {"SWIPE THE LID UP!", "FREE THE DUMPLING!"},
         {"STAR PATH!", "SLIDE TO CATCH STARS!"},
@@ -21,7 +21,7 @@ final class TutorialSpeech extends Draw {
         {"TAP MATCHING KEYS!", "WHEN THE FACE SHOWS!"},
         {"GRAB THE RED AREA!", "DRAG TO A SIDE!"},
         {"QUICK, TAP!", "BEAT THE RED LINE."},
-        {"OOPS! TRY AGAIN.", "START ON THE LEFT."},
+        {"WHOOPS!", "BACK TO THE FIRST KEY."},
         {"MORE THAN ONE!", "TAP THE KEY AGAIN."},
         {"SWIPE THE BAR UP!", "ONCE PER STAGE!"},
         {"YOU DID IT!", "LET'S PLAY!"},
@@ -71,6 +71,7 @@ final class TutorialSpeech extends Draw {
         if(message==POWER_FLURRY)return "Flurry! Tap any key to clear the falling faces.";
         if(message==POWER_NINJA)return "Ninja! Swipe across squishies to slice them.";
         if(message==POWER_PICKUP)return "Tap the glowing pickup to collect its power!";
+        if(message==RETRY)return "Whoops! A wrong key resets the sequence. Try again from the left!";
         if(message==STACK)return "See the little pips on this Squishy? Tap its matching key once for each pip. Keep tapping until it's cleared!";
         if(message==POWER_TEAM)return "Team Squish! Tap matching keys to aim me!";
         if(message==MINIGAMES)return "Between each stage, you'll play a minigame! You can win dumplings! Steamer is one of these minigames. Let's free a dumpling!";
@@ -244,8 +245,8 @@ final class TutorialSpeech extends Draw {
                 new float[]{l,b-s*.8f,l-s*.9f,b-s,l,t+s*1.2f},growth,L.w*.13f,L.topSafe+s*5.3f,TEXT_INK);
         if(growth<1)return;
         float x=(l+L.w*.97f)*.5f;
-        speechText(p,LINES[message][0],x,t+s*1.5f,type(s*.70f),0xFFFFF5DD);
-        speechText(p,c.mouseStretch && message==PINCH?"DRAG TO STRETCH.":LINES[message][1],x,t+s*3f,type(s*.70f),0xFFFFC1E6);
+        speechText(p,LINES[message][0],x,t+s*(c.onboarding.keyWord!=null?2.1f:1.5f),type(s*.70f),0xFFFFF5DD);
+        speechText(p,c.mouseStretch && message==PINCH?"DRAG TO STRETCH.":LINES[message][1],x,t+s*(c.onboarding.keyWord!=null?3.3f:3f),type(s*.70f),0xFFFFC1E6);
         if(c.onboarding.powerGuide && message!=POWER_PICKUP) {
             float left=l+s,right=L.w*.97f-s,y=b-s*.45f;
             p.fillRect(left,y,right,y+s*.15f,0x44754070);
