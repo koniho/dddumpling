@@ -121,8 +121,8 @@ final class HighScoreScreen extends Draw {
         if(!open) return;
         float s=size(L),t=top(L),b=bottom(L);
         p.save();p.clipRect(0,0,L.w,L.h);p.translate(0,offsetY(L));
+        p.fillPoly(pageShape(L.w*.04f,t,L.w*.96f,b,s*.8f),0xFA302944);
         p=new OpacityPainter(p,PANEL_OPACITY);
-        glassPanel(p,L.w*.04f,t,L.w*.96f,b,s);
         float x=L.w*.89f,y=t+s*1.25f,r=s*.3f;
         p.line(x-r,y-r,x+r,y+r,INK,s*.12f);
         p.line(x-r,y+r,x+r,y-r,INK,s*.12f);
@@ -272,7 +272,6 @@ final class HighScoreScreen extends Draw {
         float s=Math.min(size(L)*1.15f,(listBottom(L)-listTop(L))/(run.bossRetries>0?32f:30f)),t=listTop(L);
         float iconX=L.w*.14f,titleX=L.w*.26f,valueX=L.w*.72f;
         float font=type(s*.55f)*(run.survival?SUMMARY_TEXT_SCALE:1),y=t+s*1.45f;
-        p.fillRect(L.w*.065f,t-s*.25f,L.w*.935f,listBottom(L),0xE02A2542);
 
         companion(p,c,run,iconX,y-s*.20f,s*1.02f);
         String name=run.character>=0&&run.character<Collect.COUNT?Collect.NAME[run.character]:"COMPANION SQUISHY";

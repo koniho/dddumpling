@@ -8,7 +8,6 @@ final class TimeAttackScores extends Draw {
         int profile=Survival.profile(c.preferences.kids,c.fullRoster),challenge=c.timeAttack.selected;
         float top=HighScoreScreen.listTop(L),bottom=HighScoreScreen.listBottom(L);
         if(selected>=0 && selected<history.displayCount()) {
-            p.fillRect(L.w*.065f,top,L.w*.935f,bottom,0xE02A2542);
             TimeAttackHistory.Run run=history.displayRun(selected);
             if(challenge==TimeAttack.ALL && run.encounters.length>0) {
                 float s=HighScoreScreen.size(L),offset=Math.min(c.highScoreScreen.scroll,maxScroll(L,run,challenge));
