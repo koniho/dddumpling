@@ -38,6 +38,11 @@ SDK versions, and rejects Xcode or iOS SDKs below 27. This addresses Apple notic
 ITMS-90725 ahead of April 2027. The deployment target is unchanged; building with a newer
 SDK does not require players to run iOS 27.
 
+The app uses a single `UIWindowScene` with `DDSceneDelegate` for window creation and
+activation changes, as required when linking against iOS 27. Scene deactivation reuses
+the existing game pause/save behavior. App-wide notification registration remains in
+`DDAppDelegate`; notification responses at scene connection use the same handler.
+
 ## Checks without Apple credentials
 
 `Check iOS port` runs on relevant PR changes and pushes to `main`, or manually:
