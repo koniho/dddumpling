@@ -1,17 +1,8 @@
 #import "DDAppDelegate.h"
-#import "DDGameView.h"
 #import <UserNotifications/UserNotifications.h>
 #if DEBUG
 #import "DDRenderCheck.h"
 #endif
-
-@interface DDViewController : UIViewController
-@end
-@implementation DDViewController
-- (void)loadView { self.view = [[DDGameView alloc] initWithFrame:UIScreen.mainScreen.bounds]; }
-- (BOOL)prefersStatusBarHidden { return YES; }
-- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskPortrait; }
-@end
 
 @interface DDAppDelegate () <UNUserNotificationCenterDelegate>
 @property(nonatomic, copy) NSDictionary *leaderboardTap;
@@ -20,9 +11,6 @@
 @implementation DDAppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
     UNUserNotificationCenter.currentNotificationCenter.delegate = self;
-    self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
-    self.window.rootViewController = [DDViewController new];
-    [self.window makeKeyAndVisible];
     application.idleTimerDisabled = YES;
 #if DEBUG
     if ([NSProcessInfo.processInfo.environment[@"DDD_RENDER_CHECK"] isEqualToString:@"1"]) {
@@ -77,19 +65,16 @@
 }
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center didReceiveNotificationResponse:(UNNotificationResponse *)response
         withCompletionHandler:(void (^)(void))completionHandler {
-    NSDictionary *info = response.notification.request.content.userInfo;
     dispatch_async(dispatch_get_main_queue(), ^{
-        if ([response.actionIdentifier isEqual:UNNotificationDefaultActionIdentifier]
-                && [response.notification.request.identifier hasPrefix:@"leaderboard."]
-                && [info[@"leaderboard_board"] isKindOfClass:NSNumber.class]
-                && [info[@"leaderboard_owner"] isKindOfClass:NSString.class]) self.leaderboardTap = info;
+        [self receiveLeaderboardNotification:response];
         completionHandler();
     });
 }
-- (void)applicationWillResignActive:(UIApplication *)application {
-    [(DDGameView *)self.window.rootViewController.view setActive:NO];
-}
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    [(DDGameView *)self.window.rootViewController.view setActive:YES];
+- (void)receiveLeaderboardNotification:(UNNotificationResponse *)response {
+    NSDictionary *info = response.notification.request.content.userInfo;
+    if ([response.actionIdentifier isEqual:UNNotificationDefaultActionIdentifier]
+            && [response.notification.request.identifier hasPrefix:@"leaderboard."]
+            && [info[@"leaderboard_board"] isKindOfClass:NSNumber.class]
+            && [info[@"leaderboard_owner"] isKindOfClass:NSString.class]) self.leaderboardTap = info;
 }
 @end

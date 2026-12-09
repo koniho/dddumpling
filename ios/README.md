@@ -8,8 +8,11 @@ mode; there is no native iPad layout or validation.
 
 ## Prerequisites
 
-Validated development machine: Apple silicon, macOS 26.5.2, Xcode 26.6 (17F113), iOS 26.5 SDK
-and simulator runtime. No physical iPhone was connected. Use full Xcode, not just Command Line
+Previous validated development machine: Apple silicon, macOS 26.5.2, Xcode 26.6 (17F113), iOS 26.5 SDK
+and simulator runtime. For current release archives, select Xcode 27.2 with the iOS 27.2 SDK
+(or a supported newer toolchain). CI uses the `xcode-27` runner. Run
+`python3 ios/scripts/check-toolchain.py` to verify the selected toolchain before archiving.
+No physical iPhone was connected during the earlier validation. Use full Xcode, not just Command Line
 Tools, and install an iOS simulator runtime in Xcode Settings → Components.
 
 Tool versions used: OpenJDK 21.0.12.1, Maven 3.9.16, XcodeGen 2.46.0. Python 3 is used for the
@@ -33,7 +36,7 @@ For another installation, export `JAVA_HOME` explicitly. Build output is
 Google no longer posts prebuilt J2ObjC distributions. The first bootstrap builds the translator
 and runtime for the host simulator architecture, physical arm64 iPhone, and host macOS; allow
 several minutes and a few GB of disk space. Subsequent builds reuse it. The bootstrap preserves
-upstream warning checks but demotes Xcode 26's new implicit integer-to-float rounding diagnostic
+upstream warning checks but demotes implicit integer-to-float rounding and deprecated-API diagnostics
 in the unchanged runtime. It does not patch translated sources. See Google's
 [requirements](https://developers.google.com/j2objc) and
 [source build instructions](https://developers.google.com/j2objc/guides/building-j2objc).

@@ -23,6 +23,22 @@ def module(name):
 ci = module('ci-plan')
 cache = module('translate-cache')
 runtime = module('runtime-cache')
+toolchain = module('check-toolchain')
+
+
+class Toolchain(unittest.TestCase):
+    def test_current_and_newer_sdks(self):
+        toolchain.validate('Xcode 27.2\nBuild version 27B52', '27.2', '27.2')
+        toolchain.validate('Xcode 28.0\nBuild version 28A1', '28.0', '28.0')
+
+    def test_old_or_unknown_toolchain_is_rejected(self):
+        for versions in [('Xcode 26.6\nBuild version 17F113', '27.2', '27.2'),
+                         ('Xcode 27.2\nBuild version 27B52', '26.5', '27.2'),
+                         ('Xcode 27.2\nBuild version 27B52', '27.2', '26.5'),
+                         ('unavailable', '27.2', '27.2'),
+                         ('Xcode 27.2\nBuild version 27B52', '', '27.2')]:
+            with self.subTest(versions=versions), self.assertRaises(ValueError):
+                toolchain.validate(*versions)
 
 
 class Selection(unittest.TestCase):

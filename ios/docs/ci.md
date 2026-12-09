@@ -16,7 +16,7 @@ An earlier run was cancelled after duplicate J2ObjC class warnings appeared. The
 bundle had inherited the app's static-runtime linker flags; those now belong only to
 the app target. The corrected local and hosted suites pass.
 
-GitHub Actions uses `macos-26` and explicitly selects Xcode 26.6. Java 21, Maven and
+GitHub Actions uses `xcode-27` and explicitly selects Xcode 27.2 (iOS 27.2 SDK). Java 21, Maven and
 XcodeGen build the pinned J2ObjC 3.1 runtime; a cache keyed by runner architecture,
 Xcode build, Java version and bootstrap/cache scripts avoids rebuilding it cold.
 Bootstrap verifies the distribution against recorded file hashes and skips `make` for
@@ -24,9 +24,24 @@ a complete matching runtime. Missing or modified files, configuration changes an
 builds invalidate that record. Invalid builds start again from the checksum-verified source
 archive; a record is written only after a successful complete build. Runtime compilation
 is limited to three workers to fit the standard runner. See GitHub's
-[runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
+[runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md).
 The completed runtime is cached before app tests begin, so a later test failure can
 reuse it. Simulator test targets run serially to limit memory use on the hosted runner.
+
+The pinned J2ObjC 3.1 runtime still calls `method_getDescription`, deprecated in the
+Xcode 27 SDK headers. Its build keeps deprecation diagnostics visible but does not
+treat them as errors; application compiler settings are unchanged.
+
+CI setup and `archive.sh` run `python3 ios/scripts/check-toolchain.py` before native
+build work. It records the selected developer directory, Xcode build, and device/simulator
+SDK versions, and rejects Xcode or iOS SDKs below 27. This addresses Apple notice
+ITMS-90725 ahead of April 2027. The deployment target is unchanged; building with a newer
+SDK does not require players to run iOS 27.
+
+The app uses a single `UIWindowScene` with `DDSceneDelegate` for window creation and
+activation changes, as required when linking against iOS 27. Scene deactivation reuses
+the existing game pause/save behavior. App-wide notification registration remains in
+`DDAppDelegate`; notification responses at scene connection use the same handler.
 
 ## Checks without Apple credentials
 

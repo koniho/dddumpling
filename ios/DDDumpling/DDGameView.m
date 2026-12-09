@@ -341,6 +341,11 @@
     [self refreshNavigation];
     [self setNeedsDisplay];
 }
+- (void)disconnect {
+    [self setActive:NO];
+    [self.displayLink invalidate];
+    self.displayLink = nil;
+}
 - (void)setActive:(BOOL)active {
     if (_active == active) return;
     _active = active;
