@@ -28,6 +28,10 @@ is limited to three workers to fit the standard runner. See GitHub's
 The completed runtime is cached before app tests begin, so a later test failure can
 reuse it. Simulator test targets run serially to limit memory use on the hosted runner.
 
+The pinned J2ObjC 3.1 runtime still calls `method_getDescription`, deprecated in the
+Xcode 27 SDK headers. Its build keeps deprecation diagnostics visible but does not
+treat them as errors; application compiler settings are unchanged.
+
 CI setup and `archive.sh` run `python3 ios/scripts/check-toolchain.py` before native
 build work. It records the selected developer directory, Xcode build, and device/simulator
 SDK versions, and rejects Xcode or iOS SDKs below 27. This addresses Apple notice

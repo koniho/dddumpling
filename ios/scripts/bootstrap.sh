@@ -14,7 +14,8 @@ fi
 echo "$checksum  $archive" | shasum -a 256 -c -
 case "$(uname -m)" in arm64) architectures='simulator64 iphone64 macosx64' ;; *) architectures='simulator iphone64 macosx' ;; esac
 # Xcode 26 adds a warning for Java's specified float rounding in Hashtable.
-# Keep upstream warnings, demoting only that diagnostic; never edit generated sources.
-warnings='-Wall -Werror -Wshorten-64-to-32 -Wimplicit-function-declaration -Wmissing-field-initializers -Wduplicate-method-match -Wno-unused-variable -Wno-nullability-completeness -Wno-unused-but-set-variable -Wno-error=implicit-const-int-float-conversion'
+# Xcode 27 also deprecates method_getDescription used by J2ObjC 3.1 reflection.
+# Keep both warnings visible without failing the pinned runtime build.
+warnings='-Wall -Werror -Wshorten-64-to-32 -Wimplicit-function-declaration -Wmissing-field-initializers -Wduplicate-method-match -Wno-unused-variable -Wno-nullability-completeness -Wno-unused-but-set-variable -Wno-error=implicit-const-int-float-conversion -Wno-error=deprecated-declarations'
 python3 "$IOS_ROOT/scripts/runtime-cache.py" build "$IOS_ROOT/vendor/j2objc-$version/dist" "$archive" \
     make -j"${JOBS:-8}" translator_dist jre_emul_dist J2OBJC_ARCHS="$architectures" "CC_WARNINGS=$warnings"

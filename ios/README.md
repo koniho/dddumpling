@@ -36,7 +36,7 @@ For another installation, export `JAVA_HOME` explicitly. Build output is
 Google no longer posts prebuilt J2ObjC distributions. The first bootstrap builds the translator
 and runtime for the host simulator architecture, physical arm64 iPhone, and host macOS; allow
 several minutes and a few GB of disk space. Subsequent builds reuse it. The bootstrap preserves
-upstream warning checks but demotes Xcode 26's new implicit integer-to-float rounding diagnostic
+upstream warning checks but demotes implicit integer-to-float rounding and deprecated-API diagnostics
 in the unchanged runtime. It does not patch translated sources. See Google's
 [requirements](https://developers.google.com/j2objc) and
 [source build instructions](https://developers.google.com/j2objc/guides/building-j2objc).
