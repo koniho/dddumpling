@@ -11,12 +11,15 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Select Xcode 26.6
+    - name: Select Xcode 27.2
       shell: bash
       run: |
-        developer_dir=/Applications/Xcode_26.6.app/Contents/Developer
+        developer_dir=/Applications/Xcode_27.2.app/Contents/Developer
         test -d "$developer_dir"
         echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+    - name: Verify minimum Apple SDK
+      shell: bash
+      run: python3 ios/scripts/check-toolchain.py
     - name: Start simulator boot
       if: inputs.boot-simulator == 'true'
       shell: bash

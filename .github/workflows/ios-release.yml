@@ -41,7 +41,7 @@ jobs:
 
   archive:
     needs: validate
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: ios-release
     env:
