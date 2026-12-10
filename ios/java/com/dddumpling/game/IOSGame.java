@@ -41,7 +41,7 @@ public final class IOSGame {
     public boolean leaderboardNoticePreview() {return BuildFlags.DEVELOPER && core.leaderboardNotice.preview;}
     public long leaderboardNoticeRank() {return core.leaderboardNotice.rank;}
     public String leaderboardNoticeOwner() {return core.leaderboardNotice.owner;}
-    public String leaderboardTitle(int board) {return LeaderboardCatalog.title(board);}
+    public String leaderboardTitle(int board) {return Localization.text(LeaderboardCatalog.title(board));}
     public boolean leaderboardNoticeCurrent(String owner) {return core.leaderboardNotice.current(core,owner) && core.leaderboardNotice.ready(core);}
     public void leaderboardNoticeResult(String owner,int board,long rank,boolean shown) {
         core.leaderboardNotice.systemResult(core,owner,board,rank,shown);
@@ -71,8 +71,8 @@ public final class IOSGame {
     public void cloudReduceMotion(boolean value) { core.cloudUi.reduceMotion=value; }
     public int takeCloudAction() { int action=core.cloudUi.takeAction();return cloudPreview?0:action; }
     public boolean cloudOpen() { return core.cloudUi.open; }
-    public String cloudSummary() { return core.cloudUi.summary(); }
-    public String cloudPrimary() { return core.cloudUi.primary(); }
+    public String cloudSummary() { return Localization.text(core.cloudUi.summary()); }
+    public String cloudPrimary() { return Localization.text(core.cloudUi.primary()); }
     public void cloudChoose(boolean primary) { core.cloudUi.choose(core,primary?1:2); }
     public boolean handlesBack() { return Pause.handlesBack(core); }
     public boolean showsBackButton() { return !core.cloudUi.open && core.state != GameCore.OVER && core.returnFade <= 0f && handlesBack(); }

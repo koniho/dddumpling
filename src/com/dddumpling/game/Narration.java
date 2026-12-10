@@ -47,19 +47,19 @@ final class Narration {
     /** An extra-high chipmunk greeting, with the display case's name-reading speed. */
     static final float NAME_PITCH = 2.0f, NAME_RATE = .90f;
     static String name(int entry) {
-        return (Collect.NAME[entry]+"!").toLowerCase(java.util.Locale.US);
+        return say(Collect.NAME[entry]+"!");
     }
 
     /** Keep the matchup together so the voice can shape the lead-in and emphatic finish. */
     static final float VERSUS_PITCH = 1.35f, VERSUS_RATE = .94f;
-    static String survival() {return "Survival!";}
-    static int versusOpponentOffset(int entry) {return Collect.NAME[entry].length()+"... versus ".length();}
+    static String survival() {return Localization.text("Survival!");}
+    static int versusOpponentOffset(int entry) {return Localization.text(Collect.NAME[entry]+"... versus ").length();}
     static float versusOpponentFallback(int entry) {return .24f+.85f+Collect.NAME[entry].length()*.065f;}
     static String versus(int entry,int boss) {
         return versus(entry,boss,Skins.DEFAULT);
     }
     static String versus(int entry,int boss,int skin) {
-        return (Collect.NAME[entry]+"... versus "+Skins.bossName(skin,boss)+"!").toLowerCase(java.util.Locale.US);
+        return say(Collect.NAME[entry]+"... versus "+Skins.bossName(skin,boss)+"!");
     }
 
     /**
@@ -99,7 +99,7 @@ final class Narration {
 
     /** Lower case, and trimmed. See the class comment for why the case matters. */
     private static String say(String s) {
-        return s.trim().toLowerCase();
+        return Localization.text(s.trim()).toLowerCase(java.util.Locale.US);
     }
 
     private static String join(String[] lines) {

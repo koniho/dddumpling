@@ -1,3 +1,4 @@
+#import "com/dddumpling/game/Localization.h"
 #import "DDAppReview.h"
 #import "com/dddumpling/game/IOSGame.h"
 #import <StoreKit/StoreKit.h>
@@ -23,11 +24,11 @@
     if(preview) {
         UIViewController *presenter=view.window.rootViewController;
         if(!presenter || presenter.presentedViewController)return;
-        UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"Review prompt preview"
-                message:@"The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. TestFlight suppresses native review requests."
+        UIAlertController *alert=[UIAlertController alertControllerWithTitle:[DDLocalization textWithNSString:@"Review prompt preview"]
+                message:[DDLocalization textWithNSString:@"The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. TestFlight suppresses native review requests."]
                 preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:nil]];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Try store flow" style:UIAlertActionStyleDefault
+        [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"Close"] style:UIAlertActionStyleCancel handler:nil]];
+        [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"Try store flow"] style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(.35*NSEC_PER_SEC)),dispatch_get_main_queue(),^{
                 [self nativeRequest:game view:view];

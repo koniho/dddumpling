@@ -46,7 +46,9 @@ fi
 # compile while the APK builds fine.
 python3 tools/release-notes.py check >/dev/null
 
-PURE="src/com/dddumpling/game/AchievementRewards.java
+PURE="src/com/dddumpling/game/Localization.java
+src/com/dddumpling/game/ChineseCatalog.java
+src/com/dddumpling/game/AchievementRewards.java
 src/com/dddumpling/game/PlaythroughLog.java
 src/com/dddumpling/game/TraceGesture.java
 src/com/dddumpling/game/TimeAttackRecords.java
@@ -289,6 +291,7 @@ mkdir -p build/harness out
 DEVELOPER=true
 [ "$PRODUCTION" = 0 ] || DEVELOPER=false
 sh tools/build-flags.sh build/harness-flags "$DEVELOPER"
+python3 tools/localization.py --check
 javac -nowarn -d build/harness $PURE tools/*.java build/harness-flags/com/dddumpling/game/BuildFlags.java
 
 # Quiet drops the per-assertion ok lines and the per-frame wrote lines, keeping failures, the

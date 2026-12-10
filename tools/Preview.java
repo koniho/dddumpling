@@ -1843,6 +1843,7 @@ final class Preview {
     }
 
     public static void main(String[] args) throws Exception {
+        Localization.systemLanguage(System.getenv("GAME_LANGUAGE"));
         int w = args.length > 0 ? Integer.parseInt(args[0]) : 640;
         int h = args.length > 1 ? Integer.parseInt(args[1]) : 1400;
         int ss = args.length > 2 ? Integer.parseInt(args[2]) : 3;

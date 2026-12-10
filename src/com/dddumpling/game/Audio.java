@@ -660,49 +660,42 @@ final class Audio implements GameCore.Sound {
         }
     }
 
-    /**
-     * English if the engine has it, its own default if not — never a refusal to speak. Then the
-     * best voice the engine will admit to having.
-     *
-     * Voice choice matters more to how this sounds than pitch and rate together: prosody is built
-     * into a voice, and a higher-quality one has more of it. Network voices are skipped — a story
-     * popup must read the same on a train as at home.
-     */
+    private String voiceTag="";
+    private boolean voiceAvailable;
+    /** Only an installed voice of the selected language may read the translated text. */
     private void setVoice() {
+        voiceTag=Localization.speechTag();voiceAvailable=false;
         try {
-            int got = tts.setLanguage(java.util.Locale.US);
-            if (got == android.speech.tts.TextToSpeech.LANG_MISSING_DATA
-                    || got == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+            java.util.Locale locale=java.util.Locale.forLanguageTag(voiceTag);
+            int got=tts.setLanguage(locale);
+            if(got<0) {
+                if(Localization.chinese())return;
                 tts.setLanguage(java.util.Locale.getDefault());
             }
-        } catch (Throwable ignored) {
-            // Leave it on whatever it starts with.
-        }
-        try {
-            android.speech.tts.Voice best = null;
-            java.util.Set<android.speech.tts.Voice> all = tts.getVoices();
-            if (all != null) {
-                for (android.speech.tts.Voice v : all) {
-                    if (v == null || v.isNetworkConnectionRequired()) continue;
-                    if (!"en".equals(v.getLocale().getLanguage())) continue;
-                    if (best == null || v.getQuality() > best.getQuality()) best = v;
-                }
+            // Preserve the existing English engine fallback when voice enumeration is unavailable.
+            voiceAvailable=!Localization.chinese();
+            android.speech.tts.Voice best=null;
+            java.util.Set<android.speech.tts.Voice> all=tts.getVoices();
+            if(all!=null)for(android.speech.tts.Voice v:all) {
+                if(v==null || v.isNetworkConnectionRequired() || !locale.getLanguage().equals(v.getLocale().getLanguage()))continue;
+                if(Localization.chinese() && !"CN".equals(v.getLocale().getCountry()))continue;
+                if(best==null || v.getQuality()>best.getQuality())best=v;
             }
-            if (best != null) tts.setVoice(best);
-        } catch (Throwable ignored) {
-            // Any engine that will not enumerate its voices keeps the one it chose.
-        }
+            if(best!=null)voiceAvailable=tts.setVoice(best)==android.speech.tts.TextToSpeech.SUCCESS;
+        } catch(Throwable ignored) {voiceAvailable=!Localization.chinese();}
     }
 
     /** Speech follows effects volume; ducking keeps the scene music below it. */
     private void readPending() {
+        if(!voiceTag.equals(Localization.speechTag()))setVoice();
+        if(!voiceAvailable) {ttsPending=-1;ttsPendingExplanation=null;duck(false);return;}
         if(ttsPendingExplanation!=null) {
-            String text=ttsPendingExplanation;ttsPendingExplanation=null;
+            String text=Localization.text(ttsPendingExplanation);ttsPendingExplanation=null;
             if(effectsVolume<=0f)return;
             try {
                 android.os.Bundle params=new android.os.Bundle();
                 params.putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME,effectsVolume*(ttsPendingCompanion?Narration.COMPANION_GAIN:1));
-                tts.setPitch(ttsPendingVersus?Narration.VERSUS_PITCH:Narration.PITCH);
+                tts.setPitch(Localization.speechPitch(ttsPendingVersus?Narration.VERSUS_PITCH:Narration.PITCH));
                 tts.setSpeechRate(ttsPendingVersus?Narration.VERSUS_RATE:.9f);
                 lastUtterance="tutorial-"+(++speechSerial);
                 versusUtterance=ttsPendingVersus?lastUtterance:null;duck(!ttsPendingCompanion);
@@ -719,7 +712,7 @@ final class Audio implements GameCore.Sound {
         try {
             android.os.Bundle params=new android.os.Bundle();
             params.putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME,effectsVolume);
-            tts.setPitch(Narration.NAME_PITCH);
+            tts.setPitch(Localization.speechPitch(Narration.NAME_PITCH));
             tts.setSpeechRate(Narration.NAME_RATE);
             lastUtterance="name-"+(++speechSerial);
             duck(true);
@@ -738,7 +731,7 @@ final class Audio implements GameCore.Sound {
             android.os.Bundle params = new android.os.Bundle();
             params.putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME, effectsVolume);
             // One pitch for the whole reading, set once. See Narration for why it stopped moving.
-            tts.setPitch(Narration.PITCH);
+            tts.setPitch(Localization.speechPitch(Narration.PITCH));
             duck(true);
             for (int i = 0; i < lines.length; i++) {
                 tts.setSpeechRate(Narration.rate(i));

@@ -333,6 +333,9 @@ final class RasterPainter implements Painter {
     @Override public void text(String s, float x, float y, float size, int color, int align,
             boolean bold) {
         if (s == null || s.isEmpty() || (color >>> 24) == 0) return;
+        String original=s;s=Localization.text(s);size=Localization.size(original,s,size);
+        if(Localization.hasChinese(s)) {chineseText(s,x,y,size,color,align,bold);return;}
+
         float cell = size * CAP;
         float px = cell / 7f;
         float advance = px * 6f + size * 0.09f;
@@ -353,6 +356,40 @@ final class RasterPainter implements Painter {
         for (int i = 0; i < s.length(); i++) {
             drawChar(s.charAt(i), left + i * advance, top, px, color, bold);
         }
+    }
+
+    private static final java.util.Map<String,java.awt.image.BufferedImage> cjkCache=new java.util.HashMap<>();
+    private static java.awt.Font cjkFont;
+    private void chineseText(String s,float x,float y,float size,int color,int align,boolean bold) {
+        if(cjkFont==null) {
+            for(java.awt.Font f:java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts())
+                if(f.canDisplayUpTo("简体中文团子")<0) {cjkFont=f;break;}
+            if(cjkFont==null)throw new IllegalStateException("Chinese previews need an installed CJK font");
+        }
+        java.awt.Font font=cjkFont.deriveFont(bold?java.awt.Font.BOLD:java.awt.Font.PLAIN,Math.max(1,size*ss));
+        java.awt.font.FontRenderContext context=new java.awt.font.FontRenderContext(null,true,true);
+        float total=(float)font.getStringBounds(s,context).getWidth()/ss;
+        float left=align==LEFT?x:align==RIGHT?x-total:x-total/2;
+        float clipLo=clipL/(float)ss-tx,clipHi=(clipR+1)/(float)ss-tx;
+        boolean visible=left<clipHi && left+total>clipLo;
+        if(visible && (left+tx<0 || left+tx+total>w))unfit.add(s+" DOES NOT FIT: "+total+"px at "+(left+tx));
+        int pad=Math.max(2,(int)Math.ceil(size*ss*.3f));
+        java.awt.font.LineMetrics metrics=font.getLineMetrics(s,context);
+        int ascent=(int)Math.ceil(metrics.getAscent());
+        String key=s+"/"+font.getStyle()+"/"+font.getSize2D();
+        java.awt.image.BufferedImage mask=cjkCache.get(key);
+        if(mask==null) {
+            mask=new java.awt.image.BufferedImage(Math.max(1,(int)Math.ceil(total*ss)+2*pad),
+                    (int)Math.ceil(metrics.getHeight())+2*pad,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g=mask.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_FRACTIONALMETRICS,java.awt.RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+            g.setFont(font);g.setColor(java.awt.Color.WHITE);g.drawString(s,pad,pad+ascent);g.dispose();
+            if(cjkCache.size()>256)cjkCache.clear();cjkCache.put(key,mask);
+        }
+        int l=Math.round(sx(left))-pad,t=Math.round(sy(y))-pad-ascent;
+        for(int yy=0;yy<mask.getHeight();yy++)for(int xx=0;xx<mask.getWidth();xx++)
+            blend(l+xx,t+yy,color,(mask.getRGB(xx,yy)>>>24)/255f);
     }
 
     private void drawChar(char ch, float x, float y, float px, int color, boolean bold) {

@@ -1,3 +1,4 @@
+#import "com/dddumpling/game/Localization.h"
 #import "DDStore.h"
 
 #import <CommonCrypto/CommonDigest.h>
@@ -67,18 +68,18 @@ static NSString *const DDStoreWriterKey = @"progressWriter";
   NSData *raw = [NSData dataWithContentsOfURL:_fileURL options:0 error:&readError];
   if (!raw) {
     if (readError.code == NSFileReadNoSuchFileError) return;
-    [self fail:@"Your saved game could not be read. It has not been changed."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game could not be read. It has not been changed."]];
     return;
   }
   if (!raw.length) {
-    [self fail:@"Your saved game appears damaged. It has not been changed."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game appears damaged. It has not been changed."]];
     return;
   }
   NSError *error = nil;
   id envelope = [NSPropertyListSerialization propertyListWithData:raw options:NSPropertyListImmutable
                                                              format:nil error:&error];
   if (error || ![envelope isKindOfClass:NSDictionary.class]) {
-    [self fail:@"Your saved game could not be read. It has not been changed."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game could not be read. It has not been changed."]];
     return;
   }
   NSDictionary *container = envelope;
@@ -86,7 +87,7 @@ static NSString *const DDStoreWriterKey = @"progressWriter";
   NSData *sum = [container[@"checksum"] isKindOfClass:NSData.class] ? container[@"checksum"] : nil;
   if (![container[@"magic"] isEqual:DDStoreMagic] || ![container[@"version"] isEqual:DDStoreVersion]
       || !payload.length || ![sum isEqualToData:[self checksum:payload]]) {
-    [self fail:@"Your saved game appears damaged. It has not been changed."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game appears damaged. It has not been changed."]];
     return;
   }
   id decoded = [NSPropertyListSerialization propertyListWithData:payload options:NSPropertyListMutableContainers
@@ -94,7 +95,7 @@ static NSString *const DDStoreWriterKey = @"progressWriter";
   if (!error && [decoded isKindOfClass:NSDictionary.class]) {
     _values = [decoded mutableCopy];
   } else {
-    [self fail:@"Your saved game appears damaged. It has not been changed."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game appears damaged. It has not been changed."]];
   }
 }
 
@@ -105,15 +106,15 @@ static NSString *const DDStoreWriterKey = @"progressWriter";
   NSData *payload = [NSPropertyListSerialization dataWithPropertyList:_values
                                                                  format:NSPropertyListBinaryFormat_v1_0
                                                                 options:0 error:&error];
-  if (!payload || error) { [self fail:@"Your saved game could not be encoded."]; return NO; }
+  if (!payload || error) { [self fail:[DDLocalization textWithNSString:@"Your saved game could not be encoded."]]; return NO; }
   NSDictionary *envelope = @{ @"magic": DDStoreMagic, @"version": DDStoreVersion,
                                @"payload": payload, @"checksum": [self checksum:payload] };
   NSData *data = [NSPropertyListSerialization dataWithPropertyList:envelope
                                                               format:NSPropertyListBinaryFormat_v1_0
                                                              options:0 error:&error];
-  if (!data || error) { [self fail:@"Your saved game could not be encoded."]; return NO; }
+  if (!data || error) { [self fail:[DDLocalization textWithNSString:@"Your saved game could not be encoded."]]; return NO; }
   if (![data writeToURL:_fileURL options:NSDataWritingAtomic error:&error]) {
-    [self fail:@"Your saved game could not be written."];
+    [self fail:[DDLocalization textWithNSString:@"Your saved game could not be written."]];
     return NO;
   }
   return YES;
@@ -306,6 +307,8 @@ static NSString *const DDStoreWriterKey = @"progressWriter";
   [self setValue:@(value) forKey:[NSString stringWithFormat:@"landBest.%d", land]];
 }
 
+- (jint)loadLanguage { return [self intForKey:@"language" defaultValue:0]; }
+- (void)saveLanguageWithInt:(jint)value { [self setValue:@(value) forKey:@"language"]; }
 - (jint)loadPlayerSettings { return [self intForKey:@"playerSettings" defaultValue:(100 | (100 << 7))]; }
 - (jboolean)loadCloudIntro { return [self intForKey:@"cloudIntro" defaultValue:0] != 0; }
 - (void)saveCloudIntroWithBoolean:(jboolean)seen { [self setValue:@(seen) forKey:@"cloudIntro"]; }

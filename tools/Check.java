@@ -90,6 +90,9 @@ abstract class Check {
         String releaseSeen=BuildFlags.BUILD_ID;
         public String loadReleaseSeen() { return releaseSeen; }
         public void saveReleaseSeen(String value) { releaseSeen=value; }
+        int language;
+        public int loadLanguage() {return language;}
+        public void saveLanguage(int value) {language=value;}
         int playerSettings = PlayerSettings.DEFAULT;
         public int loadPlayerSettings() { return playerSettings; }
         public void savePlayerSettings(int value) { playerSettings=value; }

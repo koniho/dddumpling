@@ -20,7 +20,7 @@ final class ReleaseContent {
         {"SWAMPLAND STAGES","Drift through tall reeds beneath","a starry sky. Watch frogs,","ripples and fireflies that","scatter when you clear an enemy."},
         {"ENTERING ADVENTURE LANDS","Big welcome titles introduce","Crystal Cave, Sea Squish, Furry","Forest and Rainbow Run.","ACROSS ADVENTURE SCENERY","Softer light and color fades","brighten the journey. Rainbow","Run streams past twice as fast."},
         {"IN YOUR HIGH-SCORE LISTS","Compare new Survival, Boss Time","Attack and clean Adventure runs","worldwide. Get a rank alert","after your best lands on the","board."},
-        {"STARTING AND PLAYING SURVIVAL","Bounce into a rainbow entrance","with a spoken welcome. Every 30","seconds, bigger cheers and","colorful bursts celebrate your","time!"},
+        {"STARTING AND PLAYING SURVIVAL","Bounce into a rainbow entrance","with a spoken welcome. Every 30","seconds, bigger cheers and","colorful bursts celebrate your","survival time!"},
         {"IN THE STEAMER MINI-GAME","Your squishy fans harder as you","score, then points when the lid","is ready. Glowing prompts make","the end of each shuffle clearer."},
         {"DURING TUTORIALS","An outlined Skip button skips","only the current lesson set.","FACING DARK DIVIDE","Keep hitting until the boss","flashes vulnerable, then split!"},
         {"DURING TUTORIALS","Steamer scenery stays visible,","practice has haptics, and the","Slime lesson plays once.","IN YOUR DISPLAY CASE","Swiping back keeps your selected","squishy in place."},

@@ -23,7 +23,7 @@ final class WebPainter implements Painter {
     public void verticalGradient(float l,float t,float r,float b,int[] colors,float[] stops) {gradient(context,l,t,r,b,colors,stops);}
     @JSBody(params={"c","l","t","r","b","colors","stops"},script="ddd.paint.verticalGradient(c,l,t,r,b,colors,stops);") private static native void gradient(JSObject c,float l,float t,float r,float b,@JSByRef int[] colors,@JSByRef float[] stops);
     public void line(float x,float y,float a,float b,int c,float w) {line(context,x,y,a,b,c,w);}
-    public void text(String s,float x,float y,float z,int c,int a,boolean b) {text(context,s,x,y,z,c,a);}
+    public void text(String s,float x,float y,float z,int c,int a,boolean b) {String translated=Localization.text(s);text(context,translated,x,y,Localization.size(s,translated,z),c,a);}
     public void clipRect(float l,float t,float r,float b) {clip(context,l,t,r,b);}
     public void clipOutCircle(float x,float y,float r) {exclude(context,x,y,r);}
     public void save() {save(context);}
@@ -37,7 +37,7 @@ final class WebPainter implements Painter {
     @JSBody(params={"c","x","y","rx","ry","a","s","color","w"},script="ddd.paint.arc(c,x,y,rx,ry,a,s,color,w);") private static native void arc(JSObject c,float x,float y,float rx,float ry,float a,float s,int color,float w);
     @JSBody(params={"c","l","t","r","b","color"},script="c.fillStyle=ddd.paint.color(color);c.fillRect(l,t,r-l,b-t);") private static native void rect(JSObject c,float l,float t,float r,float b,int color);
     @JSBody(params={"c","x","y","a","b","color","w"},script="ddd.paint.line(c,x,y,a,b,color,w);") private static native void line(JSObject c,float x,float y,float a,float b,int color,float w);
-    @JSBody(params={"c","s","x","y","z","color","a"},script="c.font=z+'px Bungee';c.fillStyle=ddd.paint.color(color);c.textAlign=a<0?'left':a>0?'right':'center';c.fillText(s,x,y);") private static native void text(JSObject c,String s,float x,float y,float z,int color,int a);
+    @JSBody(params={"c","s","x","y","z","color","a"},script="c.font=z+'px Bungee, sans-serif';c.fillStyle=ddd.paint.color(color);c.textAlign=a<0?'left':a>0?'right':'center';c.fillText(s,x,y);") private static native void text(JSObject c,String s,float x,float y,float z,int color,int a);
     @JSBody(params={"c","l","t","r","b"},script="c.beginPath();c.rect(l,t,r-l,b-t);c.clip();") private static native void clip(JSObject c,float l,float t,float r,float b);
     @JSBody(params={"c","x","y","r"},script="c.beginPath();c.rect(-100000,-100000,200000,200000);c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2);c.clip('evenodd');") private static native void exclude(JSObject c,float x,float y,float r);
     @JSBody(params="c",script="c.save();") private static native void save(JSObject c);

@@ -12,6 +12,7 @@
 #import "com/dddumpling/game/VersusMusic.h"
 #import "com/dddumpling/game/CaveSong.h"
 #import "com/dddumpling/game/Narration.h"
+#import "com/dddumpling/game/Localization.h"
 #import "IOSPrimitiveArray.h"
 
 static const double DDBoltPopInterval = 0.165;
@@ -570,9 +571,10 @@ static const jint DDStyleSwing = DDMusic_SWING_STYLE;
     NSString *name = [DDNarration nameWithInt:entry];
     [_speech stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
     AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:name];
-    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:@"en-US"];
+    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:[DDLocalization speechTag]];
+    if (utterance.voice == nil) { [self hush]; return; }
     utterance.volume = _effectsVolume;
-    utterance.pitchMultiplier = DDNarration_NAME_PITCH;
+    utterance.pitchMultiplier = [DDLocalization speechPitchWithFloat:DDNarration_NAME_PITCH];
     utterance.rate = AVSpeechUtteranceDefaultSpeechRate * DDNarration_NAME_RATE;
     _narrating = YES; [self applyMusicMix];
     _lastUtterance = utterance;
@@ -616,10 +618,11 @@ static const jint DDStyleSwing = DDMusic_SWING_STYLE;
   if (!_active || _interrupted || !_playbackAllowed || _effectsVolume <= 0 || text.length == 0) return;
   @try {
     [self hush];
-    AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:text];
-    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:@"en-US"];
+    AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:[DDLocalization textWithNSString:text]];
+    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:[DDLocalization speechTag]];
+    if (utterance.voice == nil) { [self hush]; return; }
     utterance.volume = _effectsVolume * gain;
-    utterance.pitchMultiplier = pitch;
+    utterance.pitchMultiplier = [DDLocalization speechPitchWithFloat:pitch];
     utterance.rate = AVSpeechUtteranceDefaultSpeechRate * rate;
     _narrating = duckMusic; [self applyMusicMix];
     _lastUtterance = utterance;
@@ -637,9 +640,10 @@ static const jint DDStyleSwing = DDMusic_SWING_STYLE;
     for (jint i = 0; i < lines->size_; ++i) {
       NSString *text = [lines objectAtIndex:i];
       AVSpeechUtterance *utterance = [AVSpeechUtterance speechUtteranceWithString:text ?: @""];
-      utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:@"en-US"];
+      utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:[DDLocalization speechTag]];
+      if (utterance.voice == nil) { [self hush]; return; }
       utterance.volume = _effectsVolume;
-      utterance.pitchMultiplier = 1.9f;
+      utterance.pitchMultiplier = [DDLocalization speechPitchWithFloat:1.9f];
       utterance.rate = i == 0 ? AVSpeechUtteranceDefaultSpeechRate * .90f : AVSpeechUtteranceDefaultSpeechRate;
       utterance.postUtteranceDelay = i == 0 ? .28 : i == 1 ? .20 : 0;
       _lastUtterance = utterance;

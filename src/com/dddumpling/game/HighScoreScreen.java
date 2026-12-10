@@ -182,11 +182,14 @@ final class HighScoreScreen extends Draw {
         java.util.ArrayList<String> lines=new java.util.ArrayList<>();
         int limit=Math.max(1,(int)(L.w*.27f/(font*.73f)));
         String line="";
+        if(Localization.chinese()) java.util.Collections.addAll(lines,Localization.wrap(run.blurb(p.skin()),limit));
+        else {
         for(String word:run.blurb(p.skin()).split(" ")) {
             if(!line.isEmpty() && line.length()+word.length()+1>limit) { lines.add(line);line=""; }
             line+=line.isEmpty()?word:" "+word;
         }
         lines.add(line);
+        }
         float leading=font*1.25f;
         for(int i=0;i<lines.size();i++) p.text(lines.get(i),L.w*.36f,
                 baseline+(i-(lines.size()-1)*.5f)*leading,font,INK_DIM,Painter.LEFT,false);

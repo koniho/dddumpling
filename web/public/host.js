@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  const t=s=>ddd.l10n?.text(s)??s;
   const canvas=document.getElementById('game'),loading=document.getElementById('loading'),params=new URLSearchParams(location.search);
   const platform=ddd.platform,playables=!!platform?.playables;
   ddd.context=canvas.getContext('2d',{alpha:false});
@@ -8,16 +9,16 @@
   let warm=0,warmTime=0,debugTime=0;
   const timings=[],renders=[],pointerIDs=new Set(),prefix='dddumpling.web.v1.';
   ddd.haptics=false;
-  ddd.notice=text=>{const n=document.getElementById('notice');n.textContent=text;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{n.hidden=true;},5000);};
+  ddd.notice=text=>{const n=document.getElementById('notice');n.textContent=t(text);n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{n.hidden=true;},5000);};
   ddd.storage=ddd.storage||{
     get(key){try{return localStorage.getItem(prefix+key);}catch{ddd.notice('Browser storage is unavailable. Progress cannot be saved.');return null;}},
     put(key,value){try{localStorage.setItem(prefix+key,value);return true;}catch{ddd.notice('Progress could not be saved. Check browser storage space and permissions.');return false;}}
   };
   function fail(error){
     cancelAnimationFrame(raf);ddd.audio.suspend(true);ddd.artPause?.(true);platform?.failed();
-    loading.hidden=false;loading.textContent=playables?(api?'The game stopped. Please reload. ':'Could not start the game. Your cloud save has not been overwritten. ')+String(error?.message||error):'The browser preview hit a problem. Reload to try again.';
+    loading.hidden=false;loading.textContent=playables?(api?t('The game stopped. Please reload. '):t('Could not start the game. Your cloud save has not been overwritten. '))+String(error?.message||error):t('The browser preview hit a problem. Reload to try again.');
     console.error(error);ddd.error=String(error);
-    if(!api){const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>{retry.disabled=true;ddd.boot();};loading.append(retry);}
+    if(!api){const retry=document.createElement('button');retry.textContent=t('Retry');retry.onclick=()=>{retry.disabled=true;ddd.boot();};loading.append(retry);}
   }
   function resize(){if(playables&&hidden){pendingResize=true;return;}pendingResize=false;const r=document.querySelector('main').getBoundingClientRect(),css=getComputedStyle(document.querySelector('main'));
     height=Math.max(1,r.height-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));

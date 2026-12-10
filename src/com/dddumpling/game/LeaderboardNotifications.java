@@ -46,8 +46,8 @@ final class LeaderboardNotifications {
             NotificationManager manager=(NotificationManager)activity.getSystemService(MainActivity.NOTIFICATION_SERVICE);
             if(manager==null || !manager.areNotificationsEnabled()) {complete(false);return;}
             if(Build.VERSION.SDK_INT>=26) {
-                NotificationChannel channel=new NotificationChannel(CHANNEL,"Leaderboard results",NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription("Your confirmed global rank after a new best score");
+                NotificationChannel channel=new NotificationChannel(CHANNEL,Localization.text("Leaderboard results"),NotificationManager.IMPORTANCE_HIGH);
+                channel.setDescription(Localization.text("Your confirmed global rank after a new best score"));
                 manager.createNotificationChannel(channel);
                 if(manager.getNotificationChannel(CHANNEL).getImportance()==NotificationManager.IMPORTANCE_NONE) {complete(false);return;}
             }
@@ -57,8 +57,8 @@ final class LeaderboardNotifications {
             PendingIntent tap=PendingIntent.getActivity(activity,preview?99:board,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder notice=Build.VERSION.SDK_INT>=26?new Notification.Builder(activity,CHANNEL):new Notification.Builder(activity);
             notice.setSmallIcon(R.drawable.leaderboard_notification).setColor(0xFFFFD56C)
-                    .setContentTitle(preview?"Leaderboard notification preview":"You're on the leaderboard!")
-                    .setContentText((preview?"Sample: ":"")+"#"+rank+" global · "+LeaderboardCatalog.title(board))
+                    .setContentTitle(preview?Localization.text("Leaderboard notification preview"):Localization.text("You're on the leaderboard!"))
+                    .setContentText((preview?Localization.text("Sample: "):"")+"#"+rank+Localization.text(" global · ")+Localization.text(LeaderboardCatalog.title(board)))
                     .setContentIntent(tap).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE)
                     .setCategory(Notification.CATEGORY_SOCIAL).setPriority(Notification.PRIORITY_HIGH);
             if(Build.VERSION.SDK_INT<26)notice.setDefaults(Notification.DEFAULT_SOUND);

@@ -315,7 +315,7 @@ final class Showcase extends Draw {
         float labelFade=c.launchT>0f ? fade*Math.max(0f,1f-Launch.progress(c)/.07f) : fade;
         p.text("DISPLAY CASE", cx, cy - hh - s * 1.00f, type(s * 0.62f), fadeBy(INK_DIM, labelFade),
                 Painter.CENTER, true);
-        p.text(have + " OF " + Collect.COUNT, cx, cy + hh + s * 1.15f, type(s * 0.70f),
+        p.text(Localization.format("{0} OF {1}",have,Collect.COUNT), cx, cy + hh + s * 1.15f, type(s * 0.70f),
                 fadeBy(have >= Collect.COUNT ? GOLD : INK, labelFade), Painter.CENTER, true);
     }
 
@@ -348,7 +348,7 @@ final class Showcase extends Draw {
                 depthX, depthY, 1f, s * (0.32f + motion * 0.12f), fade);
         p.text("DISPLAY CASE", cx, top - s * 2.05f, type(s * 0.62f), fadeBy(INK_DIM, fade),
                 Painter.CENTER, true);
-        p.text(Collect.owned(c.collected) + " OF " + Collect.COUNT + " COLLECTED", cx,
+        p.text(Localization.format("{0} OF {1} COLLECTED",Collect.owned(c.collected),Collect.COUNT), cx,
                 top - s * 1.20f, type(s * 0.58f), fadeBy(INK, fade), Painter.CENTER, true);
         closeButton(p, L, fade);
         int selectedRow = row(i), selectedCol = column(i);
@@ -420,7 +420,7 @@ final class Showcase extends Draw {
         p.text(ROW_NAME[selectedRow] + "  " + (selectedCol+1) + " / " + columns(selectedRow),
                 cx, bot + s * 0.95f, type(s * 0.54f), fadeBy(INK_DIM, fade), Painter.CENTER, true);
         int times = known ? Math.max(1, c.collectionCounts[i]) : 0;
-        p.text("COLLECTED " + times + (times == 1 ? " TIME" : " TIMES"),
+        p.text(Localization.format(times==1?"COLLECTED {0} TIME":"COLLECTED {0} TIMES",times),
                 cx, bot + s * 1.88f, type(s * 0.48f), fadeBy(INK, fade), Painter.CENTER, true);
 
     }

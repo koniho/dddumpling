@@ -50,7 +50,7 @@ public class AudioTrack {
  public static void reset(){if(live!=0)throw new AssertionError("leaked tracks: "+live);all.clear();peak=0;failInit=failWrite=shortWrite=failPlay=failReload=throwCreate=0;}
 }''',
 'android/speech/tts/Voice.java': '''package android.speech.tts; public class Voice {
- public java.util.Locale getLocale(){return java.util.Locale.US;} public boolean isNetworkConnectionRequired(){return false;} public int getQuality(){return 0;} public String getName(){return "test";}
+ public static java.util.Locale locale=java.util.Locale.US; public static boolean network; public java.util.Locale getLocale(){return locale;} public boolean isNetworkConnectionRequired(){return network;} public int getQuality(){return 0;} public String getName(){return "test";}
 }''',
 'android/speech/tts/UtteranceProgressListener.java': '''package android.speech.tts; public abstract class UtteranceProgressListener {
  public abstract void onStart(String id); public abstract void onDone(String id); public abstract void onError(String id); public void onStop(String id,boolean b){} public void onRangeStart(String id,int start,int end,int frame){}
@@ -60,7 +60,7 @@ public class AudioTrack {
  public interface OnInitListener {void onInit(int status);} public static class Engine {public static final String KEY_PARAM_VOLUME="volume";}
  public float volume; public int calls; public String text; public TextToSpeech(){}
  public TextToSpeech(android.content.Context c,OnInitListener l){throw new UnsupportedOperationException("no speech in harness");}
- public int setLanguage(java.util.Locale l){return 0;} public java.util.Set<Voice> getVoices(){return null;} public int setVoice(Voice v){return 0;}
+ public int setLanguage(java.util.Locale l){return 0;} public java.util.Set<Voice> getVoices(){return java.util.Collections.singleton(new Voice());} public int setVoice(Voice v){return 0;}
  public int setOnUtteranceProgressListener(UtteranceProgressListener l){return 0;} public int stop(){return 0;} public void shutdown(){}
  public int setPitch(float f){return 0;} public int setSpeechRate(float f){return 0;}
  public int speak(String s,int q,android.os.Bundle b,String id){calls++;text=s;volume=b.volume;return 0;} public int playSilentUtterance(long n,int q,String id){return 0;}
@@ -184,6 +184,20 @@ public class TestAudioLifecycle {
     && Math.abs(speech.volume-.3f)<.0001f && field("ducked").getBoolean(a));
   a.hush();check("cancel clears pending Survival speech",field("ttsPendingExplanation").get(a)==null && !field("ducked").getBoolean(a));
   a.volumes(.4f,0);a.announceSurvival();check("Survival announcement respects mute",speech.calls==1);a.release();
+  a=fresh();a.volumes(.4f,.3f);
+  speech=new android.speech.tts.TextToSpeech();
+  field("tts").set(a,speech);field("ttsBroken").setBoolean(a,false);field("ttsReady").setBoolean(a,true);
+  Localization.select(Localization.CHINESE);
+  a.explain("SETTINGS");check("Chinese never uses an English voice",speech.calls==0 && !field("ducked").getBoolean(a));
+  android.speech.tts.Voice.locale=java.util.Locale.CHINA;
+  Localization.select(Localization.ENGLISH);a.explain("SETTINGS");
+  Localization.select(Localization.CHINESE);a.explain("SETTINGS");
+  check("installed Mandarin voice reads Chinese",speech.calls==2 && "设置".equals(speech.text));
+  Localization.select(Localization.ENGLISH);a.explain("SETTINGS");
+  android.speech.tts.Voice.network=true;
+  Localization.select(Localization.CHINESE);a.explain("SETTINGS");
+  check("network-only Mandarin voice stays silent offline",speech.calls==3);
+  Localization.select(Localization.SYSTEM);android.speech.tts.Voice.locale=java.util.Locale.US;android.speech.tts.Voice.network=false;a.release();
   a=fresh();a.volumes(.4f,.3f);for(int i=0;i<12;i++)a.catLaser();
   check("every prompt laser plays without meow debounce",effectTrack(a,Sfx.CAT_LASER).plays==12);
   check("soft laser uses effects volume",Math.abs(effectTrack(a,Sfx.CAT_LASER).volume-.3f*Sfx.CAT_LASER_GAIN)<.0001f);

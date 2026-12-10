@@ -1,3 +1,4 @@
+#import "com/dddumpling/game/Localization.h"
 #import "DDGameCenter.h"
 #import "DDGameServices.h"
 #import "DDStore.h"
@@ -78,13 +79,13 @@
             service.lastError = error ? [NSString stringWithFormat:@"%@ (%ld): %@",
                 error.domain, (long)error.code, error.localizedDescription] : nil;
             service.pending = controller == service.presented ? nil : controller;
-            service.status = controller ? @"Sign in" : player.length ? @"Connected" : @"Playing locally";
-            if (error) service.status = @"Playing locally";
+            service.status = controller ? [DDLocalization textWithNSString:@"Sign in"] : player.length ? @"Connected" : [DDLocalization textWithNSString:@"Playing locally"];
+            if (error) service.status = [DDLocalization textWithNSString:@"Playing locally"];
             NSLog(@"Game Center: %@%@", service.status,
                 service.lastError ? [@" — " stringByAppendingString:service.lastError] : @"");
             if (!service.playerID.length && !controller && service.pendingLeaderboard.length) {
                 service.pendingLeaderboard = nil;
-                service.leaderboardMessage = @"Sign in to Game Center to view leaderboards.";
+                service.leaderboardMessage = [DDLocalization textWithNSString:@"Sign in to Game Center to view leaderboards."];
             }
             [service presentIfReady];
             [service presentLeaderboardIfReady];
@@ -215,7 +216,7 @@
 }
 - (void)showLeaderboard:(NSString *)identifier {
     if (![self leaderboardsAllowed] || !identifier.length) {
-        self.leaderboardMessage = @"Leaderboards are unavailable in this build.";
+        self.leaderboardMessage = [DDLocalization textWithNSString:@"Leaderboards are unavailable in this build."];
         [self presentLeaderboardIfReady]; return;
     }
     self.pendingLeaderboard = identifier;
@@ -227,11 +228,11 @@
     if (!self.active || !host.view.window || host.presentedViewController || self.presented
             || host.isBeingDismissed || host.isBeingPresented) return;
     if (self.leaderboardMessage.length) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Leaderboard unavailable"
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:[DDLocalization textWithNSString:@"Leaderboard unavailable"]
             message:self.leaderboardMessage preferredStyle:UIAlertControllerStyleAlert];
         self.leaderboardMessage = nil;
         __weak DDGameCenter *weakSelf = self;
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"OK"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
             DDGameCenter *service = weakSelf;
             if (service.presentationChanged) service.presentationChanged(NO);
         }]];

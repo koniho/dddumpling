@@ -81,6 +81,11 @@ final class TitleStart extends Draw {
             for(int side=-1;side<=1;side+=2)
                 Renderer.rainbowRing(p,L.w*(.5f+side*.095f),cy,r,width,fade);
         }
+        if(Localization.chinese()) {
+            float fade=leaving?1-ease(c.starter.age/TRANSITION):1;
+            p.text("一起开捏！",L.w*.5f,cy+h*.36f,h*.9f,fadeBy(GOLD,fade),Painter.CENTER,true);
+            return;
+        }
         Pose pose=new Pose();TitleStart bodies=c.titleStart;
         for(int i=0;i<COUNT;i++) {
             pose(pose,c,L,i,c.clock,c.starter.age);

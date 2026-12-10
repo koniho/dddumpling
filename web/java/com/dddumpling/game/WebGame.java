@@ -9,7 +9,9 @@ public final class WebGame {
     private static WebPainter painter;
     private static WebPointers pointers;
     private static GatorReplay replay;
+    @JSBody(script="return typeof navigator==='undefined'?'en':navigator.language;") private static native String browserLanguage();
     public static void main(String[] args) {
+        Localization.systemLanguage(browserLanguage());
         game=new IOSGame(new WebStore(),new WebSound(),230L);
         game.geometry().nativePause=false;
         game.core().externalServices=!playablesHost();
@@ -21,14 +23,17 @@ public final class WebGame {
             public void tick() {vibrate(9);}
             public void impact() {vibrate(24);}
             public void openPrivacy(String url) {open(url);}
-            public void openAppAction(boolean share) {notice("Store sharing and reviews are not available in this browser preview.");game.externalFinished();}
+            public void openAppAction(boolean share) {notice(Localization.text("Store sharing and reviews are not available in this browser preview."));game.externalFinished();}
         });
         painter=new WebPainter(context(),true);
         pointers=new WebPointers(game);
         connect();
     }
     public static void resize(float w,float h) {pointers.cancel();game.layout(w,h,0,0,0,0);}
+    private static String language="";
+    @JSBody(params="tag",script="ddd.l10n?.language(tag);") private static native void hostLanguage(String tag);
     public static void frame(float dt) {
+        if(!language.equals(Localization.speechTag())) {language=Localization.speechTag();hostLanguage(language);}
         if(replay!=null){replay.update(dt,game.geometry());Renderer.draw(painter,replay.core,game.geometry());}
         else {game.update(dt);game.draw(painter);pointers.drawMirror(painter,game.geometry());}
     }

@@ -215,7 +215,7 @@ final class WardrobeScreen extends Draw {
             p.fillCircle(cx,cy,iconR,owned?0xFF45425B:0xFF302D44);
             AccessoryArt.item(new OpacityPainter(p,owned?1:.22f),i,cx,cy,iconR*.70f,c.clock);
             if(owned) {
-                String name=Accessories.NAME[i];int split=name.indexOf(' ');
+                String name=Localization.text(Accessories.NAME[i]);int split=name.indexOf(' ');
                 String first=split<0?name:name.substring(0,split),last=split<0?"":name.substring(split+1);
                 float label=Math.min(type(s*.46f),L.w*.17f/(Math.max(first.length(),last.length())*.80f));
                 p.text(first,cx,cy+iconR+s*.62f,label,Accessories.COLOR[i],Painter.CENTER,true);

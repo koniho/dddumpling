@@ -1,4 +1,5 @@
 #import "DDGameView.h"
+#import "com/dddumpling/game/Localization.h"
 #import "DDPainter.h"
 #import "DDAudio.h"
 #import "DDStore.h"
@@ -76,18 +77,18 @@
     NSURL *url=[listing isKindOfClass:NSString.class] ? [NSURL URLWithString:listing] : nil;
     void (^finished)(void)=^{ [view.game externalFinished]; };
     void (^message)(NSString *)=^(NSString *text) {
-        UIAlertController *alert=[UIAlertController alertControllerWithTitle:share?@"Share App":@"Rate your app"
+        UIAlertController *alert=[UIAlertController alertControllerWithTitle:share?[DDLocalization textWithNSString:@"Share App"]:[DDLocalization textWithNSString:@"Rate your app"]
                 message:text preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault
+        [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"OK"] style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) { finished(); }]];
         [presenter presentViewController:alert animated:YES completion:nil];
     };
     if(![url.scheme isEqualToString:@"https"] || ![url.host isEqualToString:@"apps.apple.com"]
             || [url.path rangeOfString:@"/id"].location==NSNotFound) {
-        message(@"The public iOS App Store listing is not available yet."); return;
+        message([DDLocalization textWithNSString:@"The public iOS App Store listing is not available yet."]); return;
     }
     if(share) {
-        NSString *invitation=[@"Come play DDDUMPLING with me! " stringByAppendingString:url.absoluteString];
+        NSString *invitation=[[DDLocalization textWithNSString:@"Come play DDDUMPLING with me! "] stringByAppendingString:url.absoluteString];
         UIActivityViewController *sheet=[[UIActivityViewController alloc] initWithActivityItems:@[invitation]
                 applicationActivities:nil];
         sheet.completionWithItemsHandler=^(UIActivityType type,BOOL completed,NSArray *items,NSError *error) { finished(); };
@@ -98,7 +99,7 @@
         NSURLComponents *review=[NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
         review.queryItems=@[[NSURLQueryItem queryItemWithName:@"action" value:@"write-review"]];
         [UIApplication.sharedApplication openURL:review.URL options:@{} completionHandler:^(BOOL success) {
-            if(success) finished(); else message(@"The App Store could not be opened. Please try again later.");
+            if(success) finished(); else message([DDLocalization textWithNSString:@"The App Store could not be opened. Please try again later."]);
         }];
     }
 }
@@ -192,7 +193,7 @@
         self.isAccessibilityElement = NO;
         _gameElement = [[UIAccessibilityElement alloc] initWithAccessibilityContainer:self];
         _gameElement.accessibilityIdentifier = @"game";
-        _gameElement.accessibilityLabel = @"DDDUMPLING game";
+        _gameElement.accessibilityLabel = [DDLocalization textWithNSString:@"DDDUMPLING game"];
         _pointers = [NSMutableArray new];
         _pointerIDs = [NSMutableArray new];
         _pointerPositions = [NSMutableArray new];
@@ -204,6 +205,7 @@
 #if DEBUG
         if (NSProcessInfo.processInfo.environment[@"DDD_SCENE"].length) seed = 9;
 #endif
+        [DDLocalization systemLanguageWithNSString:NSLocale.preferredLanguages.firstObject];
         _game = [[DDIOSGame alloc] initWithDDGameCore_Store:_store withDDGameCore_Sound:_audio withLong:seed];
         DDHost *host = [DDHost new];
         host.view = self;
@@ -218,12 +220,12 @@
         [_backButton setImage:[UIImage systemImageNamed:@"pause.fill"] forState:UIControlStateNormal];
         _backButton.tintColor = [UIColor colorWithRed:.75 green:.70 blue:.87 alpha:1];
         _backButton.accessibilityIdentifier = @"pause";
-        _backButton.accessibilityLabel = @"Pause or go back";
+        _backButton.accessibilityLabel = [DDLocalization textWithNSString:@"Pause or go back"];
         [_backButton addTarget:self action:@selector(navigateBack) forControlEvents:UIControlEventTouchUpInside];
         [self addSubview:_backButton];
 #if DEBUG
         _servicesButton = [UIButton buttonWithType:UIButtonTypeSystem];
-        [_servicesButton setTitle:@"DEV · Game Center" forState:UIControlStateNormal];
+        [_servicesButton setTitle:[DDLocalization textWithNSString:@"DEV · Game Center"] forState:UIControlStateNormal];
         _servicesButton.tintColor = _backButton.tintColor;
         _servicesButton.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
         _servicesButton.accessibilityIdentifier = @"gameServices";
@@ -258,7 +260,7 @@
 - (void)safeAreaInsetsDidChange { [super safeAreaInsetsDidChange]; [self setNeedsLayout]; }
 - (void)refreshNavigation {
     self.backButton.hidden = ![self.game showsBackButton];
-    self.backButton.accessibilityLabel = [self.game paused] ? @"Resume or go back" : @"Pause or go back";
+    self.backButton.accessibilityLabel = [self.game paused] ? [DDLocalization textWithNSString:@"Resume or go back"] : [DDLocalization textWithNSString:@"Pause or go back"];
     self.accessibilityElements = self.backButton.hidden ? @[self.gameElement] : @[self.gameElement, self.backButton];
 #if DEBUG
     self.servicesButton.hidden = ![self.game developerServicesVisible];
@@ -272,10 +274,10 @@
         if (![self.gameElement.accessibilityCustomActions.firstObject.name isEqualToString:[self.game cloudPrimary]]) {
             self.gameElement.accessibilityCustomActions = @[
                 [[UIAccessibilityCustomAction alloc] initWithName:[self.game cloudPrimary] target:self selector:@selector(cloudPrimaryAction)],
-                [[UIAccessibilityCustomAction alloc] initWithName:@"Dismiss" target:self selector:@selector(cloudDismissAction)]];
+                [[UIAccessibilityCustomAction alloc] initWithName:[DDLocalization textWithNSString:@"Dismiss"] target:self selector:@selector(cloudDismissAction)]];
         }
     } else {
-        self.gameElement.accessibilityLabel = @"DDDUMPLING game";
+        self.gameElement.accessibilityLabel = [DDLocalization textWithNSString:@"DDDUMPLING game"];
         self.gameElement.accessibilityCustomActions = nil;
 #if !DEBUG
         self.gameElement.accessibilityValue = nil;
@@ -291,12 +293,12 @@
     NSString *message = [NSString stringWithFormat:@"Game Center: %@\nCloud save: %@\n%@\n\n%@",
         self.gameCenter.status ?: @"Waiting", self.gameCloud.status ?: @"Waiting",
         self.gameCenter.lastError ?: @"", NSBundle.mainBundle.bundleIdentifier];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"DDD Dev services"
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[DDLocalization textWithNSString:@"DDD Dev services"]
         message:message preferredStyle:UIAlertControllerStyleAlert];
     self.gameCenterVisible = YES;
     [self refreshActivity];
     __weak DDGameView *weakSelf = self;
-    [alert addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"Done"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         weakSelf.gameCenterVisible = NO;
         [weakSelf refreshActivity];
     }]];
@@ -319,10 +321,10 @@
     [self.game backgroundWithBoolean:YES];
     [self clearPointers];
     [self.audio setActive:NO];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Progress storage problem"
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:[DDLocalization textWithNSString:@"Progress storage problem"]
         message:self.store.error preferredStyle:UIAlertControllerStyleAlert];
     __weak DDGameView *weakSelf = self;
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"OK"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         (void)action;
         DDGameView *view = weakSelf;
         if (!view) return;
@@ -374,8 +376,8 @@
     NSURL *file=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"dddumpling-playthroughs.jsonl"]];
     UIViewController *presenter=self.window.rootViewController;
     if(![text writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil]) {
-        UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"Could not export log" message:@"The local copy is still available." preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        UIAlertController *alert=[UIAlertController alertControllerWithTitle:[DDLocalization textWithNSString:@"Could not export log"] message:[DDLocalization textWithNSString:@"The local copy is still available."] preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:[DDLocalization textWithNSString:@"OK"] style:UIAlertActionStyleDefault handler:nil]];
         [presenter presentViewController:alert animated:YES completion:nil];return;
     }
     UIActivityViewController *sheet=[[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];

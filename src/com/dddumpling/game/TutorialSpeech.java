@@ -98,13 +98,14 @@ final class TutorialSpeech extends Draw {
     }
     private static final int LINE_CHARS=22, PAGE_LINES=3;
     private static final String[][][][] PAGES=makeSkinPages();
+    private static String[][][][] chinesePages;
     private static final String[][] MOUSE_PINCH_PAGES={
         {"Press the matching", "key."},
         {"Drag the ready cube", "outward to split it."},
         {"A mirrored finger", "helps you stretch."}
     };
     static String[] pageLines(int message,int page,int skin,boolean mouse) {
-        return mouse && message==PINCH?MOUSE_PINCH_PAGES[page]:pageLines(message,page,skin);
+        return mouse && message==PINCH?localizedMousePage(page):pageLines(message,page,skin);
     }
     static int pageCount(int message,int skin,boolean mouse) {
         return mouse && message==PINCH?MOUSE_PINCH_PAGES.length:pageCount(message,skin);
@@ -113,9 +114,34 @@ final class TutorialSpeech extends Draw {
         return joinLines(pageLines(message,page,skin,mouse));
     }
     static String[] pageLines(int message,int page) { return pageLines(message,page,Skins.DEFAULT); }
-    static String[] pageLines(int message,int page,int skin) { return PAGES[Skins.valid(skin)][message][page]; }
+    static String[] pageLines(int message,int page,int skin) {
+        String[][] pages=pages()[Skins.valid(skin)][message];
+        return pages[Math.min(Math.max(0,page),pages.length-1)];
+    }
+    private static String[] localizedMousePage(int page) {
+        String[] lines=MOUSE_PINCH_PAGES[page];
+        if(!Localization.chinese())return lines;
+        StringBuilder text=new StringBuilder();for(String line:lines)text.append(Localization.text(line));
+        return Localization.wrap(text.toString(),LINE_CHARS);
+    }
+    private static String[][][][] pages() {
+        if(!Localization.chinese())return PAGES;
+        if(chinesePages==null) {
+            chinesePages=new String[Skins.COUNT][][][];
+            for(int skin=0;skin<Skins.COUNT;skin++) {
+                chinesePages[skin]=new String[DIVIDE_TAPS+1][][];
+                for(int message=MATCH;message<=DIVIDE_TAPS;message++) {
+                    String[] lines=Localization.wrap(spoken(message,skin),LINE_CHARS);
+                    String[][] pages=new String[(lines.length+PAGE_LINES-1)/PAGE_LINES][];
+                    for(int i=0;i<pages.length;i++)pages[i]=java.util.Arrays.copyOfRange(lines,i*PAGE_LINES,Math.min(lines.length,(i+1)*PAGE_LINES));
+                    chinesePages[skin][message]=pages;
+                }
+            }
+        }
+        return chinesePages;
+    }
     static int pageCount(int message) { return pageCount(message,Skins.DEFAULT); }
-    static int pageCount(int message,int skin) { return PAGES[Skins.valid(skin)][message].length; }
+    static int pageCount(int message,int skin) { return pages()[Skins.valid(skin)][message].length; }
     static String spokenPage(int message,int page) { return spokenPage(message,page,Skins.DEFAULT); }
     static String spokenPage(int message,int page,int skin) { return joinLines(pageLines(message,page,skin)); }
     private static String[][][][] makeSkinPages() {
@@ -125,7 +151,7 @@ final class TutorialSpeech extends Draw {
     }
     private static String joinLines(String[] lines) {
         StringBuilder text=new StringBuilder();
-        for(String line:lines) { if(text.length()>0)text.append(' ');text.append(line); }
+        for(String line:lines) { if(text.length()>0 && !Localization.chinese())text.append(' ');text.append(line); }
         return text.toString();
     }
     private static String[] wrap(String text) {

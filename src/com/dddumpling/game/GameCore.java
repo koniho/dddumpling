@@ -225,6 +225,8 @@ final class GameCore {
         default void saveLandState(int value) {}
         default int loadLandBest(int land) { return land == 0 ? loadBest() : 0; }
         default void saveLandBest(int land, int value) { if (land == 0) saveBest(value); }
+        default int loadLanguage() { return Localization.SYSTEM; }
+        default void saveLanguage(int value) {}
         default int loadPlayerSettings() { return PlayerSettings.DEFAULT; }
         default void savePlayerSettings(int value) {}
         default boolean loadCloudIntro() { return false; }
@@ -1713,6 +1715,8 @@ final class GameCore {
             for (int land = 0; land < Lands.COUNT; land++) landBests[land] = Math.max(0, store.loadLandBest(land));
             landBests[0] = Math.max(landBests[0], best);
             preferences.load(store.loadPlayerSettings());
+            preferences.language=Math.max(0,Math.min(2,store.loadLanguage()));
+            Localization.select(preferences.language);
             cloudUi.seen=store.loadCloudIntro();
             modes.restore(preferences.mode);
             // Masked: a store that hands back junk in the high bits must not make

@@ -121,7 +121,7 @@ public class MainActivity extends Activity implements GameCore.Store {
         try {startActivityForResult(intent,PLAYTHROUGH_EXPORT);}
         catch(android.content.ActivityNotFoundException unavailable) {
             pendingPlaythroughExport=null;
-            new android.app.AlertDialog.Builder(this).setMessage("No file picker is available. The local run log is still saved.").setPositiveButton("OK",null).show();
+            new android.app.AlertDialog.Builder(this).setMessage(Localization.text("No file picker is available. The local run log is still saved.")).setPositiveButton(Localization.text("OK"),null).show();
         }
     }
 
@@ -147,10 +147,10 @@ public class MainActivity extends Activity implements GameCore.Store {
     }
     void requestReview(boolean preview) {
         if(preview && BuildFlags.DEVELOPER) {
-            new android.app.AlertDialog.Builder(this).setTitle("Review prompt preview")
-                    .setMessage("The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. An unpublished Dev app may not show the real Play sheet.")
-                    .setNegativeButton("Close",null)
-                    .setPositiveButton("Try store flow",(dialog,which) -> game.postDelayed(() -> {
+            new android.app.AlertDialog.Builder(this).setTitle(Localization.text("Review prompt preview"))
+                    .setMessage(Localization.text("The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. An unpublished Dev app may not show the real Play sheet."))
+                    .setNegativeButton(Localization.text("Close"),null)
+                    .setPositiveButton(Localization.text("Try store flow"),(dialog,which) -> game.postDelayed(() -> {
                         if(play!=null)play.requestReview();
                     },250)).show();
         } else if(play!=null)play.requestReview();
@@ -179,13 +179,13 @@ public class MainActivity extends Activity implements GameCore.Store {
             android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND);
             send.setType("text/plain");
             send.putExtra(android.content.Intent.EXTRA_TEXT,PlayerSettings.invitation(url));
-            intent=android.content.Intent.createChooser(send,"Share DDDUMPLING");
+            intent=android.content.Intent.createChooser(send,Localization.text("Share DDDUMPLING"));
         } else intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url));
         try { startActivityForResult(intent,APP_ACTION_REQUEST); }
         catch(android.content.ActivityNotFoundException | SecurityException unavailable) {
-            new android.app.AlertDialog.Builder(this).setTitle(action==PlayerSettings.SHARE?"Share App":"Rate your app")
+            new android.app.AlertDialog.Builder(this).setTitle(action==PlayerSettings.SHARE?Localization.text("Share App"):Localization.text("Rate your app"))
                     .setMessage(action==PlayerSettings.SHARE?PlayerSettings.invitation(url):url)
-                    .setPositiveButton("OK",null)
+                    .setPositiveButton(Localization.text("OK"),null)
                     .setOnDismissListener(dialog -> game.core().preferences.externalFinished(game.core())).show();
         }
     }
@@ -199,9 +199,9 @@ public class MainActivity extends Activity implements GameCore.Store {
                     try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")) {
                         if(out==null)throw new java.io.IOException("No output stream");
                         out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                        runOnUiThread(() -> android.widget.Toast.makeText(this,"Playthrough log saved",android.widget.Toast.LENGTH_SHORT).show());
+                        runOnUiThread(() -> android.widget.Toast.makeText(this,Localization.text("Playthrough log saved"),android.widget.Toast.LENGTH_SHORT).show());
                     } catch(java.io.IOException | SecurityException failed) {
-                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this).setMessage("Could not export the log. The local copy is still available.").setPositiveButton("OK",null).show());
+                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this).setMessage(Localization.text("Could not export the log. The local copy is still available.")).setPositiveButton(Localization.text("OK"),null).show());
                     }
                 });
             }
@@ -339,7 +339,7 @@ public class MainActivity extends Activity implements GameCore.Store {
         try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                 android.net.Uri.parse(PlayerSettings.PUBLIC_ANDROID_URL))); }
         catch(android.content.ActivityNotFoundException | SecurityException e) {
-            android.widget.Toast.makeText(this,"The store could not be opened. Please try again later.",android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this,Localization.text("The store could not be opened. Please try again later."),android.widget.Toast.LENGTH_LONG).show();
         }
     }
     public String loadUpdateState() { return prefs.getString("update_prompt", ""); }
@@ -359,6 +359,8 @@ public class MainActivity extends Activity implements GameCore.Store {
         else prefs.edit().putInt("best_land_" + land, value).apply();
     }
 
+    @Override public int loadLanguage() { return prefs.getInt("language",Localization.SYSTEM); }
+    @Override public void saveLanguage(int value) { prefs.edit().putInt("language",value).apply(); }
     @Override public int loadPlayerSettings() { return prefs.getInt("playerSettings", PlayerSettings.DEFAULT); }
     @Override public int loadTutorials() {
         int saved=prefs.getInt("tutorials",0);

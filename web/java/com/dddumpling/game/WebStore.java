@@ -39,6 +39,8 @@ final class WebStore implements GameCore.Store {
     public void saveCaveChoice(int value) {save("CaveChoice",Integer.toString(value));}
     public int loadLandState() {return number("LandState",0);}
     public void saveLandState(int value) {save("LandState",Integer.toString(value));}
+    public int loadLanguage() {return number("Language",Localization.SYSTEM);}
+    public void saveLanguage(int value) {save("Language",Integer.toString(value));}
     public int loadPlayerSettings() {return number("PlayerSettings",PlayerSettings.DEFAULT);}
     public void savePlayerSettings(int value) {save("PlayerSettings",Integer.toString(value));}
     public boolean loadCloudIntro() {return "true".equals(get("CloudIntro"));}

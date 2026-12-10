@@ -24,7 +24,10 @@ final class WebSound implements GameCore.Sound {
     public void companionExclaim(String text) {speak(text,Narration.PITCH,Narration.RATE,Narration.COMPANION_GAIN);}
     public void announceSquishy(int entry) {speak(Narration.name(entry),Narration.NAME_PITCH,Narration.NAME_RATE,1);}
     public void announceVersus(int entry,int boss,int skin) {speak(Narration.versus(entry,boss,skin),Narration.VERSUS_PITCH,Narration.VERSUS_RATE,1);}
-    @JSBody(params={"text","pitch","rate","gain"},script="ddd.audio.speak(text,pitch,rate,gain);") private static native void speak(String text,float pitch,float rate,float gain);
+    private static void speak(String text,float pitch,float rate,float gain) {
+        speakLocalized(Localization.text(text),Localization.speechPitch(pitch),rate,gain,Localization.speechTag());
+    }
+    @JSBody(params={"text","pitch","rate","gain","language"},script="ddd.audio.speak(text,pitch,rate,gain,language);") private static native void speakLocalized(String text,float pitch,float rate,float gain,String language);
     @JSBody(script="ddd.audio.hush();") private static native void stopSpeech();
     public void hush() {stopSpeech();}
     public void squish(int glyph, int depth) {

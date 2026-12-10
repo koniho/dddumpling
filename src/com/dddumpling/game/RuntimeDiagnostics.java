@@ -74,11 +74,11 @@ final class RuntimeDiagnostics {
         TextView text=new TextView(activity);text.setText(log);text.setTextIsSelectable(true);
         text.setTextSize(10);text.setPadding(20,20,20,20);
         ScrollView scroll=new ScrollView(activity);scroll.addView(text);
-        new AlertDialog.Builder(activity).setTitle("Local diagnostics (not uploaded)").setView(scroll)
-                .setPositiveButton("Copy log",(dialog,which)-> {
+        new AlertDialog.Builder(activity).setTitle(Localization.text("Local diagnostics (not uploaded)")).setView(scroll)
+                .setPositiveButton(Localization.text("Copy log"),(dialog,which)-> {
                     ClipboardManager clipboard=(ClipboardManager)activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText("DDDUMPLING diagnostics",log));
-                }).setNegativeButton("Close",null).show();
+                    if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText(Localization.text("DDDUMPLING diagnostics"),log));
+                }).setNegativeButton(Localization.text("Close"),null).show();
         scroll.post(()->scroll.fullScroll(android.view.View.FOCUS_DOWN));
     }
 }

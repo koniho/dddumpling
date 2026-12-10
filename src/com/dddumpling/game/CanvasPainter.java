@@ -297,7 +297,8 @@ final class CanvasPainter implements Painter, ArtStamp {
 
     @Override public void text(String s, float x, float y, float size, int color, int align,
             boolean bold) {
-        type.setTypeface(bold ? heavy : regular);
+        String original=s;s=Localization.text(s);size=Localization.size(original,s,size);
+        type.setTypeface(Localization.hasChinese(s)?Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL):(bold ? heavy : regular));
         type.setTextSize(size);
         type.setColor(color);
         type.setTextAlign(align == LEFT ? Paint.Align.LEFT

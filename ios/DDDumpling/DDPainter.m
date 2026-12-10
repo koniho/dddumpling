@@ -1,4 +1,5 @@
 #import "DDPainter.h"
+#import "com/dddumpling/game/Localization.h"
 
 #import <CoreText/CoreText.h>
 #import <UIKit/UIKit.h>
@@ -733,7 +734,10 @@ static CGGradientRef DDGradient(CGColorSpaceRef space,IOSIntArray *colors,IOSFlo
 
   // Bungee has its own heavy strokes, so both Java text styles use the same
   // bundled face. The different system fallbacks mirror CanvasPainter.
-  UIFont *font = [UIFont fontWithName:@"Bungee-Regular" size:size];
+  NSString *original=string;
+  string=[DDLocalization textWithNSString:string];
+  size=[DDLocalization sizeWithNSString:original withNSString:string withFloat:size];
+  UIFont *font = [DDLocalization hasChineseWithNSString:string] ? nil : [UIFont fontWithName:@"Bungee-Regular" size:size];
   if (font == nil) {
     font = [UIFont systemFontOfSize:size
                               weight:bold ? UIFontWeightBold : UIFontWeightMedium];

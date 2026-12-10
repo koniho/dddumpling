@@ -116,6 +116,7 @@ public class GameView extends View implements InputManager.InputDeviceListener, 
 
     GameView(Context ctx, GameCore.Store store, GameCore.Sound sound) {
         super(ctx);
+        Localization.systemLanguage(java.util.Locale.getDefault().toLanguageTag());
         motion=(SensorManager)ctx.getSystemService(Context.SENSOR_SERVICE);
         accelerometer=motion==null?null:motion.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         painter = new CanvasPainter(loadFace(ctx));
@@ -318,8 +319,8 @@ public class GameView extends View implements InputManager.InputDeviceListener, 
                     getContext().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                             android.net.Uri.parse(PrivacyUi.URL)));
                 } catch (android.content.ActivityNotFoundException unavailable) {
-                    new android.app.AlertDialog.Builder(getContext()).setTitle("Privacy policy")
-                            .setMessage(PrivacyUi.URL).setPositiveButton("OK", null).show();
+                    new android.app.AlertDialog.Builder(getContext()).setTitle(Localization.text("Privacy policy"))
+                            .setMessage(PrivacyUi.URL).setPositiveButton(Localization.text("OK"), null).show();
                 }
             }
             return true;

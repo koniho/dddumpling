@@ -1,3 +1,4 @@
+#import "com/dddumpling/game/Localization.h"
 #import "DDAppDelegate.h"
 #import <UserNotifications/UserNotifications.h>
 #if DEBUG
@@ -45,8 +46,8 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             if (!valid()) { completion(NO); return; }
             UNMutableNotificationContent *content = [UNMutableNotificationContent new];
-            content.title = preview ? @"Leaderboard notification preview" : @"You're on the leaderboard!";
-            content.body = [NSString stringWithFormat:@"%@#%lld global · %@", preview ? @"Sample: " : @"", rank, title];
+            content.title = preview ? [DDLocalization textWithNSString:@"Leaderboard notification preview"] : [DDLocalization textWithNSString:@"You're on the leaderboard!"];
+            content.body = [NSString stringWithFormat:@"%@#%lld%@%@", preview ? [DDLocalization textWithNSString:@"Sample: "] : @"", rank, [DDLocalization textWithNSString:@" global · "], title];
             content.sound = UNNotificationSound.defaultSound;
             content.userInfo = @{@"leaderboard_board":@(board), @"leaderboard_owner":owner};
             UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:

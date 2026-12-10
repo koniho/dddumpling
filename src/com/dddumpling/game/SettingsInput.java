@@ -96,6 +96,7 @@ final class SettingsInput {
                 case SkinSettings.BACK: c.preferences.skinsOpen=false;break;
                 case SkinSettings.DEFAULT:
                 case SkinSettings.HALLOWEEN: SkinSettings.choose(c,h-1000-SkinSettings.DEFAULT);break;
+                case PlayerSettings.LANGUAGE: c.preferences.cycleLanguage(c);break;
                 case PlayerSettings.CLOSE: PlayerSettings.close(c);break;
                 case PlayerSettings.CLOUD: c.cloudUi.show(false);break;
                 case PlayerSettings.PLAYER: c.settingsPage=0;c.clearArmed=false;break;

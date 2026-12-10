@@ -22,6 +22,7 @@ final class CoreTest {
         L.compute(1080, 2340, 0, 60, 0, 90);
         only = args.length > 0 && !args[0].isEmpty() ? args[0].toLowerCase() : null;
 
+        group("Localization", () -> TestLocalization.all(L));
         group("Playthrough", () -> TestPlaythroughLog.all(L));
         group("LandBonuses", () -> TestLandBonuses.all(L));
         group("Gradients", () -> TestGradients.all(L));

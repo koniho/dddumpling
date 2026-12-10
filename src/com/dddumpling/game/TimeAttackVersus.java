@@ -213,7 +213,7 @@ final class TimeAttackVersus extends Draw {
     }
 
     private static void name(Painter p,String label,float x,float y,float w,int color) {
-        String[] words=label.split(" ");
+        String[] words=Localization.text(label).split(" ");
         float font=type(w*.034f),line=font*1.15f;
         for(int i=0;i<words.length;i++) {
             float yy=y+(i+(3-words.length)*.5f)*line;

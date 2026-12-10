@@ -2,6 +2,14 @@ package com.dddumpling.game;
 
 /** Player preferences are device-local; mute keeps each channel's chosen volume. */
 final class PlayerSettings extends Draw {
+    int language;
+    static final int LANGUAGE=24;
+    void cycleLanguage(GameCore c) {
+        language=(language+1)%3;
+        if(c.sound!=null)c.sound.hush();
+        Localization.select(language);
+        if(c.store!=null)c.store.saveLanguage(language);
+    }
     static final int DEFAULT = 100 | (100 << 7);
     static final int MUSIC = 1, EFFECTS = 2, MUSIC_MUTE = 3, EFFECTS_MUTE = 4,
             KIDS = 5, PRIVACY = 6, CLOSE = 7, PLAYER = 8, DEVELOPER = 9, SHARE = 10, RATE = 11, TUTORIALS = 15, CLOUD = 20;
@@ -12,7 +20,7 @@ final class PlayerSettings extends Draw {
     // Future settings features own setting and clearing this attention flag.
     boolean notificationPending;
     static final String PUBLIC_ANDROID_URL="https://play.google.com/store/apps/details?id=com.dddumpling.game";
-    static String invitation(String url) { return "Come play DDDUMPLING with me! " + url; }
+    static String invitation(String url) { return Localization.text("Come play DDDUMPLING with me! ") + url; }
     final ScoreReset scoreReset=new ScoreReset();
     int externalAction;
     boolean externalBusy;
@@ -128,6 +136,7 @@ final class PlayerSettings extends Draw {
         if(c.preferences.scoreReset.active()) return c.preferences.scoreReset.hit(L,x,y);
         if (x<left(L) || x>right(L) || y<t || y>panelBottom(c,L)) return CLOSE;
         if (x>right(L)-s*2.5f && y<t+s*2.7f) return CLOSE;
+        if(y<t+s*2.7f && x>L.w*.48f)return LANGUAGE;
         if(c.preferences.skinsOpen) return SkinSettings.hit(L,x,y);
         if(x<contentL(L) || x>contentR(L))return 0;
         if (y>=t+s*3f && y<=t+s*5f) {
@@ -173,6 +182,7 @@ final class PlayerSettings extends Draw {
         p=new OpacityPainter(p,PANEL_OPACITY);
         glassPanel(p,l,t,r,panelBottom(c,L),s);
         p.text("SETTINGS",cl,t+s*2f,type(s*.85f),INK,Painter.LEFT,true);
+        p.text(Localization.choice(c.preferences.language),L.w*.67f,t+s*1.9f,type(s*.44f),GOLD,Painter.CENTER,true);
         float cx=cr-s*.4f,cy=t+s*1.5f;
         p.line(cx-s*.4f,cy-s*.4f,cx+s*.4f,cy+s*.4f,INK,s*.1f);
         p.line(cx+s*.4f,cy-s*.4f,cx-s*.4f,cy+s*.4f,INK,s*.1f);
