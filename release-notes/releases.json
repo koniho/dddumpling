@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "0.1.45",
+      "changes": [
+        {
+          "icon": "settings",
+          "title": "Squish in your language",
+          "autoReset": false,
+          "where": "In Settings and during play",
+          "why": "Play in Simplified Chinese, Japanese, or Indonesian, with local narration when available. Squishies keep their English names with translated subtitles."
+        },
+        {
+          "icon": "misc",
+          "title": "Little improvements",
+          "autoReset": false,
+          "improvements": [
+            {
+              "where": "Your run summaries",
+              "why": "A single, clearer background keeps your results easy to read."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.1.44",
       "changes": [
         {

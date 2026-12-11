@@ -105,11 +105,12 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"A rainbow ripples out from your","彩虹从拾取的道具处");
         Localization.add(Localization.CHINESE,"A rainbow wave said yoink!","彩虹浪花说：拿来吧你！");
         Localization.add(Localization.CHINESE,"A short slowdown gives you room","短暂减速给你");
+        Localization.add(Localization.CHINESE,"A single, clearer background","统一、清晰的背景，");
         Localization.add(Localization.CHINESE,"A springy LET'S SQUISH welcomes","弹跳的“一起捏爆”欢迎");
         Localization.add(Localization.CHINESE,"ACCESSORIES","饰品");
-        Localization.add(Localization.CHINESE,"ACCESSORY REWARDS","饰品奖励");
     }
     private static void part1() {
+        Localization.add(Localization.CHINESE,"ACCESSORY REWARDS","饰品奖励");
         Localization.add(Localization.CHINESE,"ACCURACY","准确率");
         Localization.add(Localization.CHINESE,"ACHIEVEMENT EARNED","达成成就");
         Localization.add(Localization.CHINESE,"ACHIEVEMENTS","成就");
@@ -189,9 +190,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"BEFRIEND IN ADVENTURE","在冒险模式中结交");
         Localization.add(Localization.CHINESE,"BERRY BLOCK","莓莓方块");
         Localization.add(Localization.CHINESE,"BEST ","最佳 ");
-        Localization.add(Localization.CHINESE,"BEST COMBO","最高连击");
     }
     private static void part2() {
+        Localization.add(Localization.CHINESE,"BEST COMBO","最高连击");
         Localization.add(Localization.CHINESE,"BEST COMBO ","最高连击 ");
         Localization.add(Localization.CHINESE,"BEST SCORE ","最高分 ");
         Localization.add(Localization.CHINESE,"BEST TIMES","最佳用时");
@@ -271,9 +272,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"COLLECT ALL","收集全部");
         Localization.add(Localization.CHINESE,"COLLECT DUMPLINGS!","收集团子！");
         Localization.add(Localization.CHINESE,"COLLECTED ","已收集 ");
-        Localization.add(Localization.CHINESE,"COLLECTED {0} TIME","已收集 {0} 次");
     }
     private static void part3() {
+        Localization.add(Localization.CHINESE,"COLLECTED {0} TIME","已收集 {0} 次");
         Localization.add(Localization.CHINESE,"COLLECTED {0} TIMES","已收集 {0} 次");
         Localization.add(Localization.CHINESE,"COLLECTION","收藏");
         Localization.add(Localization.CHINESE,"COLLECTION: ","收藏：");
@@ -353,9 +354,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"DOHNUT","圈圈甜甜");
         Localization.add(Localization.CHINESE,"DONE","完成");
         Localization.add(Localization.CHINESE,"DOUBLE RAINBOW?!","双彩虹？！");
-        Localization.add(Localization.CHINESE,"DRAG BACK AND FORTH","来回拖动");
     }
     private static void part4() {
+        Localization.add(Localization.CHINESE,"DRAG BACK AND FORTH","来回拖动");
         Localization.add(Localization.CHINESE,"DRAG TO A SIDE!","拖到屏幕一侧！");
         Localization.add(Localization.CHINESE,"DRAG TO STRETCH.","拖动拉开。");
         Localization.add(Localization.CHINESE,"DRAG!","拖动！");
@@ -435,9 +436,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"FOLLOW THE BAR!","跟着指示条！");
         Localization.add(Localization.CHINESE,"FOLLOW THE STARS","跟着星星走");
         Localization.add(Localization.CHINESE,"FRANKENSTEIN","科学怪人");
-        Localization.add(Localization.CHINESE,"FREE THE DUMPLING","放出团子");
     }
     private static void part5() {
+        Localization.add(Localization.CHINESE,"FREE THE DUMPLING","放出团子");
         Localization.add(Localization.CHINESE,"FREE THE DUMPLING!","放出团子！");
         Localization.add(Localization.CHINESE,"FREE!","自由啦！");
         Localization.add(Localization.CHINESE,"FRESH PLACES TO SQUISH","新天地，继续捏爆");
@@ -517,9 +518,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"HE JIGGLES WHEN THE LID OPENS,","盖子一打开，他就晃起来，");
         Localization.add(Localization.CHINESE,"HE KEEPS THE FAMILY SEEDS","他把全家的种子");
         Localization.add(Localization.CHINESE,"HE MAKES EIGHT MORE BY MORNING.","到早晨他又造好了八个。");
-        Localization.add(Localization.CHINESE,"HE PACKS SUNSHINE FOR HIS FRIENDS.","他把阳光装袋送给朋友，");
     }
     private static void part6() {
+        Localization.add(Localization.CHINESE,"HE PACKS SUNSHINE FOR HIS FRIENDS.","他把阳光装袋送给朋友，");
         Localization.add(Localization.CHINESE,"HE PAINTS THE SKY BEFORE SUPPER.","他在晚饭前给天空上色，");
         Localization.add(Localization.CHINESE,"HE PAINTS THE SKY WHILE IT SLEEPS,","天空睡着时，他为它作画，");
         Localization.add(Localization.CHINESE,"HE PLAYS SHARK IN THE BROTH.","他在汤里扮鲨鱼。");
@@ -599,14 +600,15 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"IF SOMEONE HOLDS ONTO HIS FEET.","他就够得到最高的橱柜。");
         Localization.add(Localization.CHINESE,"IN A PERFECT BERRY TOWER.","搭成整整齐齐的莓莓塔。");
         Localization.add(Localization.CHINESE,"IN ADVENTURE STAGES","冒险关卡中");
-        Localization.add(Localization.CHINESE,"IN ALL EIGHT SOFT CORNERS.","藏在八个软软的角里。");
     }
     private static void part7() {
+        Localization.add(Localization.CHINESE,"IN ALL EIGHT SOFT CORNERS.","藏在八个软软的角里。");
         Localization.add(Localization.CHINESE,"IN BOSS ARENAS","首领场地中");
         Localization.add(Localization.CHINESE,"IN IPHONE SETTINGS","iPhone 设置中");
         Localization.add(Localization.CHINESE,"IN KIDS MODE","儿童模式中");
         Localization.add(Localization.CHINESE,"IN MENUS","菜单中");
         Localization.add(Localization.CHINESE,"IN SETTINGS > SKINS","设置 > 主题外观");
+        Localization.add(Localization.CHINESE,"IN SETTINGS AND DURING PLAY","设置与游玩时");
         Localization.add(Localization.CHINESE,"IN STAR PATH BONUS ROUNDS","星光之路奖励回合");
         Localization.add(Localization.CHINESE,"IN THE DISPLAY CASE","收藏柜中");
         Localization.add(Localization.CHINESE,"IN THE OCTOPULSE BATTLE","脉冲章鱼战斗中");
@@ -637,6 +639,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"JELLO JULEP","薄荷冻冻");
         Localization.add(Localization.CHINESE,"JOINS THE COLLECTION","加入收藏");
         Localization.add(Localization.CHINESE,"JOINS YOUR COLLECTION","加入你的收藏");
+        Localization.add(Localization.CHINESE,"Japanese, or Indonesian, with","日语或印度尼西亚语游玩，");
         Localization.add(Localization.CHINESE,"KABOOM","轰隆");
         Localization.add(Localization.CHINESE,"KEEP MATCHING KEYS!","继续点击相同的按键！");
         Localization.add(Localization.CHINESE,"KEEP PLAYING","继续游戏");
@@ -679,11 +682,11 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"LET'S WATCH!","来看看吧！");
         Localization.add(Localization.CHINESE,"LIL CHOMP","小咬咬");
         Localization.add(Localization.CHINESE,"LIME LIMBO","青柠摇摇");
+    }
+    private static void part8() {
         Localization.add(Localization.CHINESE,"LINKED FRIENDS!","连体伙伴！");
         Localization.add(Localization.CHINESE,"LITTLE BROTHER HIDING INSIDE.","躲在里面的弟弟。");
         Localization.add(Localization.CHINESE,"LITTLE IMPROVEMENTS","一点小改进");
-    }
-    private static void part8() {
         Localization.add(Localization.CHINESE,"LITTLE THUMBS, BIG FUN","小拇指，大乐趣");
         Localization.add(Localization.CHINESE,"LIVES","生命");
         Localization.add(Localization.CHINESE,"LOCAL PLAYTHROUGH LOG","本地游玩日志");
@@ -761,11 +764,11 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"NICE AND STEADY","稳稳地来");
         Localization.add(Localization.CHINESE,"NICE AND STEADY!","稳稳地来！");
         Localization.add(Localization.CHINESE,"NICE CREAM","乖乖冰淇淋");
+    }
+    private static void part9() {
         Localization.add(Localization.CHINESE,"NICE CUBE","乖乖方块");
         Localization.add(Localization.CHINESE,"NICE DISGUISE!","伪装得真好！");
         Localization.add(Localization.CHINESE,"NICE TOSS +2","漂亮投掷 +2");
-    }
-    private static void part9() {
         Localization.add(Localization.CHINESE,"NICE!","不错！");
         Localization.add(Localization.CHINESE,"NINJA","忍者");
         Localization.add(Localization.CHINESE,"NINJA: SWIPE!","忍者：滑动！");
@@ -843,11 +846,11 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"PAUSED","已暂停");
         Localization.add(Localization.CHINESE,"PEACH BUN","蜜桃包");
         Localization.add(Localization.CHINESE,"PEACH PRISM","蜜桃棱晶");
+    }
+    private static void part10() {
         Localization.add(Localization.CHINESE,"PEAR DROP","小梨滴");
         Localization.add(Localization.CHINESE,"PEEK THROUGH THE FOG","穿透迷雾");
         Localization.add(Localization.CHINESE,"PEEK, TAP, SURPRISE!","看一看，点一点，惊喜！");
-    }
-    private static void part10() {
         Localization.add(Localization.CHINESE,"PERFECT WAVE","完美波次");
         Localization.add(Localization.CHINESE,"PICK YOUR NEXT ADVENTURE","选择下一段冒险");
         Localization.add(Localization.CHINESE,"PICKING AT RANDOM","随机选择中");
@@ -883,6 +886,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"Pick a land and your dumpling","选好区域，团子就会走过去。");
         Localization.add(Localization.CHINESE,"Play","游玩");
         Localization.add(Localization.CHINESE,"Play Games has accepted your save.","Play Games 已接收你的存档。");
+        Localization.add(Localization.CHINESE,"Play in Simplified Chinese,","现在可以使用简体中文、");
         Localization.add(Localization.CHINESE,"Playful Swamp and Rainbow skits.","加入活泼的沼泽与彩虹小剧场。");
         Localization.add(Localization.CHINESE,"Playful land skits, fuller steam","活泼的区域小剧场、更饱满的蒸汽，");
         Localization.add(Localization.CHINESE,"Playing locally","本地游玩中");
@@ -924,12 +928,12 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"RESET LANDS","重置区域");
         Localization.add(Localization.CHINESE,"RESET MINIGAME DIFFICULTY","重置小游戏难度");
         Localization.add(Localization.CHINESE,"RESET NEWS","重置更新消息");
+    }
+    private static void part11() {
         Localization.add(Localization.CHINESE,"RESET OUTFITS","重置装扮");
         Localization.add(Localization.CHINESE,"RESET REVIEW","重置评价");
         Localization.add(Localization.CHINESE,"RESET SCORES","重置分数");
         Localization.add(Localization.CHINESE,"RESET TUTORIALS","重置教程");
-    }
-    private static void part11() {
         Localization.add(Localization.CHINESE,"RESUME","继续");
         Localization.add(Localization.CHINESE,"RETRIES ","重试 ");
         Localization.add(Localization.CHINESE,"RETRY","重试");
@@ -1006,12 +1010,12 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"SHE CATCHES SUN FOR HER BROTHER","她为哥哥收集阳光，");
         Localization.add(Localization.CHINESE,"SHE COUNTED EVERY ONE.","每一道她都数过。");
         Localization.add(Localization.CHINESE,"SHE COUNTS THE STARS FOR BEDTIME.","她睡前数着星星，");
+    }
+    private static void part12() {
         Localization.add(Localization.CHINESE,"SHE HOLDS IT ANYWAY.","妹妹还是一直扶着。");
         Localization.add(Localization.CHINESE,"SHE KEEPS EVERY FAMILY WISH,","她把全家的心愿");
         Localization.add(Localization.CHINESE,"SHE LIVES BEHIND THE HIGH SCORE","她住在最高分后面，");
         Localization.add(Localization.CHINESE,"SHE NEVER SAYS WHICH ONE.","却从不说是哪一个。");
-    }
-    private static void part12() {
         Localization.add(Localization.CHINESE,"SHE PRETENDS SHE MINDS.","她假装很介意，");
         Localization.add(Localization.CHINESE,"SHE REMEMBERS EVERY GAME.","她却记得每一局。");
         Localization.add(Localization.CHINESE,"SHE RIDES BEHIND EVERY COMET,","她搭上每颗彗星的尾巴，");
@@ -1068,6 +1072,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"SPROUTS","萌芽");
         Localization.add(Localization.CHINESE,"SQUEEZE GLOBS","弹弹软泥");
         Localization.add(Localization.CHINESE,"SQUISH","捏爆");
+        Localization.add(Localization.CHINESE,"SQUISH IN YOUR LANGUAGE","用你的语言开捏");
         Localization.add(Localization.CHINESE,"SQUISHES","捏爆数");
         Localization.add(Localization.CHINESE,"SQUISHY FRUITS","软萌水果");
         Localization.add(Localization.CHINESE,"STAGE ","关卡 ");
@@ -1087,13 +1092,13 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"STARTING AND PLAYING SURVIVAL","开始与进行生存挑战时");
         Localization.add(Localization.CHINESE,"STAY IN THE GREEN.","保持在绿色区域。");
         Localization.add(Localization.CHINESE,"STEAMER","蒸笼");
+    }
+    private static void part13() {
         Localization.add(Localization.CHINESE,"STEAMER TARGET: ","蒸笼目标：");
         Localization.add(Localization.CHINESE,"STEAMER TIME!","蒸笼时间！");
         Localization.add(Localization.CHINESE,"STEAMER: WAIT!","蒸笼：稍等！");
         Localization.add(Localization.CHINESE,"STORIES AND DRESS-UP!","听故事，换装扮！");
         Localization.add(Localization.CHINESE,"STRAWBERRY DUCK","草莓鸭");
-    }
-    private static void part13() {
         Localization.add(Localization.CHINESE,"SUNDAY AND NEVER AGREE.","却从没数出一样的结果。");
         Localization.add(Localization.CHINESE,"SUNNY DUCK","阳光鸭");
         Localization.add(Localization.CHINESE,"SUNSET DUCK","晚霞鸭");
@@ -1166,16 +1171,17 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"Spaced-out lessons and brighter","教程间隔更宽松，");
         Localization.add(Localization.CHINESE,"Spot a hidden visitor in one","每个区域的一关中，");
         Localization.add(Localization.CHINESE,"Sprout Cap","嫩芽帽");
+        Localization.add(Localization.CHINESE,"Squishies keep their English","软萌伙伴保留英文名字，");
         Localization.add(Localization.CHINESE,"Star Crown","星星皇冠");
         Localization.add(Localization.CHINESE,"Star Path","星光之路");
+    }
+    private static void part14() {
         Localization.add(Localization.CHINESE,"Star Path before its guide and","先看到星光之路，再听指引，");
         Localization.add(Localization.CHINESE,"Star Steps","星星步伐");
         Localization.add(Localization.CHINESE,"Star pickup bursts travel with","接住星星后的粒子会沿着");
         Localization.add(Localization.CHINESE,"Stargazer","观星者");
         Localization.add(Localization.CHINESE,"Starstruck","星光迷");
         Localization.add(Localization.CHINESE,"Start swaying either way. If","可从任意方向开始摇动。");
-    }
-    private static void part14() {
         Localization.add(Localization.CHINESE,"Steamer","蒸笼");
         Localization.add(Localization.CHINESE,"Steamer is starting! Wait while two random keys are picked. Watch them spin! Get ready. You can do this!","蒸笼开始啦！稍等，正在随机选择两个按键。看它们转起来！准备好，你一定行！");
         Localization.add(Localization.CHINESE,"Steamer needs 10 pips with no","蒸笼只需10点进度，且没有");
@@ -1250,14 +1256,14 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"THE CLOUD WITH THE LEAKY TAP","水龙头漏水的那朵云");
         Localization.add(Localization.CHINESE,"THE CLUB HAS A PARTY EACH DAY.","俱乐部每天都开派对，");
         Localization.add(Localization.CHINESE,"THE CLUBHOUSE JELLY CUPBOARD","会所的果冻橱柜");
+    }
+    private static void part15() {
         Localization.add(Localization.CHINESE,"THE CLUBHOUSE MUSHROOM GARDEN","会所的蘑菇花园");
         Localization.add(Localization.CHINESE,"THE COLLECTION","收藏");
         Localization.add(Localization.CHINESE,"THE COLOURS GET ALL MIXED AGAIN.","颜色又全混在一起，");
         Localization.add(Localization.CHINESE,"THE COOLER, BESIDE THE JUICE","保冷箱里，果汁旁边");
         Localization.add(Localization.CHINESE,"THE CRAFT DRAWER, LID MISSING","没盖子的手工抽屉");
         Localization.add(Localization.CHINESE,"THE CROWN SHELF, DEAD CENTRE","皇冠架的正中央");
-    }
-    private static void part15() {
         Localization.add(Localization.CHINESE,"THE DESK DRAWER, BY THE PENS","书桌抽屉里，笔的旁边");
         Localization.add(Localization.CHINESE,"THE DUCKS ASK FOR ANOTHER ROUND.","鸭子们嚷着还要一轮。");
         Localization.add(Localization.CHINESE,"THE EIGHT-SEAT TEA TABLE","八座茶桌");
@@ -1332,14 +1338,14 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"THEN EATS THEIR PRACTICE DOUGH.","然后把练习面团吃掉。");
         Localization.add(Localization.CHINESE,"THEN FALLS ASLEEP ON NUMBER TEN.","他却在第十片上睡着了。");
         Localization.add(Localization.CHINESE,"THEN HIS BROTHERS JIGGLE TOO.","兄弟们也跟着晃。");
+    }
+    private static void part16() {
         Localization.add(Localization.CHINESE,"THEN STARTS AGAIN AT DAWN.","天亮后又从头开始。");
         Localization.add(Localization.CHINESE,"THEN TRACE SHAPE!","再沿形状描画！");
         Localization.add(Localization.CHINESE,"THERE'S ONE JOB BETWEEN THEM","他们一起负责一件事，");
         Localization.add(Localization.CHINESE,"THEY ALL BRING LITTLE SNACKS.","大家都带来小零食，");
         Localization.add(Localization.CHINESE,"THEY ALL CLIMB IN FOR A RIDE.","大家钻进去搭顺风车。");
         Localization.add(Localization.CHINESE,"THEY ALL SQUEEZE HIM AT ONCE","就一起捏捏他，");
-    }
-    private static void part16() {
         Localization.add(Localization.CHINESE,"THEY ALL WALK OVER HIM TO GET","大家都从他身上走过去，");
         Localization.add(Localization.CHINESE,"THEY BOTH FORGET ABOUT THE CUPS.","结果两半都忘了杯子。");
         Localization.add(Localization.CHINESE,"THEY COUNT ALONG ANYWAY.","就陪着他一起数。");
@@ -1414,14 +1420,14 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"The browser preview hit a problem. Reload to try again.","浏览器预览遇到问题。请重新加载后再试。");
         Localization.add(Localization.CHINESE,"The game stopped. Please reload. ","游戏已停止，请重新加载。");
         Localization.add(Localization.CHINESE,"The local copy is still available.","本地副本仍然可用。");
+    }
+    private static void part17() {
         Localization.add(Localization.CHINESE,"The new arch makes a lovely meeting place.","新拱门成了大家相聚的好地方。");
         Localization.add(Localization.CHINESE,"The public iOS App Store listing is not available yet.","iOS App Store 的公开页面暂不可用。");
         Localization.add(Localization.CHINESE,"The slide is open. These tickets are for decorating!","滑梯开放啦。这些券可以用来装饰！");
         Localization.add(Localization.CHINESE,"The store could not be opened. Please try again later.","无法打开商店，请稍后重试。");
         Localization.add(Localization.CHINESE,"The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. An unpublished Dev app may not show the real Play sheet.","这里会请求显示商店评价面板。本预览不会提交评分或改变评价间隔。未发布的开发版应用可能无法显示实际的 Play 评价面板。");
         Localization.add(Localization.CHINESE,"The store review sheet would be requested here. This preview does not submit a rating or change the review cooldown. TestFlight suppresses native review requests.","这里会请求显示商店评价面板。本预览不会提交评分或改变评价间隔。TestFlight 不会显示原生评价请求。");
-    }
-    private static void part17() {
         Localization.add(Localization.CHINESE,"This save belongs to another account.","此存档属于另一个账户。");
         Localization.add(Localization.CHINESE,"This save belongs to another profile.","此存档属于另一个账号。");
         Localization.add(Localization.CHINESE,"Throw slime, dodge slime, and be silly.","扔软泥，躲软泥，一起胡闹吧。");
@@ -1496,14 +1502,14 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"We found some flair!","我们找到装饰啦！");
         Localization.add(Localization.CHINESE,"We found some shades!","我们找到眼镜啦！");
         Localization.add(Localization.CHINESE,"We'll retry while the game is open.","游戏运行时会自动重试。");
+    }
+    private static void part18() {
         Localization.add(Localization.CHINESE,"Whoops! A wrong key gets a","哎呀！按错后会有");
         Localization.add(Localization.CHINESE,"Whoops! A wrong key resets the sequence. Try again from the left!","哎呀！按错会让图案序列重新开始。再从左边试一次吧！");
         Localization.add(Localization.CHINESE,"Win Star Path","赢得星光之路");
         Localization.add(Localization.CHINESE,"Win the steamer game","赢得蒸笼小游戏");
         Localization.add(Localization.CHINESE,"Wobbling slime bubbles,","晃动的软泥泡泡、");
         Localization.add(Localization.CHINESE,"Wrong keys won't hurt here. Tap the bottom keys quickly to hold off attacks! Stretch a flashing cube with two fingers to split it!","这里按错也不会受伤。快速点击底部按键抵挡攻击！方块闪光时，用双指向外拉开，把它分成两半！");
-    }
-    private static void part18() {
         Localization.add(Localization.CHINESE,"YOU DID IT!","你做到了！");
         Localization.add(Localization.CHINESE,"YOU SURVIVED ","你坚持了 ");
         Localization.add(Localization.CHINESE,"YOU'LL GET SLIMED!","小心被黏住！");
@@ -1513,6 +1519,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"YOUR FIRST ADVENTURE RUN","你的首次冒险");
         Localization.add(Localization.CHINESE,"YOUR FIRST FRIEND!","你的第一位伙伴！");
         Localization.add(Localization.CHINESE,"YOUR MILESTONES","你的里程碑");
+        Localization.add(Localization.CHINESE,"YOUR RUN SUMMARIES","你的本局总结");
         Localization.add(Localization.CHINESE,"YOUR SQUISHY FIGHTS","伙伴帮你战斗");
         Localization.add(Localization.CHINESE,"YOUR SQUISHY MILESTONES","你的软萌里程碑");
         Localization.add(Localization.CHINESE,"YOUR SQUISHY SIDEKICK","你的软萌搭档");
@@ -1577,6 +1584,8 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"blob","软泥");
         Localization.add(Localization.CHINESE,"bloom with rainbows.","会绽放彩虹。");
         Localization.add(Localization.CHINESE,"board.","提醒。");
+    }
+    private static void part19() {
         Localization.add(Localization.CHINESE,"boips. Victory leaves a big,","弹跳声。胜利后会留下");
         Localization.add(Localization.CHINESE,"bonus points, a happy little","奖励分、开心的小舞蹈");
         Localization.add(Localization.CHINESE,"bottom key to tap, and the game","该点哪个底部按键，游戏会");
@@ -1584,8 +1593,6 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"brighten the journey. Rainbow","点亮旅程。彩虹之旅的");
         Localization.add(Localization.CHINESE,"bring airy swishes, sweeping","伴随轻盈的挥动声、");
         Localization.add(Localization.CHINESE,"bring back your previous look.","就能恢复上一套装扮。");
-    }
-    private static void part19() {
         Localization.add(Localization.CHINESE,"case to dress up! Earn","就能换装！通过");
         Localization.add(Localization.CHINESE,"cat","猫咪");
         Localization.add(Localization.CHINESE,"cave. Your hits bring the","洞窟中战斗。你的攻击会让");
@@ -1656,8 +1663,11 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"keep. Your friend waves hello,","留下。朋友会挥手问好，");
         Localization.add(Localization.CHINESE,"keeping the chase fresh.","让追逐保持新鲜。");
         Localization.add(Localization.CHINESE,"keeps you guessing.","都充满未知。");
+        Localization.add(Localization.CHINESE,"keeps your results easy to read.","让你的成绩一目了然。");
         Localization.add(Localization.CHINESE,"key.","按键。");
         Localization.add(Localization.CHINESE,"keys and dressed-up bosses bring","按键和盛装首领带来");
+    }
+    private static void part20() {
         Localization.add(Localization.CHINESE,"keys to fight back. Dodge","点击按键反击。躲开彩虹");
         Localization.add(Localization.CHINESE,"keys.","按键。");
         Localization.add(Localization.CHINESE,"lands.","画面内。");
@@ -1666,11 +1676,10 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"leaving room for other enemies.","给其他敌人留出空间。");
         Localization.add(Localization.CHINESE,"less often during power-ups,","出现频率降低35%，");
         Localization.add(Localization.CHINESE,"lesson at a time: display case","一件事：先介绍收藏柜，");
-    }
-    private static void part20() {
         Localization.add(Localization.CHINESE,"lessons and menus respond to the","让教程和菜单响应");
         Localization.add(Localization.CHINESE,"little announcement. Survival","简短提示。生存挑战会");
         Localization.add(Localization.CHINESE,"little buzz.","轻微震动。");
+        Localization.add(Localization.CHINESE,"local narration when available.","有对应本地语音时还能听到解说。");
         Localization.add(Localization.CHINESE,"longer runs.","生存时间。");
         Localization.add(Localization.CHINESE,"match sends your team to the","匹配项，伙伴会冲向");
         Localization.add(Localization.CHINESE,"meet the bosses.","见到首领。");
@@ -1680,6 +1689,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"movement help you find your","移动速度，帮你逐渐");
         Localization.add(Localization.CHINESE,"much grabbing time. The window","加倍。随着你慢慢");
         Localization.add(Localization.CHINESE,"music. All-boss runs show the","音乐。全首领挑战还会显示");
+        Localization.add(Localization.CHINESE,"names with translated subtitles.","并附上所选语言的译名。");
         Localization.add(Localization.CHINESE,"nearest enemy.","最近的敌人。");
         Localization.add(Localization.CHINESE,"new players; locks explain your","新玩家，锁定提示会说明");
         Localization.add(Localization.CHINESE,"next goal.","下一个目标。");
@@ -1738,6 +1748,8 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"slime, so you can see when it is","软泥里，让你看清");
         Localization.add(Localization.CHINESE,"snappy effects. Words grow to at","利落。图案序列最多需要");
         Localization.add(Localization.CHINESE,"softer wave sounds help you","更柔和的挥臂声，帮助你");
+    }
+    private static void part21() {
         Localization.add(Localization.CHINESE,"sparkling streams under warm","闪光溪流，沐浴暖暖的");
         Localization.add(Localization.CHINESE,"spent.","显示状态。");
         Localization.add(Localization.CHINESE,"spores and grab again.","孢子，再次抓住。");
@@ -1748,8 +1760,6 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"squishy","软萌伙伴");
         Localization.add(Localization.CHINESE,"squishy earn.","换装玩法。");
         Localization.add(Localization.CHINESE,"squishy in place.","伙伴会保持原位。");
-    }
-    private static void part21() {
         Localization.add(Localization.CHINESE,"stage of each land. Tap for 100","都藏着一位访客。点击可得100");
         Localization.add(Localization.CHINESE,"stage.","迎接你。");
         Localization.add(Localization.CHINESE,"stars were collected.","无法结束。");
