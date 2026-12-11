@@ -182,7 +182,7 @@ final class HighScoreScreen extends Draw {
         java.util.ArrayList<String> lines=new java.util.ArrayList<>();
         int limit=Math.max(1,(int)(L.w*.27f/(font*.73f)));
         String line="";
-        if(Localization.chinese()) java.util.Collections.addAll(lines,Localization.wrap(run.blurb(p.skin()),limit));
+        if(Localization.localized()) java.util.Collections.addAll(lines,Localization.wrap(run.blurb(p.skin()),limit));
         else {
         for(String word:run.blurb(p.skin()).split(" ")) {
             if(!line.isEmpty() && line.length()+word.length()+1>limit) { lines.add(line);line=""; }
@@ -191,7 +191,7 @@ final class HighScoreScreen extends Draw {
         lines.add(line);
         }
         float leading=font*1.25f;
-        for(int i=0;i<lines.size();i++) p.text(lines.get(i),L.w*.36f,
+        for(int i=0;i<lines.size();i++) p.literalText(lines.get(i),L.w*.36f,
                 baseline+(i-(lines.size()-1)*.5f)*leading,font,INK_DIM,Painter.LEFT,false);
         if(run.survival) {
             p.text(Survival.time(run.duration),L.w*.78f,baseline,font,INK,Painter.CENTER,true);
@@ -278,7 +278,10 @@ final class HighScoreScreen extends Draw {
 
         companion(p,c,run,iconX,y-s*.20f,s*1.02f);
         String name=run.character>=0&&run.character<Collect.COUNT?Collect.NAME[run.character]:"COMPANION SQUISHY";
-        p.text(name,titleX,y,Math.min(font,L.w*.63f/(name.length()*.73f)),INK,Painter.LEFT,true);
+        float nameSize=Math.min(font,L.w*.63f/(name.length()*.73f));
+        if(run.character>=0&&run.character<Collect.COUNT)
+            Collect.name(p,run.character,titleX,y,nameSize,INK,Painter.LEFT,true);
+        else p.text(name,titleX,y,nameSize,INK,Painter.LEFT,true);
         y+=s*2.20f;
         p.line(titleX,y-s*(run.survival?.85f:.60f),L.w*.89f,y-s*(run.survival?.85f:.60f),0x35FFFFFF,s*.055f);
 

@@ -111,7 +111,7 @@ final class Parade extends Draw {
         if (t > IN_END) {
             float j = Math.min(1f, (t - IN_END) / (JOIN_END - IN_END));
             float pop = 1f + 0.30f * (1f - j) * (1f - j);
-            p.text(Collect.NAME[c.prize], cx, L.h * 0.325f, type(s * 1.15f * pop),
+            Collect.name(p,c.prize, cx, L.h * 0.325f, type(s * 1.15f * pop),
                     fadeBy(INK, fade * j), Painter.CENTER, true);
             p.text(c.prizeNew ? "JOINS THE COLLECTION" : "BACK IN THE LINE", cx,
                     L.h * 0.325f + s * 1.05f, type(s * 0.62f), fadeBy(tint, fade * j),

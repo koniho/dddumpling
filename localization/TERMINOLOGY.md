@@ -57,7 +57,8 @@ read adjacent lines together before changing them.
 | Common / Uncommon / Rare | 普通 / 少见 / 稀有 | Distinct collection rarity tiers. |
 | Chase / Grail | 隐藏款 / 珍藏 | Collection rarity tiers, not a pursuit action or a literal holy cup. |
 
-Proper names can preserve playfulness rather than a literal word-for-word rendering.
+Squishy display names retain their English identity above a translated subtitle.
+The subtitle and narration can preserve playfulness rather than a literal word-for-word rendering.
 Use the visible name and story/art, not internal asset IDs (some accessory IDs retain
 old names). Keep brand and platform names intact. Never translate persisted IDs.
 

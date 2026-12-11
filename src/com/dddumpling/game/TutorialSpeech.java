@@ -98,7 +98,8 @@ final class TutorialSpeech extends Draw {
     }
     private static final int LINE_CHARS=22, PAGE_LINES=3;
     private static final String[][][][] PAGES=makeSkinPages();
-    private static String[][][][] chinesePages;
+    private static String[][][][] localizedPages;
+    private static int pagesLanguage=-1;
     private static final String[][] MOUSE_PINCH_PAGES={
         {"Press the matching", "key."},
         {"Drag the ready cube", "outward to split it."},
@@ -120,25 +121,29 @@ final class TutorialSpeech extends Draw {
     }
     private static String[] localizedMousePage(int page) {
         String[] lines=MOUSE_PINCH_PAGES[page];
-        if(!Localization.chinese())return lines;
-        StringBuilder text=new StringBuilder();for(String line:lines)text.append(Localization.text(line));
+        if(!Localization.localized())return lines;
+        StringBuilder text=new StringBuilder();for(String line:lines) {
+            if(text.length()>0 && !Localization.cjk())text.append(' ');
+            text.append(Localization.text(line));
+        }
         return Localization.wrap(text.toString(),LINE_CHARS);
     }
     private static String[][][][] pages() {
-        if(!Localization.chinese())return PAGES;
-        if(chinesePages==null) {
-            chinesePages=new String[Skins.COUNT][][][];
+        if(!Localization.localized())return PAGES;
+        if(localizedPages==null || pagesLanguage!=Localization.language()) {
+            pagesLanguage=Localization.language();
+            localizedPages=new String[Skins.COUNT][][][];
             for(int skin=0;skin<Skins.COUNT;skin++) {
-                chinesePages[skin]=new String[DIVIDE_TAPS+1][][];
+                localizedPages[skin]=new String[DIVIDE_TAPS+1][][];
                 for(int message=MATCH;message<=DIVIDE_TAPS;message++) {
                     String[] lines=Localization.wrap(spoken(message,skin),LINE_CHARS);
                     String[][] pages=new String[(lines.length+PAGE_LINES-1)/PAGE_LINES][];
                     for(int i=0;i<pages.length;i++)pages[i]=java.util.Arrays.copyOfRange(lines,i*PAGE_LINES,Math.min(lines.length,(i+1)*PAGE_LINES));
-                    chinesePages[skin][message]=pages;
+                    localizedPages[skin][message]=pages;
                 }
             }
         }
-        return chinesePages;
+        return localizedPages;
     }
     static int pageCount(int message) { return pageCount(message,Skins.DEFAULT); }
     static int pageCount(int message,int skin) { return pages()[Skins.valid(skin)][message].length; }
@@ -151,7 +156,7 @@ final class TutorialSpeech extends Draw {
     }
     private static String joinLines(String[] lines) {
         StringBuilder text=new StringBuilder();
-        for(String line:lines) { if(text.length()>0 && !Localization.chinese())text.append(' ');text.append(line); }
+        for(String line:lines) { if(text.length()>0 && !Localization.cjk())text.append(' ');text.append(line); }
         return text.toString();
     }
     private static String[] wrap(String text) {
@@ -201,13 +206,17 @@ final class TutorialSpeech extends Draw {
     }
     static int speaker(GameCore c) { return c.companion.who>=0?c.companion.who:Math.max(0,c.runWho); }
     private static void speechText(Painter p,String text,float x,float y,float size,int color) {
+        String translated=Localization.text(text);
+        speechTextLiteral(p,translated,x,y,Localization.size(text,translated,size),color);
+    }
+    private static void speechTextLiteral(Painter p,String text,float x,float y,float size,int color) {
         // Opaque lettering stays readable over the scene showing through the bubble.
         float edge=size*.055f;
-        p.text(text,x-edge,y,size,TEXT_INK,Painter.CENTER,true);
-        p.text(text,x+edge,y,size,TEXT_INK,Painter.CENTER,true);
-        p.text(text,x,y-edge,size,TEXT_INK,Painter.CENTER,true);
-        p.text(text,x,y+edge,size,TEXT_INK,Painter.CENTER,true);
-        p.text(text,x,y,size,color,Painter.CENTER,true);
+        p.literalText(text,x-edge,y,size,TEXT_INK,Painter.CENTER,true);
+        p.literalText(text,x+edge,y,size,TEXT_INK,Painter.CENTER,true);
+        p.literalText(text,x,y-edge,size,TEXT_INK,Painter.CENTER,true);
+        p.literalText(text,x,y+edge,size,TEXT_INK,Painter.CENTER,true);
+        p.literalText(text,x,y,size,color,Painter.CENTER,true);
     }
     static void bubble(Painter p,float l,float t,float r,float b,float radius,int tailEdge,float[] tail,
             float growth,float originX,float originY,int border) {
@@ -255,7 +264,7 @@ final class TutorialSpeech extends Draw {
                 new float[]{tx,t,tx+s*.5f,t-s*1.1f,tx+s*2,t},growth,tx,L.topSafe+s*5.3f,TEXT_INK);
         if(growth<1)return;
         String[] lines=pageLines(message,c.onboarding.speechPage,p.skin(),c.mouseStretch);
-        for(int i=0;i<lines.length;i++)speechText(p,lines[i],x,t+s*(1.7f+i*1.4f),type(s*.90f),0xFFFFF5DD);
+        for(int i=0;i<lines.length;i++)speechTextLiteral(p,lines[i],x,t+s*(1.7f+i*1.4f),type(s*.90f),0xFFFFF5DD);
         if(pageCount(message,p.skin(),c.mouseStretch)>1)speechText(p,(c.onboarding.speechPage+1)+" / "+pageCount(message,p.skin(),c.mouseStretch),
                 L.w*.88f,t+s*.75f,type(s*.4f),0xFFFFC1E6);
         demonstrate(p,c,L,message,x,t+s*8.4f,s,age);
@@ -361,7 +370,7 @@ final class TutorialSpeech extends Draw {
             Lands.logo(p,Math.max(1,land),x+s*2.5f,y-s*.4f,s*1.35f,235,age);
             handX=x+s*(3f-6f*travel);handY=y+s*1.4f;
         } else if(message==COMPANION) {
-            p.text(Collect.NAME[c.runWho],x,y,type(s*.85f),INK,Painter.CENTER,true);
+            Collect.name(p,c.runWho,x,y,type(s*.85f),INK,Painter.CENTER,true);
             p.text("YOUR COMPANION",x,y+s*1.8f,type(s*.6f),ROSE,Painter.CENTER,true);
             return;
         } else if(message==MINIGAMES || message==DISPLAY_CASE || message==STORIES || message==SUCCESS) {

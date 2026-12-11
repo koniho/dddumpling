@@ -143,6 +143,7 @@ final class LinkedPairArt {
         public void restore() { p.restore(); }
         public void translate(float x,float y) { p.translate(x*cos-y*sin,x*sin+y*cos); }
         public void text(String s,float x,float y,float size,int c,int align,boolean bold) { p.text(s,x(x,y),y(x,y),size,c,align,bold); }
+    public void literalText(String s,float x,float y,float size,int c,int align,boolean bold) { p.literalText(s,x(x,y),y(x,y),size,c,align,bold); }
         public void clipRect(float l,float t,float r,float b) {
             float[] xy=turn(new float[]{l,t,r,t,r,b,l,b});
             float minX=xy[0],maxX=xy[0],minY=xy[1],maxY=xy[1];

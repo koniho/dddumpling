@@ -23,6 +23,7 @@ final class WebPainter implements Painter {
     public void verticalGradient(float l,float t,float r,float b,int[] colors,float[] stops) {gradient(context,l,t,r,b,colors,stops);}
     @JSBody(params={"c","l","t","r","b","colors","stops"},script="ddd.paint.verticalGradient(c,l,t,r,b,colors,stops);") private static native void gradient(JSObject c,float l,float t,float r,float b,@JSByRef int[] colors,@JSByRef float[] stops);
     public void line(float x,float y,float a,float b,int c,float w) {line(context,x,y,a,b,c,w);}
+    public void literalText(String s,float x,float y,float z,int c,int a,boolean b) {text(context,s,x,y,z,c,a);}
     public void text(String s,float x,float y,float z,int c,int a,boolean b) {String translated=Localization.text(s);text(context,translated,x,y,Localization.size(s,translated,z),c,a);}
     public void clipRect(float l,float t,float r,float b) {clip(context,l,t,r,b);}
     public void clipOutCircle(float x,float y,float r) {exclude(context,x,y,r);}

@@ -1715,7 +1715,7 @@ final class GameCore {
             for (int land = 0; land < Lands.COUNT; land++) landBests[land] = Math.max(0, store.loadLandBest(land));
             landBests[0] = Math.max(landBests[0], best);
             preferences.load(store.loadPlayerSettings());
-            preferences.language=Math.max(0,Math.min(2,store.loadLanguage()));
+            preferences.language=Localization.validChoice(store.loadLanguage());
             Localization.select(preferences.language);
             cloudUi.seen=store.loadCloudIntro();
             modes.restore(preferences.mode);

@@ -41,3 +41,14 @@ test('Mandarin narration requires a local matching voice and preserves the selec
  assert.equal(e.spoken[0].text,'设置');assert.equal(e.spoken[0].lang,'zh-CN');assert.equal(e.spoken[0].voice,voice);
  e.api.suspend(true);assert.equal(e.spoken.length,0);
 });
+
+test('Japanese and Indonesian narration never fall back to English or network voices',async()=>{
+ for(const [language,text,voiceLanguage] of [['ja-JP','設定','ja-JP'],['id-ID','Pengaturan','in-ID']]){
+  const e=env();await e.api.unlock();e.api.volumes(1,1);
+  e.voices.push({lang:'en-US',localService:true},{lang:language,localService:false});
+  e.api.speak(text,1,1,1,language);assert.equal(e.spoken.length,0);
+  const voice={lang:voiceLanguage,localService:true};e.voices.push(voice);
+  e.api.speak(text,1,1,1,language);assert.equal(e.spoken[0].voice,voice);
+  assert.equal(e.spoken[0].text,text);assert.equal(e.spoken[0].lang,language);
+ }
+});

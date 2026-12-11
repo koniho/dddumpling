@@ -197,6 +197,19 @@ public class TestAudioLifecycle {
   android.speech.tts.Voice.network=true;
   Localization.select(Localization.CHINESE);a.explain("SETTINGS");
   check("network-only Mandarin voice stays silent offline",speech.calls==3);
+  for(int language:new int[]{Localization.JAPANESE,Localization.INDONESIAN}) {
+    Localization.select(Localization.ENGLISH);a.explain("SETTINGS");
+    android.speech.tts.Voice.locale=java.util.Locale.US;android.speech.tts.Voice.network=false;
+    int before=speech.calls;Localization.select(language);a.explain("SETTINGS");
+    check("translated narration rejects English voice "+language,speech.calls==before);
+    Localization.select(Localization.ENGLISH);a.explain("SETTINGS");
+    android.speech.tts.Voice.locale=java.util.Locale.forLanguageTag(language==Localization.JAPANESE?"ja-JP":"id-ID");
+    before=speech.calls;Localization.select(language);a.explain("SETTINGS");
+    check("installed selected-language voice reads copy "+language,speech.calls==before+1 && Localization.text("SETTINGS").equals(speech.text));
+    Localization.select(Localization.ENGLISH);a.explain("SETTINGS");
+    android.speech.tts.Voice.network=true;before=speech.calls;Localization.select(language);a.explain("SETTINGS");
+    check("network-only translated voice stays silent "+language,speech.calls==before);
+  }
   Localization.select(Localization.SYSTEM);android.speech.tts.Voice.locale=java.util.Locale.US;android.speech.tts.Voice.network=false;a.release();
   a=fresh();a.volumes(.4f,.3f);for(int i=0;i<12;i++)a.catLaser();
   check("every prompt laser plays without meow debounce",effectTrack(a,Sfx.CAT_LASER).plays==12);

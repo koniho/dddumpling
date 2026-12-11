@@ -497,6 +497,7 @@ final class TestSettings extends Check {
         final java.util.List<String> labels=new java.util.ArrayList<>();
         NamePainter(int skin) {super(Skins.painter(new RasterPainter(1,1,1),skin),1);}
         public void text(String text,float x,float y,float size,int color,int align,boolean bold) {labels.add(text);}
+        public void literalText(String text,float x,float y,float size,int color,int align,boolean bold) {labels.add(text);}
     }
     private static void bossNames(Layout L) {
         group("skin-aware boss names across screens");

@@ -2015,7 +2015,7 @@ final class TestBoss extends Check {
                 new Class[]{Painter.class},(proxy,method,args)->{
                     if(method.getName().equals("accessory"))return -1;
                     if(method.getName().equals("skin"))return Skins.DEFAULT;
-                    if(method.getName().equals("text") && args[0].equals("WRONG CHOICE!"))feedbackY[0]=(Float)args[2];
+                    if((method.getName().equals("text") || method.getName().equals("literalText")) && args[0].equals("WRONG CHOICE!"))feedbackY[0]=(Float)args[2];
                     return null;
                 });
         RunCompanion.draw(feedbackPainter,bubble,L);

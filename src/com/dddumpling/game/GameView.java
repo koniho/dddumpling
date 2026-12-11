@@ -116,7 +116,7 @@ public class GameView extends View implements InputManager.InputDeviceListener, 
 
     GameView(Context ctx, GameCore.Store store, GameCore.Sound sound) {
         super(ctx);
-        Localization.systemLanguage(java.util.Locale.getDefault().toLanguageTag());
+        Localization.systemLanguage(android.os.LocaleList.getDefault().toLanguageTags());
         motion=(SensorManager)ctx.getSystemService(Context.SENSOR_SERVICE);
         accelerometer=motion==null?null:motion.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         painter = new CanvasPainter(loadFace(ctx));

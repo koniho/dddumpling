@@ -116,9 +116,9 @@ final class Launch extends Draw {
         if(nameFade>0f) {
             float nameY=centerY+r0*GROWN*1.8f;
             name(p,c,L,L.w*.5f,nameY,nameFade);
-            p.fillCircle(L.w*.5f-L.unit*.4f,nameY+L.unit*.45f,L.unit*.08f,
+            p.fillCircle(L.w*.5f-L.unit*.4f,nameY+L.unit*(Localization.localized()?1.25f:.45f),L.unit*.08f,
                     fadeBy(Collect.BODY[c.launchWho],nameFade));
-            p.fillCircle(L.w*.5f+L.unit*.4f,nameY+L.unit*.45f,L.unit*.08f,
+            p.fillCircle(L.w*.5f+L.unit*.4f,nameY+L.unit*(Localization.localized()?1.25f:.45f),L.unit*.08f,
                     fadeBy(Collect.ACCENT[c.launchWho],nameFade));
         }
     }
@@ -146,6 +146,8 @@ final class Launch extends Draw {
     private static void name(Painter p,GameCore c,Layout L,float cx,float baseline,float fade) {
         String name=Collect.NAME[c.launchWho];
         float h=nameHeight(L,name),width=h*nameUnits(name);
+        if(Localization.localized()) p.literalText(Localization.text(name),cx,baseline+h*.65f,h*.45f,
+                fadeBy(INK,fade*Math.max(0,Math.min(1,(elapsed(c)-NAME_START)*4))),Painter.CENTER,false);
         cx=Math.max(L.w*.08f+width*.5f,Math.min(L.w*.92f-width*.5f,cx));
         float x=cx-width*.5f,elapsed=elapsed(c);
         int letter=0;

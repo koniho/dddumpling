@@ -413,8 +413,8 @@ final class Showcase extends Draw {
                 motionX, motionY, fade);
         int tier = Collect.TIER[i];
         int tint = known ? Collect.TIER_COLOR[tier] : INK_DIM;
-        p.text(known ? Collect.NAME[i] : "??????", cx, cy + r * 3.63f, type(s * 0.78f),
-                fadeBy(known ? INK : INK_DIM, fade), Painter.CENTER, true);
+        if(known) Collect.name(p,i,cx,cy+r*3.63f,type(s*.78f),fadeBy(INK,fade),Painter.CENTER,true);
+        else p.text("??????",cx,cy+r*3.63f,type(s*.78f),fadeBy(INK_DIM,fade),Painter.CENTER,true);
         p.text(known ? Collect.TIER_NAME[tier] : "NOT COLLECTED", cx, cy + r * 3.96f,
                 type(s * 0.52f), fadeBy(tint, fade), Painter.CENTER, true);
         p.text(ROW_NAME[selectedRow] + "  " + (selectedCol+1) + " / " + columns(selectedRow),

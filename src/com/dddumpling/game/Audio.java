@@ -669,11 +669,11 @@ final class Audio implements GameCore.Sound {
             java.util.Locale locale=java.util.Locale.forLanguageTag(voiceTag);
             int got=tts.setLanguage(locale);
             if(got<0) {
-                if(Localization.chinese())return;
+                if(Localization.localized())return;
                 tts.setLanguage(java.util.Locale.getDefault());
             }
             // Preserve the existing English engine fallback when voice enumeration is unavailable.
-            voiceAvailable=!Localization.chinese();
+            voiceAvailable=!Localization.localized();
             android.speech.tts.Voice best=null;
             java.util.Set<android.speech.tts.Voice> all=tts.getVoices();
             if(all!=null)for(android.speech.tts.Voice v:all) {
@@ -682,7 +682,7 @@ final class Audio implements GameCore.Sound {
                 if(best==null || v.getQuality()>best.getQuality())best=v;
             }
             if(best!=null)voiceAvailable=tts.setVoice(best)==android.speech.tts.TextToSpeech.SUCCESS;
-        } catch(Throwable ignored) {voiceAvailable=!Localization.chinese();}
+        } catch(Throwable ignored) {voiceAvailable=!Localization.localized();}
     }
 
     /** Speech follows effects volume; ducking keeps the scene music below it. */

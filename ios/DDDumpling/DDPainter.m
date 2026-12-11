@@ -729,15 +729,23 @@ static CGGradientRef DDGradient(CGColorSpaceRef space,IOSIntArray *colors,IOSFlo
                   withInt:(jint)color
                   withInt:(jint)align
               withBoolean:(jboolean)bold {
+  if (self.context == NULL || string == nil || string.length == 0 || size <= 0) return;
+  NSString *translated=[DDLocalization textWithNSString:string];
+  [self literalTextWithNSString:translated withFloat:x withFloat:y
+      withFloat:[DDLocalization sizeWithNSString:string withNSString:translated withFloat:size]
+      withInt:color withInt:align withBoolean:bold];
+}
+
+- (void)literalTextWithNSString:(NSString *)string
+                withFloat:(jfloat)x
+                withFloat:(jfloat)y
+                withFloat:(jfloat)size
+                  withInt:(jint)color
+                  withInt:(jint)align
+              withBoolean:(jboolean)bold {
   CGContextRef context = self.context;
   if (context == NULL || string == nil || string.length == 0 || size <= 0) return;
-
-  // Bungee has its own heavy strokes, so both Java text styles use the same
-  // bundled face. The different system fallbacks mirror CanvasPainter.
-  NSString *original=string;
-  string=[DDLocalization textWithNSString:string];
-  size=[DDLocalization sizeWithNSString:original withNSString:string withFloat:size];
-  UIFont *font = [DDLocalization hasChineseWithNSString:string] ? nil : [UIFont fontWithName:@"Bungee-Regular" size:size];
+  UIFont *font = [DDLocalization hasCjkWithNSString:string] ? nil : [UIFont fontWithName:@"Bungee-Regular" size:size];
   if (font == nil) {
     font = [UIFont systemFontOfSize:size
                               weight:bold ? UIFontWeightBold : UIFontWeightMedium];

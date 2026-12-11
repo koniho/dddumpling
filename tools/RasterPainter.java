@@ -334,7 +334,12 @@ final class RasterPainter implements Painter {
             boolean bold) {
         if (s == null || s.isEmpty() || (color >>> 24) == 0) return;
         String original=s;s=Localization.text(s);size=Localization.size(original,s,size);
-        if(Localization.hasChinese(s)) {chineseText(s,x,y,size,color,align,bold);return;}
+        literalText(s,x,y,size,color,align,bold);
+    }
+
+    @Override public void literalText(String s,float x,float y,float size,int color,int align,boolean bold) {
+        if (s == null || s.isEmpty() || (color >>> 24) == 0) return;
+        if(Localization.hasCjk(s)) {chineseText(s,x,y,size,color,align,bold);return;}
 
         float cell = size * CAP;
         float px = cell / 7f;
@@ -363,8 +368,8 @@ final class RasterPainter implements Painter {
     private void chineseText(String s,float x,float y,float size,int color,int align,boolean bold) {
         if(cjkFont==null) {
             for(java.awt.Font f:java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts())
-                if(f.canDisplayUpTo("简体中文团子")<0) {cjkFont=f;break;}
-            if(cjkFont==null)throw new IllegalStateException("Chinese previews need an installed CJK font");
+                if(f.canDisplayUpTo("简体中文团子日本語あいうえおカタカナ")<0) {cjkFont=f;break;}
+            if(cjkFont==null)throw new IllegalStateException("Chinese and Japanese previews need an installed CJK font");
         }
         java.awt.Font font=cjkFont.deriveFont(bold?java.awt.Font.BOLD:java.awt.Font.PLAIN,Math.max(1,size*ss));
         java.awt.font.FontRenderContext context=new java.awt.font.FontRenderContext(null,true,true);

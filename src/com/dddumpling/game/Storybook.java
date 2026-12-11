@@ -136,7 +136,7 @@ final class Storybook extends Draw {
         p.restore();
 
         float y = stageCy + stageH + s * 1.05f;
-        p.text(Collect.NAME[i], cx, y, type(s * 0.98f), INK, Painter.CENTER, true);
+        Collect.name(p,i, cx, y, type(s * 0.98f), INK, Painter.CENTER, true);
         p.text(Lore.WHERE[i], cx, y + s * 0.80f, type(s * 0.52f), fadeBy(tint, 0.85f),
                 Painter.CENTER, false);
 

@@ -117,6 +117,7 @@ class OpacityPainter implements Painter, ArtStamp {
     public void fastPolyline(float[] xy,int c,float w) { p.fastPolyline(xy,color(c),w); }
     public void polyline(float[] xy,int c,float w) { p.polyline(xy,color(c),w); }
     public void text(String s,float x,float y,float z,int c,int a,boolean b) { p.text(s,x,y,z,color(c),a,b); }
+    public void literalText(String s,float x,float y,float z,int c,int a,boolean b) { p.literalText(s,x,y,z,color(c),a,b); }
     public void clipRect(float l,float t,float r,float b) { p.clipRect(l,t,r,b); }
     public void clipOutCircle(float x,float y,float r) { p.clipOutCircle(x,y,r); }
     public void save() { p.save(); }

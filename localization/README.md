@@ -1,18 +1,24 @@
 # Game localization
 
-The game supports English and Simplified Chinese (`zh-Hans`). In Settings, tap the
-language label in the header to cycle through **System language**, **English**, and
-**简体中文**. The choice is saved locally, separately from gameplay and cloud progress.
-System mode selects Chinese for `zh`, mainland China, Singapore, or explicit `Hans`
-locales. Traditional Chinese locales retain English unless the player chooses Chinese.
+The game supports English, Simplified Chinese (`zh-Hans`), Japanese (`ja`), and
+Indonesian (`id`). In Settings, tap the language label in the header to cycle through
+**System language**, **English**, **简体中文**, **日本語**, and **Bahasa Indonesia**. The choice is saved locally, separately from gameplay and cloud progress.
+System mode chooses the first supported device/browser language. Chinese (`zh`,
+`zh-CN`, `zh-SG`, or explicit `Hans`), Japanese (`ja`), and Indonesian (`id`, including
+legacy `in` tags) are recognized. Traditional Chinese is not mapped to Simplified
+Chinese. Unsupported preferences fall back to English. Saved IDs 0–2 retain their
+meaning; Japanese and Indonesian append IDs 3 and 4.
 
-`zh-Hans.json` is the translation source for game copy and narration, including
+`zh-Hans.json`, `ja.json`, and `id.json` contain the same English source keys for game
+copy and narration, including
 collectibles, stories, tutorials, accessories, release history, and native dialogs.
-Use [the terminology guide](TERMINOLOGY.md) for canonical terms and context-specific
-meanings. English source text is the lookup key. Keep meaningful leading/trailing spaces in
+Use the terminology guides for [Chinese](TERMINOLOGY.md), [Japanese](TERMINOLOGY-ja.md),
+and [Indonesian](TERMINOLOGY-id.md) for canonical terms and context-specific meanings. English source text is the lookup key. Keep meaningful leading/trailing spaces in
 fragment keys. The shared `Localization` class translates at presentation boundaries;
 never translate persisted IDs, achievement IDs, keyboard symbols, or game state.
-The brand name and platform service names retain their names.
+The brand name and platform service names retain their names. Squishy names remain
+in English with a smaller translated subtitle when a translated language is selected. English mode
+shows one name without a duplicate subtitle. Narration remains in the selected language.
 
 For new dynamic copy, use a complete message with numbered placeholders:
 
@@ -33,11 +39,12 @@ python3 tools/localization.py
 python3 tools/localization.py --check
 ```
 
-The generator produces `ChineseCatalog.java` for all game hosts and `chinese-copy.js`
+The generator produces one Java catalogue per locale for all game hosts and `localized-copy.js`
 for browser-shell strings listed in `web-strings.json`. Commit generated files with
-the source catalogue. `check.sh` checks freshness and direct rendered-copy coverage.
+the source catalogue. `check.sh` checks key and placeholder parity, case-fold conflicts, freshness, and direct
+rendered-copy coverage.
 `TestLocalization` checks the content catalogues, tutorial pages, settings persistence,
-Mandarin speech text, and unchanged gameplay randomness. Review new wording in context;
+localized speech text, and unchanged gameplay randomness. Review new wording in context;
 automated coverage does not establish translation quality.
 
 Android, iOS, and web use system Chinese font fallback. The headless renderer requires
@@ -47,12 +54,18 @@ an installed CJK font and fails clearly if none is available. Preview in portrai
 GAME_LANGUAGE=zh-CN ./check.sh -q -f 114-story-open,120-settings-audio-0
 ```
 
-Narration uses the same translated copy and selects `zh-CN` speech. Chinese uses a
-natural voice pitch instead of the English chipmunk pitch. Android and web require
-an installed local Mandarin voice; iOS uses an available system Mandarin voice.
-If the voice is unavailable, narration stays silent while text and play remain usable.
-Changing language stops pending narration. No speech service, download, or network
-translation is required. Recorded nonverbal character sounds remain unchanged.
+Narration uses the same translated copy and selects `zh-CN`, `ja-JP`, or `id-ID` speech.
+Translated voices use natural pitch instead of the English chipmunk pitch. Android
+and web require an installed local voice in the selected language; iOS uses an
+available system voice. If the voice is unavailable, narration stays silent while
+text and play remain usable. Changing language stops pending narration. No speech
+service, download, or network translation is required. Recorded nonverbal character
+sounds remain unchanged.
+
+Japanese kana and kanji use CJK font fallback and punctuation-aware wrapping.
+Indonesian wraps at word boundaries. Tutorial caches track the active locale.
+Already-translated wrapped lines and squishy subtitles use the literal-text painter
+path so Latin translations are not translated twice.
 
 This implements in-game language support. It does not change store listings, publish
 an app, or replace platform cloud/game services.

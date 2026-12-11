@@ -211,7 +211,7 @@ final class Starter extends Draw {
             a.friend(p,c,L,a.selected);
             float textFade=ease(a.focus[a.selected])*heading;
             float nameY=heroY(L)+heroRadius(L)*1.85f;
-            p.text(Collect.NAME[CHOICES[a.selected]],cx,nameY,type(s*.9f),
+            Collect.name(p,CHOICES[a.selected],cx,nameY,type(s*.9f),
                     fadeBy(Collect.BODY[CHOICES[a.selected]],textFade),Painter.CENTER,true);
             p.text("TAP YOUR FRIEND TO BEGIN",cx,nameY+s*2f,type(s*.55f),
                     fadeBy(GOLD,textFade),Painter.CENTER,true);

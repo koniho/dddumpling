@@ -49,7 +49,7 @@
     else if(enabled&&!blocked())unlock();
   }
   function setAllowed(value){if(allowed===value)return;allowed=value;if(!value)silence();else if(!hidden)unlock();}
-  function speak(text,pitch,rate,gain,language='en-US'){if(!enabled||blocked()||effectsVolume===0||!window.speechSynthesis)return;hush();const s=new SpeechSynthesisUtterance(text);s.lang=language;if(language==='zh-CN'){const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.localService&&/^zh[-_]CN$/i.test(v.lang));if(!voice)return;s.voice=voice;}s.pitch=pitch;s.rate=rate;s.volume=effectsVolume*gain;speechSynthesis.speak(s);}
+  function speak(text,pitch,rate,gain,language='en-US'){if(!enabled||blocked()||effectsVolume===0||!window.speechSynthesis)return;hush();const s=new SpeechSynthesisUtterance(text);s.lang=language;if(language!=='en-US'){const voices=speechSynthesis.getVoices();const normalize=tag=>tag.toLowerCase().replaceAll('_','-').replace(/^in(?=-|$)/,'id');const wanted=normalize(language);const voice=voices.find(v=>v.localService&&normalize(v.lang)===wanted)||voices.find(v=>v.localService&&wanted!=='zh-cn'&&normalize(v.lang).split('-')[0]===wanted.split('-')[0]);if(!voice)return;s.voice=voice;}s.pitch=pitch;s.rate=rate;s.volume=effectsVolume*gain;speechSynthesis.speak(s);}
   ddd.audio={setAllowed,unlock,effect,loop,music,volumes,hush,suspend,speak,
     preload:()=>Promise.all(Array.from({length:21},(_,i)=>buffer('sfx-'+i))),
     get state(){return {allowed,hidden,context:ctx?.state||'locked',voices:voices.size,decoded:buffers.size,music:desired};}};

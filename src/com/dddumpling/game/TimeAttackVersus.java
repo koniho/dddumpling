@@ -172,7 +172,7 @@ final class TimeAttackVersus extends Draw {
             // Launch can enter PLAY and draw before the first versus update lays out the body.
             if(prepared)BossScreen.versusPortrait(p,c,L,portrait,x,y,r,time*2);
         } else Trinket.drawReacting(p,who,x,y,r,time*2,1,mood,.7f);
-        name(p,right?Skins.bossName(p.skin(),boss):Collect.NAME[who],x,h*.61f,w,color);
+        name(p,right?Skins.bossName(p.skin(),boss):Collect.NAME[who],x,h*.61f,w,color,!right);
         p.restore();
     }
 
@@ -212,14 +212,16 @@ final class TimeAttackVersus extends Draw {
         return java.util.Arrays.copyOf(out,count);
     }
 
-    private static void name(Painter p,String label,float x,float y,float w,int color) {
-        String[] words=Localization.text(label).split(" ");
+    private static void name(Painter p,String label,float x,float y,float w,int color,boolean companion) {
+        String[] words=(companion?label:Localization.text(label)).split(" ");
         float font=type(w*.034f),line=font*1.15f;
         for(int i=0;i<words.length;i++) {
             float yy=y+(i+(3-words.length)*.5f)*line;
-            p.text(words[i],x+w*.003f,yy+w*.004f,font,0x99201632,Painter.CENTER,true);
-            p.text(words[i],x,yy,font,INK,Painter.CENTER,true);
+            p.literalText(words[i],x+w*.003f,yy+w*.004f,font,0x99201632,Painter.CENTER,true);
+            p.literalText(words[i],x,yy,font,INK,Painter.CENTER,true);
         }
+        if(companion && Localization.localized())
+            p.literalText(Localization.text(label),x,y+3.45f*line,font*.65f,INK,Painter.CENTER,false);
         p.line(x-w*.13f,y+2.75f*line,x+w*.13f,y+2.75f*line,color,w*.009f);
     }
 }

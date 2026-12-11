@@ -71,6 +71,11 @@ interface Painter {
     /** Draws {@code s} with its baseline at y, aligned about x. */
     void text(String s, float x, float y, float size, int color, int align, boolean bold);
 
+    /** Draw an authored proper name without translating it. */
+    default void literalText(String s,float x,float y,float size,int color,int align,boolean bold) {
+        text(s,x,y,size,color,align,bold);
+    }
+
     /**
      * Intersects the current clip with this rectangle. Undone by {@link #restore()}, so it
      * must be paired with a {@link #save()}.

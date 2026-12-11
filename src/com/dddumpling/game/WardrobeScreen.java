@@ -218,8 +218,8 @@ final class WardrobeScreen extends Draw {
                 String name=Localization.text(Accessories.NAME[i]);int split=name.indexOf(' ');
                 String first=split<0?name:name.substring(0,split),last=split<0?"":name.substring(split+1);
                 float label=Math.min(type(s*.46f),L.w*.17f/(Math.max(first.length(),last.length())*.80f));
-                p.text(first,cx,cy+iconR+s*.62f,label,Accessories.COLOR[i],Painter.CENTER,true);
-                if(!last.isEmpty())p.text(last,cx,cy+iconR+s*1.22f,label,Accessories.COLOR[i],Painter.CENTER,true);
+                p.literalText(first,cx,cy+iconR+s*.62f,label,Accessories.COLOR[i],Painter.CENTER,true);
+                if(!last.isEmpty())p.literalText(last,cx,cy+iconR+s*1.22f,label,Accessories.COLOR[i],Painter.CENTER,true);
             }
         }
         p.text("CHOOSE A SQUISHY TO DRESS UP",x,y(L,.79f),type(s*.52f),INK,Painter.CENTER,false);

@@ -139,7 +139,7 @@ final class DuckReward extends Draw {
         Trinket.drawReacting(p,who,x,y,r*bounce,c.clock,1,RunCompanion.VICTORY,0);
         p.text("SURVIVAL REWARD",x,L.h*.23f,type(L.unit*.79f),GOLD,Painter.CENTER,true);
         float font=Math.min(type(L.unit*1.02f),L.w*.86f/(Collect.NAME[who].length()*.73f));
-        p.text(Collect.NAME[who],x,L.h*.30f,font,INK,Painter.CENTER,true);
+        Collect.name(p,who,x,L.h*.30f,font,INK,Painter.CENTER,true);
         p.text("YOU SURVIVED "+Survival.time(c.survival.millis())+"!",x,L.h*.64f,
                 type(L.unit*.72f),INK,Painter.CENTER,true);
         p.text(who==Collect.DUCK_FIRST+Collect.DUCK_COUNT-1?"FIVE MINUTES EARNS THE CHAMPION":

@@ -332,6 +332,7 @@ final class BossScreen extends Draw {
         public void fillRect(float l,float t,float r,float b,int c){p.fillRect(x(l),y(t),x(r),y(b),c);}
         public void line(float a,float b,float c,float d,int ink,float w){p.line(x(a),y(b),x(c),y(d),ink,w*s);}
         public void text(String a,float x,float y,float size,int c,int align,boolean bold){p.text(a,x(x),y(y),size*s,c,align,bold);}
+    public void literalText(String a,float x,float y,float size,int c,int align,boolean bold){p.literalText(a,x(x),y(y),size*s,c,align,bold);}
         public void clipRect(float l,float t,float r,float b){p.clipRect(x(l),y(t),x(r),y(b));}
         public void clipOutCircle(float x,float y,float r){p.clipOutCircle(x(x),y(y),r*s);}
         public void save(){p.save();} public void restore(){p.restore();}

@@ -136,6 +136,9 @@ final class MushroomDeath implements Painter {
     public void text(String s,float x,float y,float size,int c,int align,boolean bold) {
         p.text(s,x(x,y),y(y),width(size),color(c),align,bold);
     }
+    public void literalText(String s,float x,float y,float size,int c,int align,boolean bold) {
+        p.literalText(s,x(x,y),y(y),width(size),color(c),align,bold);
+    }
     public void clipRect(float l,float t,float r,float b) { p.clipRect(x(l,t),y(t),x(r,b),y(b)); }
     public void clipOutCircle(float x,float y,float r) { p.clipOutCircle(x(x,y),y(y),width(r)); }
     public void save() { p.save(); }

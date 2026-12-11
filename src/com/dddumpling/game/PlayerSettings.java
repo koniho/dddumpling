@@ -5,7 +5,7 @@ final class PlayerSettings extends Draw {
     int language;
     static final int LANGUAGE=24;
     void cycleLanguage(GameCore c) {
-        language=(language+1)%3;
+        language=(language+1)%Localization.COUNT;
         if(c.sound!=null)c.sound.hush();
         Localization.select(language);
         if(c.store!=null)c.store.saveLanguage(language);
@@ -202,7 +202,8 @@ final class PlayerSettings extends Draw {
             boolean muted=i==0?a.musicMuted:a.effectsMuted;
             p.text(i==0?"MUSIC":"SOUND EFFECTS",cl,y+s*.25f,type(s*.57f),INK,Painter.LEFT,true);
             p.fillRect(cr-s*4f,y-s*.8f,cr,y+s*.8f,muted?0xBBDF4054:0x554DCEAA);
-            p.text(muted?"MUTED":"ON",cr-s*2f,y+s*.25f,type(s*.48f),INK,Painter.CENTER,true);
+            String status=Localization.text(muted?"MUTED":"ON");
+            p.literalText(status,cr-s*2f,y+s*.25f,Localization.fit(status,type(s*.48f),s*3.5f),INK,Painter.CENTER,true);
             float sy=y+s*3f,x=trackL(L)+(trackR(L)-trackL(L))*v;
             p.fillRect(cl,sy-s*.12f,cr,sy+s*.12f,0x55FFFFFF);
             p.fillRect(cl,sy-s*.12f,cl+(cr-cl)*v,sy+s*.12f,GOLD);
@@ -266,7 +267,8 @@ final class PlayerSettings extends Draw {
                 Trinket.draw(p,Collect.STAR_FIRST,sx,sy,radius,c.clock,true,1f);
             }
         }
-        p.text(share?"Share App":"Rate your app",x,y+s*1.65f,type(s*.47f),INK,Painter.CENTER,true);
+        String label=Localization.text(share?"Share App":"Rate your app");
+        p.literalText(label,x,y+s*1.65f,Localization.fit(label,type(s*.47f),right-l-s),INK,Painter.CENTER,true);
     }
 
 }

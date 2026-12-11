@@ -642,7 +642,7 @@ final class Screens extends Draw {
         float s = L.unit;
         int tier = Collect.TIER[c.prize];
         int tint = Collect.TIER_COLOR[tier];
-        p.text(Collect.NAME[c.prize], cx, y, type(s * 0.92f), fadeBy(INK, fade), Painter.CENTER,
+        Collect.name(p,c.prize, cx, y, type(s * 0.92f), fadeBy(INK, fade), Painter.CENTER,
                 true);
         p.text(Collect.TIER_NAME[tier], cx, y + s * 0.85f, type(s * 0.58f), fadeBy(tint, fade),
                 Painter.CENTER, true);

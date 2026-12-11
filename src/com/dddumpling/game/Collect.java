@@ -57,6 +57,14 @@ final class Collect {
             GLOW = 6, TIEDYE = 7, CONFETTI = 8;
     static final int FINISH_COUNT = 9;
 
+    /** Keep the English identity above a smaller subtitle in the selected language. */
+    static void name(Painter p,int who,float x,float y,float size,int color,int align,boolean bold) {
+        String english=NAME[who],subtitle=Localization.text(english);
+        if(english.equals(subtitle)) {p.literalText(english,x,y,size,color,align,bold);return;}
+        p.literalText(english,x,y-size*.32f,size*.78f,color,align,bold);
+        p.literalText(subtitle,x,y+size*.24f,size*.48f,color,align,false);
+    }
+
     static final String[] NAME = {
         // Mystery dumplings.
         "CREAM BAO", "PEACH BUN", "TIE DYE BAO", "SHERBET BAO", "CONFETTI BUN",

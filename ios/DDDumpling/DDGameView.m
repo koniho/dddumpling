@@ -205,7 +205,7 @@
 #if DEBUG
         if (NSProcessInfo.processInfo.environment[@"DDD_SCENE"].length) seed = 9;
 #endif
-        [DDLocalization systemLanguageWithNSString:NSLocale.preferredLanguages.firstObject];
+        [DDLocalization systemLanguageWithNSString:[NSLocale.preferredLanguages componentsJoinedByString:@","]];
         _game = [[DDIOSGame alloc] initWithDDGameCore_Store:_store withDDGameCore_Sound:_audio withLong:seed];
         DDHost *host = [DDHost new];
         host.view = self;

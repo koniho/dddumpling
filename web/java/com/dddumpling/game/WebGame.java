@@ -9,7 +9,7 @@ public final class WebGame {
     private static WebPainter painter;
     private static WebPointers pointers;
     private static GatorReplay replay;
-    @JSBody(script="return typeof navigator==='undefined'?'en':navigator.language;") private static native String browserLanguage();
+    @JSBody(script="return typeof navigator==='undefined'?'en':(navigator.languages||[navigator.language]).join(',');") private static native String browserLanguage();
     public static void main(String[] args) {
         Localization.systemLanguage(browserLanguage());
         game=new IOSGame(new WebStore(),new WebSound(),230L);
