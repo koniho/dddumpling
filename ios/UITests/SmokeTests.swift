@@ -102,7 +102,8 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(services.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Game Center: Disabled")).firstMatch.exists)
         services.buttons["Done"].tap()
         capture(app, "title")
-        game.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.85)).tap()
+        let startY = (game.value as? String ?? "").contains("firstStart=true") ? 0.49 : 0.6
+        game.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY)).tap()
         let starting = NSPredicate(format: "value CONTAINS %@ OR value CONTAINS %@", "starter=true", "state=1")
         expectation(for: starting, evaluatedWith: game)
         // CI can finish the launch animation after five seconds while rendering and polling.

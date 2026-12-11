@@ -756,7 +756,27 @@ final class TestVisuals extends Check {
         c.state=GameCore.TITLE;c.landChoice=3;title.update(c,0);
         check("return to title starts with current land scenery",title.growth[3]==1 && title.growth[0]==0);
     }
+    private static void titleWithoutDeck(Layout L) {
+        GameCore c=new GameCore(new Mem(),287);
+        final int[] polygons={0};
+        Painter p=(Painter)java.lang.reflect.Proxy.newProxyInstance(
+                Painter.class.getClassLoader(),new Class<?>[]{Painter.class},(proxy,method,args)->{
+                    if(method.getName().equals("fillPoly"))polygons[0]++;
+                    return method.getReturnType()==int.class?0:null;
+                });
+        Renderer.keys(p,c,L);
+        check("title has no keyboard artwork",polygons[0]==0);
+        for(int g=0;g<Glyph.COUNT;g++)
+            check("removed title key has no touch target "+g,c.keyAt(c.keyX(L,g),c.keyY(L,g),L)==-1);
+        c.modes.start(c);
+        check("existing title start control still starts a run",c.starting() || c.starter.open);
+        c.startGame();Renderer.keys(p,c,L);
+        check("gameplay still draws the keyboard",polygons[0]>0);
+        check("gameplay keyboard remains touchable",c.keyAt(c.keyX(L,0),c.keyY(L,0),L)==0);
+    }
+
     static void titleScreen(Layout L) {
+        titleWithoutDeck(L);
         float[] mushroomStem=Lands.mushroomLogoStem(0,0,100,1.3f);
         float minX=Float.MAX_VALUE,maxX=-Float.MAX_VALUE,minY=Float.MAX_VALUE,maxY=-Float.MAX_VALUE;
         for(int i=0;i<mushroomStem.length;i+=2) {

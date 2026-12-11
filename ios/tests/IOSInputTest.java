@@ -74,6 +74,11 @@ public final class IOSInputTest extends Check {
         game.touch(one(IOSTouch.ACTION_UP, 42, x, y));
     }
 
+    private static void tapStart(IOSGame game) {
+        GameCore c=game.core();Layout l=game.geometry();
+        tap(game,l.w*.5f,TitleStart.visible(c)?TitleStart.y(l):ModeSelector.y(l));
+    }
+
     private static void rainbowCatGestures() {
         IOSGame game=game();GameCore c=game.core();Layout l=game.geometry();
         c.onboarding.saved=Onboarding.SKIPPED;c.startGame();c.enemies.clear();
@@ -236,7 +241,7 @@ public final class IOSInputTest extends Check {
         for (boolean selected : new boolean[]{false, true}) {
             IOSGame game=game(); GameCore c=game.core(); Layout l=game.geometry();
             if (selected) c.collected=1L;
-            tap(game,l.w*.2f,l.h*.85f);
+            tapStart(game);
             check("smoke-test coordinate starts intro " + selected,c.starting());
             for (int i=0;i<16;i++) game.update(.2f);
             check("intro finishes on elapsed time at five frames per second " + selected,
@@ -256,14 +261,14 @@ public final class IOSInputTest extends Check {
             tap(game,l.w*.02f,Showcase.iconCy(c, l,c.clock));
             check("space beside the first-play invitation still hints "+choice,c.titleKeyHighlight()>0f
                     && !c.caseOpen && !c.starter.open);
-            tap(game,l.w*.2f,l.h*.85f);
+            tapStart(game);
             check("starting clears native title hint "+choice,c.titleKeyHint==0f);
             check("native fresh Start opens starter chooser "+choice,c.starter.open && !c.starting()
                     && c.collected==0 && game.debugStatus().contains("starter=true"));
             check("native starter status waits for arrival "+choice,game.debugStatus().contains("starterReady=false")
                     && game.debugStatus().contains("starterConfirm=false"));
             check("native back cancels chooser "+choice,game.back() && !c.starter.open && c.collected==0);
-            tap(game,l.w*.2f,l.h*.85f);
+            tapStart(game);
             for(int i=0;i<10;i++)game.update(.2f);
             check("native starter status reports settled roster "+choice,game.debugStatus().contains("starterReady=true")
                     && game.debugStatus().contains("starterConfirm=false"));
@@ -311,9 +316,9 @@ public final class IOSInputTest extends Check {
         tap(game,l.w*.5f,PlayerSettings.row(l,3));
         check("privacy link inside settings opens host URL",PrivacyUi.URL.equals(host.privacy));
         game.back();game.update(PlayerSettings.PANEL_TIME);
-        tap(game, l.keyX[0], l.keyY[0]);
+        tapStart(game);
         for (int i = 0; i < 180; i++) game.update(DT);
-        check("title deck press starts real run", c.state == GameCore.PLAY);
+        check("visible title start control starts real run", c.state == GameCore.PLAY);
         check("native pause avoids duplicate shared control",game.showsBackButton()
                 && l.nativePause && !Pause.entryVisible(c,l));
         // Exercise the shared entry route used by hosts without a native navigation strip.
@@ -399,11 +404,11 @@ public final class IOSInputTest extends Check {
         game.back();game.update(HighScoreScreen.ENTRY_TIME);
         tap(game,l.w*.9f,TimeAttack.selectY(l));
         check("native boss arrow selects a locked encounter",c.timeAttack.selected==Boss.SPLITTER);
-        tap(game,c.keyX(l,0),c.keyY(l,0));
-        check("native keys cannot launch locked boss",c.state==GameCore.TITLE && !c.starting());
+        tapStart(game);
+        check("native start control cannot launch locked boss",c.state==GameCore.TITLE && !c.starting());
         tap(game,l.w*.1f,TimeAttack.selectY(l));
-        tap(game,c.keyX(l,0),c.keyY(l,0));
-        check("native keys launch unlocked boss",c.starting());
+        tapStart(game);
+        check("native start control launch unlocked boss",c.starting());
         c.cancelStart();
         game.back();game.update(ModeSelector.CHANGE);
         check("native Back restores Adventure land and score",c.modes.adventure() && c.landChoice==1 && c.best==567);
@@ -419,8 +424,8 @@ public final class IOSInputTest extends Check {
         game.back();game.update(ModeSelector.CHANGE);tap(game,l.w*.5f,y);
         check("native confirm animates chosen text and starts",c.modes.confirmation>0 && c.starting());
         c.cancelStart();
-        tap(game,c.keyX(l,0),c.keyY(l,0));
-        check("native Adventure key starts its launch",c.starting());
+        tapStart(game);
+        check("native Adventure start control starts its launch",c.starting());
         c.cancelStart();
         float sceneY=LandPicker.cardY(l);
         game.touch(one(0,19,l.w*.5f,sceneY));
@@ -464,8 +469,8 @@ public final class IOSInputTest extends Check {
         IOSGame game=game();GameCore c=game.core();Layout l=game.geometry();
         c.collected=1L|(1L<<Collect.BOSS_FIRST);c.landSeen=LandPicker.stateMask();
         c.onboarding.saved|=Onboarding.SKIPPED;c.modes.select(c,ModeSelector.SURVIVAL,1);
-        tap(game,c.keyX(l,0),c.keyY(l,0));
-        check("native key launches Survival",c.starting());
+        tapStart(game);
+        check("native start control launches Survival",c.starting());
         for(int i=0;i<120;i++)game.update(.05f);
         check("native launch reaches continuous Survival",c.survival.active && c.state==GameCore.PLAY);
         double time=c.survival.seconds;game.background(true);game.update(20);
@@ -618,8 +623,8 @@ public final class IOSInputTest extends Check {
                     && !c.starting() && !c.titleTouchDown && !c.caseOpen);
             c.onboarding.learn(c,TutorialSpeech.MODES);
             for(int i=0;i<240 && c.rosterSceneT>0;i++)game.update(DT);
-            tap(game, c.keyX(l,0), c.keyY(l,0));
-            check("next separate remaining-key tap starts after farewell", c.starting());
+            tapStart(game);
+            check("next separate start tap starts after farewell", c.starting());
         }
     }
 
@@ -878,9 +883,9 @@ public final class IOSInputTest extends Check {
         check("display case supports shelf drag", c.caseDragging);
         game.touch(one(3,3,l.w/2,Showcase.focusCy(l)));
         check("case cancellation releases shelf", !c.caseDragging);
-        tap(game,l.keyX[0],l.keyY[0]);
-        check("deck closes case without starting run", !c.caseOpen && !c.starting());
-        tap(game,l.keyX[0],l.keyY[0]);
+        game.back();game.update(.5f);
+        check("back closes case without starting run", !c.caseOpen && !c.starting());
+        tapStart(game);
         for(int i=0;i<180;i++) game.update(DT);
         tap(game,l.w/2,l.hudY);
         check("stage readout opens developer settings", c.settingsOpen);
@@ -1039,7 +1044,7 @@ public final class IOSInputTest extends Check {
         c.releaseMascot.reset(c);game.update(DT);
         tap(game,l.w*.95f,l.h*.55f);
         check("native outside tap keeps unread attention",c.releaseMascot.unread && !c.releaseNotes.open);
-        tap(game,l.keyX[0],l.keyY[0]);
+        tapStart(game);
         check("native title starts normally with unread notes",c.starting() && c.releaseMascot.unread);
         game=game();c=game.core();l=game.geometry();
         c.releaseMascot.reset(c);game.update(DT);
@@ -1133,7 +1138,7 @@ public final class IOSInputTest extends Check {
         game.touch(one(2,10,l.keyX[0],l.keyY[0]));
         game.touch(one(1,10,l.keyX[0],l.keyY[0]));
         check("native outside dismiss gesture cannot reach title",!c.releaseNotes.open && !c.starting());
-        game.touch(one(0,10,l.keyX[0],l.keyY[0]));
+        tapStart(game);
         check("fresh input works after closing the book",c.starting());
     }
 

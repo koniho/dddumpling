@@ -12,7 +12,7 @@ final class Screens extends Draw {
     /** What a scrim is made of: near-black, faintly violet, to sit under the ink. */
     static final int SCRIM = 0xFF120E22;
 
-    /** Dims everything above the key deck, so the real keys stay lit as the tutorial. */
+    /** Dims the play field while keeping the gameplay deck visible. */
     static float scrim(Painter p, Layout L, int a) {
         return scrim(p, L, a, SCRIM);
     }
@@ -38,7 +38,7 @@ final class Screens extends Draw {
         // Gated on starting() rather than on the timer: the send-off holds the title state open
         // after the fade is spent, and reading the timer alone snapped the screen back to full.
         float fade = c.starting() ? c.startFade / GameCore.START_FADE : 1f;
-        scrim(p, L, (int) (210 * fade), Lands.background(c));
+        p.fillRect(0,0,L.w,L.h,Glyph.withAlpha(Lands.background(c),(int)(210*fade)));
         float s = L.unit;
         float cx = L.w / 2f;
         bubblyTitle(p, c, L, cx, L.h * 0.100f, fade);

@@ -298,7 +298,7 @@ sequence. `BossPlay.deathFeedback` produces shared cues consumed by Android and 
 
 | Say | Means | Code |
 | --- | --- | --- |
-| **title screen** | the opening screen; the real key deck stays lit as the tutorial, and the case badge sits in the middle | `Screens.title` |
+| **title screen** | the opening screen; existing start/mode controls and the central case badge remain, without the gameplay key deck or its background band | `Screens.title` |
 | **title fade** | the title screen dissolving on a start press, before play begins | `GameCore.startFade`, `starting()` |
 | **screen keys** | all six do the same thing on the full-screen states: start from the title, back to the title from game over | `GameCore.screenKey` |
 | **death hold** | the beat after the last life: the world stays up and drains before the summary | `GameCore.DEATH_TIME`, `dying()`, `drained()` |

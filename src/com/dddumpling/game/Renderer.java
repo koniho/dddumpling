@@ -76,8 +76,6 @@ final class Renderer extends Draw {
         // Overscan the flat backing so camera motion cannot expose an unpainted edge.
         p.fillRect(-shakeMargin, -shakeMargin, L.w + shakeMargin, L.h + shakeMargin,
                 Glyph.mix(Glyph.mix(Lands.background(c), BG_HURT, hurt * 0.45f), c.survival.active?BG:BG_DEATH, gone));
-        if(c.state==GameCore.TITLE)p.fillRect(-shakeMargin, L.deckTop, L.w + shakeMargin, L.h + shakeMargin,
-                Glyph.mix(Glyph.mix(BG_HI, BG_HURT, hurt * 0.35f), c.survival.active?BG_HI:BG_DEATH, gone * 0.85f));
 
         Lands.backdrop(p,c,L);
 
@@ -990,6 +988,7 @@ final class Renderer extends Draw {
     // ---- key deck -----------------------------------------------------------
 
     static void keys(Painter p, GameCore c, Layout L) {
+        if(c.state==GameCore.TITLE)return;
         int hint = c.hintGlyph();
         // The whole cast mourns over the death hold, each character crying on its own key.
         float gone = Math.min(1f, c.drained() * 1.6f);

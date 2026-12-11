@@ -1771,6 +1771,7 @@ final class GameCore {
     float keyX(Layout L, int glyph) { return Roster.keyX(L, glyph, rosterMix()); }
     float keyY(Layout L, int glyph) { return Roster.keyY(L, glyph, rosterMix()); }
     int keyAt(float x, float y, Layout L) {
+        if(state==TITLE)return -1;
         int best = -1;
         float bestD = Float.MAX_VALUE, rr = L.keyR * keyScale();
         for (int g = 0; g < Glyph.COUNT; g++) {

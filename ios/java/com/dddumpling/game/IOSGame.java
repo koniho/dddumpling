@@ -880,6 +880,7 @@ public final class IOSGame {
                 + ";stars=" + core.starBonus + ";mode=" + core.mode + ";starter=" + core.starter.open
                 + ";starterReady=" + (core.starter.open && !core.starter.exiting && core.starter.age>=Starter.READY)
                 + ";starterConfirm=" + core.starter.canConfirm()
+                + ";firstStart=" + TitleStart.visible(core)
                 + ";keyboardPresses=" + keyboard.presses + ";keyboardGlyph=" + keyboard.lastGlyph;
     }
 
