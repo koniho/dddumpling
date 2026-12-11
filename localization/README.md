@@ -69,3 +69,5 @@ path so Latin translations are not translated twice.
 
 This implements in-game language support. It does not change store listings, publish
 an app, or replace platform cloud/game services.
+
+For new or edited release notes, follow the [release-note localization checklist](../docs/release-notes.md#localize-release-note-copy). Review every title and body line for coverage, the game's tone, and canonical terminology in each supported language.

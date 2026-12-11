@@ -80,6 +80,30 @@ Use straight quotes and plain English punctuation. The tool wraps `why` automati
 
 Keep the list free of feature labels; the context belongs inside the popup. Include observable gameplay changes, not build infrastructure or unfinished work. Don't invent player benefits from commit titles: check the actual change. Bugs use one cute bug icon per release, with a `where` and `why` for each fix.
 
+## Localize release-note copy
+
+Every new or edited in-game release note must be translated into all supported
+languages before it is ready to ship. Use the [game localization workflow](../localization/README.md)
+and its per-language terminology guides. Cover titles, context labels, descriptions,
+and every point in improvement and bug groups, including older entries when edited.
+Keep the game's playful, concise tone and the same names for mechanics used in
+prompts, tutorials, and narration. Preserve the English meaning and squishy-name
+convention; do not introduce alternate translations for established terms.
+
+Read each complete English entry before translating its generated lines. Review the
+translated lines together as a sentence, including punctuation and spacing. After
+running `tools/release-notes.py sync`, add or update every affected title and body
+line in each locale catalogue, regenerate with `tools/localization.py`, and run
+`tools/localization.py --check`. Also check the generated `ReleaseContent.TITLES`
+and `ReleaseContent.TEXT` values against every catalogue: direct rendered-literal
+coverage alone does not prove coverage of these arrays. Inspect affected release
+popups in portrait in each language for wrapping, clipping, and readable text.
+Coverage checks do not replace a review of meaning, tone, and terminology.
+
+Repository Markdown notes are English authoring sources. Localized store, GitHub,
+and other published summaries need their own translation review when those
+destinations are in scope; in-game translations do not update them automatically.
+
 ## Decide whether the demo resets
 
 Make this choice while writing each entry, based on what the player should see and try. Set `autoReset: true` when an interaction consumes or finishes the demo and a fresh attempt helps: the shuffle pickup and partner enemies currently reset after two seconds. Set `autoReset: false` when keeping the result helps exploration: land travel keeps its selected land, and the smaller illustrations do not reset automatically.
