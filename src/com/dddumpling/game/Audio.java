@@ -554,6 +554,7 @@ final class Audio implements GameCore.Sound {
     @Override public synchronized void announceVersus(int entry,int boss,int skin) {
         requestExplanation(Narration.versus(entry,boss,skin),true);
     }
+    @Override public synchronized void announceDuel(String text) {requestExplanation(text,true);}
 
     @Override public synchronized void explain(String text) {
         requestExplanation(text,false);

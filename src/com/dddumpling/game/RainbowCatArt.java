@@ -179,62 +179,68 @@ final class RainbowCatArt extends Draw {
         int band=Math.min(RainbowLand.CLEAR_COLORS.length-1,(int)((1-a.tapFlash/RainbowCat.TAP_FLASH)*RainbowLand.CLEAR_COLORS.length));
         return RainbowLand.CLEAR_COLORS[Math.max(0,band)];
     }
-    private static int traceColor(RainbowCat a,int band) {
-        return a.traceLost>0?0xFFFF3864:RainbowLand.CLEAR_COLORS[Math.floorMod(band,RainbowLand.CLEAR_COLORS.length)];
+    private static int traceColor(float lost,int band) {
+        return lost>0?0xFFFF3864:RainbowLand.CLEAR_COLORS[Math.floorMod(band,RainbowLand.CLEAR_COLORS.length)];
     }
     private static void circleGuide(Painter p,RainbowCat a) {
-        float radius=a.circleRadius(),pulse=.7f+.3f*(float)Math.sin(a.clock*3);
-        if(a.captures>0) {
-            float[] points=TraceGesture.shape(a.captures);int edges=points.length/2-1,step=(edges+5)/6;
+        boolean lost=a.traceLost>0;
+        traceGuide(p,a.gesture,a.captures,a.circleX(),a.circleY(),a.circleRadius(),a.r,a.clock,
+                a.traceLost,lost?a.lostStart:a.gesture.start,lost?a.lostTravel:a.circling?a.gesture.travel:0);
+    }
+    static void traceGuide(Painter p,TraceGesture gesture,int shape,float x,float y,float radius,float stroke,
+            float clock,float traceLost,float start,float travel) {
+        float pulse=.7f+.3f*(float)Math.sin(clock*3);
+        if(shape>0) {
+            float[] points=TraceGesture.shape(shape);int edges=points.length/2-1,step=(edges+5)/6;
             for(int first=0;first<edges;first+=step) {
                 int last=Math.min(edges,first+step);float[] band=new float[(last-first+1)*2];
-                for(int i=first;i<=last;i++) {band[(i-first)*2]=a.x+points[i*2]*radius;band[(i-first)*2+1]=a.y+points[i*2+1]*radius;}
-                p.polyline(band,Glyph.withAlpha(traceColor(a,first*COLORS.length/edges),(int)(215+40*pulse)),a.r*.19f);
+                for(int i=first;i<=last;i++) {band[(i-first)*2]=x+points[i*2]*radius;band[(i-first)*2+1]=y+points[i*2+1]*radius;}
+                p.polyline(band,Glyph.withAlpha(traceColor(traceLost,first*COLORS.length/edges),(int)(215+40*pulse)),stroke*.19f);
             }
-        } else for(int i=0;i<12;i++)p.arc(a.circleX(),a.circleY(),radius,radius,i*30,17,
-                Glyph.withAlpha(traceColor(a,i),(int)(205+50*pulse)),a.r*.16f);
-        if(a.starShape()) {
-            float edge=a.gesture.length/5;
-            int next=!a.circling?0:a.gesture.travel<0?(int)Math.ceil(a.gesture.position/edge)-1:(int)Math.floor(a.gesture.position/edge)+1;
-            float tx=a.x+a.gesture.coordinate(next*edge,0)*radius,ty=a.y+a.gesture.coordinate(next*edge,1)*radius;
-            p.fillCircle(tx,ty,a.r*(.24f+.05f*pulse),Glyph.withAlpha(0xFFFFE6A3,(int)(65+45*pulse)));
-            p.fillCircle(tx,ty,a.r*.10f,0xFFFFF5CB);
+        } else for(int i=0;i<12;i++)p.arc(x,y,radius,radius,i*30,17,
+                Glyph.withAlpha(traceColor(traceLost,i),(int)(205+50*pulse)),stroke*.16f);
+        if(shape==4) {
+            float edge=gesture.length/5;
+            int next=!gesture.active?0:gesture.travel<0?(int)Math.ceil(gesture.position/edge)-1:(int)Math.floor(gesture.position/edge)+1;
+            float tx=x+gesture.coordinate(next*edge,0)*radius,ty=y+gesture.coordinate(next*edge,1)*radius;
+            p.fillCircle(tx,ty,stroke*(.24f+.05f*pulse),Glyph.withAlpha(0xFFFFE6A3,(int)(65+45*pulse)));
+            p.fillCircle(tx,ty,stroke*.10f,0xFFFFF5CB);
         }
-        tracedPath(p,a,a.circleX(),a.circleY(),radius,a.r);
-        float angle=a.clock*1.7f;
-        p.fillPoly(star(a.circleX()+a.gesture.coordinate(angle,0)*radius,a.circleY()+a.gesture.coordinate(angle,1)*radius,
-                a.r*.20f,a.r*.08f,4,angle),0xFFFFF5CB);
+        tracedPath(p,gesture,x,y,radius,stroke,clock,traceLost,start,travel);
+        float angle=clock*1.7f;
+        p.fillPoly(star(x+gesture.coordinate(angle,0)*radius,y+gesture.coordinate(angle,1)*radius,
+                stroke*.20f,stroke*.08f,4,angle),0xFFFFF5CB);
     }
-    private static void tracedPath(Painter p,RainbowCat a,float x,float y,float radius,float stroke) {
-        boolean lost=a.traceLost>0;
-        float travel=lost?a.lostTravel:a.gesture.travel,start=lost?a.lostStart:a.gesture.start;
-        if((!a.circling && !lost) || Math.abs(travel)<.01f)return;
-        float fade=lost?Math.min(1,a.traceLost/.25f):1;
-        float beat=.5f+.5f*(float)Math.sin(a.clock*(lost?24:7));
+    private static void tracedPath(Painter p,TraceGesture gesture,float x,float y,float radius,float stroke,
+            float clock,float traceLost,float start,float travel) {
+        if(Math.abs(travel)<.01f)return;
+        boolean lost=traceLost>0;
+        float fade=lost?Math.min(1,traceLost/.25f):1;
+        float beat=.5f+.5f*(float)Math.sin(clock*(lost?24:7));
         for(int section=0;section<8;section++) {
             float[] band=new float[18];
             for(int i=0;i<=8;i++) {
                 float at=start+travel*(section*8+i)/64;
-                band[i*2]=x+a.gesture.coordinate(at,0)*radius;
-                band[i*2+1]=y+a.gesture.coordinate(at,1)*radius;
+                band[i*2]=x+gesture.coordinate(at,0)*radius;
+                band[i*2+1]=y+gesture.coordinate(at,1)*radius;
             }
-            int color=traceColor(a,section);
+            int color=traceColor(traceLost,section);
             p.polyline(band,Glyph.withAlpha(color,(int)((45+30*beat)*fade)),stroke*(.67f+.12f*beat));
             p.polyline(band,Glyph.withAlpha(color,(int)(145*fade)),stroke*.40f);
             p.polyline(band,Glyph.withAlpha(color,(int)(250*fade)),stroke*.22f);
-            float light=.5f+.5f*(float)Math.sin(section*.9f-a.clock*9);
+            float light=.5f+.5f*(float)Math.sin(section*.9f-clock*9);
             p.polyline(band,Glyph.withAlpha(Glyph.mix(color,0xFFFFFFFF,.65f),(int)((115+110*light)*fade)),stroke*.075f);
         }
         // Seeded phases make twinkles drift off the completed stroke without consuming gameplay RNG.
         for(int i=0;i<24;i++) {
-            float age=(a.clock*1.7f+i*.618034f)%1;
+            float age=(clock*1.7f+i*.618034f)%1;
             float at=start+travel*(i+.5f)/24,angle=i*2.39996f;
-            float xx=x+a.gesture.coordinate(at,0)*radius+(float)Math.cos(angle)*stroke*age*.85f;
-            float yy=y+a.gesture.coordinate(at,1)*radius-stroke*age*(.4f+(i%3)*.25f);
+            float xx=x+gesture.coordinate(at,0)*radius+(float)Math.cos(angle)*stroke*age*.85f;
+            float yy=y+gesture.coordinate(at,1)*radius-stroke*age*(.4f+(i%3)*.25f);
             float size=stroke*(.05f+.07f*(1-age));int alpha=(int)(255*(1-age)*fade);
-            int color=traceColor(a,i);
+            int color=traceColor(traceLost,i);
             p.fillCircle(xx,yy,size*2.6f,Glyph.withAlpha(color,alpha/4));
-            p.fillPoly(star(xx,yy,size,size*.28f,4,angle+a.clock),Glyph.withAlpha(Glyph.mix(color,0xFFFFFFFF,.4f),alpha));
+            p.fillPoly(star(xx,yy,size,size*.28f,4,angle+clock),Glyph.withAlpha(Glyph.mix(color,0xFFFFFFFF,.4f),alpha));
         }
     }
     private static void net(Painter p,GameCore c,Layout L,boolean front) {net(p,c,L,front,true);}
@@ -302,7 +308,8 @@ final class RainbowCatArt extends Draw {
         Painter q=new OpacityPainter(p,fade);
         float[] grip=new float[2];netPoint(grip,0,1,0,nx,ny,rx,ry,depth,tilt,a.clock,0,sway,true);
         if(!front) {
-            if(winding)tracedPath(q,a,mimicX,mimicY,mimicRadius,r*.55f);
+            if(winding)tracedPath(q,a.gesture,mimicX,mimicY,mimicRadius,r*.55f,a.clock,a.traceLost,
+                    a.traceLost>0?a.lostStart:a.gesture.start,a.traceLost>0?a.lostTravel:a.circling?a.gesture.travel:0);
             // Deep hanging pouch and tilted hoop follow the fishing-net reference.
             float[] outline=new float[130];
             for(int i=0;i<=32;i++)netPoint(outline,i*2,-1,i/32f,nx,ny,rx,ry,depth,tilt,a.clock,struggle,sway,true);

@@ -426,7 +426,7 @@ final class ReleaseNotes extends Draw {
             homes.draw(p,0,0,L.w*.72f,artH,homeTime(),true);
         } else if(demo==null) {
             float bounce=(float)Math.sin(Math.min(1f,age/.5f)*Math.PI)*s*.35f;
-            ReleaseChange.icon(p,change(),L.w*.36f,artH*.5f-bounce,s*(change()==ReleaseChange.WARDROBE?2.4f:1.7f),ReleaseCelebrations.active(change())?Math.min(age,3.4f):(change()==ReleaseChange.WARDROBE || change()==ReleaseChange.DIFFICULTY || change()==ReleaseChange.STEAMER_FAN || change()==ReleaseChange.KEY_TAPS)?age:c.clock+age,celebration);
+            ReleaseChange.icon(p,change(),L.w*.36f,artH*.5f-bounce,s*(change()==ReleaseChange.WARDROBE?2.4f:1.7f),ReleaseCelebrations.active(change())?Math.min(age,3.4f):(change()==ReleaseChange.WARDROBE || change()==ReleaseChange.DIFFICULTY || change()==ReleaseChange.STEAMER_FAN || change()==ReleaseChange.KEY_TAPS || change()==ReleaseChange.DUEL)?age:c.clock+age,celebration);
         } else if(change()==ReleaseChange.TRAVEL) {
             p.translate(0,artH*.5f-LandPicker.cardY(mini));LandPicker.draw(p,demo,mini);
         } else if(change()==ReleaseChange.SHUFFLE) {

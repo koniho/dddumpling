@@ -814,4 +814,10 @@ static CGGradientRef DDGradient(CGColorSpaceRef space,IOSIntArray *colors,IOSFlo
   if (self.context != NULL) CGContextTranslateCTM(self.context, dx, dy);
 }
 
+- (void)halfTurnWithFloat:(jfloat)width withFloat:(jfloat)height {
+  if (self.context == NULL) return;
+  CGContextTranslateCTM(self.context, width, height);
+  CGContextScaleCTM(self.context, -1, -1);
+}
+
 @end

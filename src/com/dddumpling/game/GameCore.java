@@ -25,7 +25,7 @@ final class GameCore {
     }
 
     // ---- states -------------------------------------------------------------
-    static final int TITLE = 0, PLAY = 1, OVER = 2, BONUS = 3;
+    static final int TITLE = 0, PLAY = 1, OVER = 2, BONUS = 3, DUEL = 4;
 
     /** First steamer target; every successful opening adds {@link Steamer#GOAL_STEP}. */
     static final int STEAMER_START = 10;
@@ -413,6 +413,7 @@ final class GameCore {
         /** A whole matchup, with a dramatic pause and an emphatic opponent name. */
         default void announceVersus(int entry,int boss) {}
         default void announceVersus(int entry,int boss,int skin) {announceVersus(entry,boss);}
+        default void announceDuel(String text) {explain(text);}
         /** Current word offset in the matchup, or -1 when the voice supplies no word timing. */
         default int versusSpeechOffset() {return -1;}
         /** Stop talking mid-sentence: the panel has gone. */
@@ -675,6 +676,8 @@ final class GameCore {
     final Starter starter = new Starter();
     final TitleStart titleStart = new TitleStart();
     final ModeSelector modes = new ModeSelector();
+    final Random duelSeeds;
+    Duel duel;
     final Survival survival = new Survival();
     final TimeAttack timeAttack = new TimeAttack();
     final DuckBodies ducks = new DuckBodies();
@@ -1686,6 +1689,7 @@ final class GameCore {
         this.progress = new Progress(store, trackProgress);
         this.leaderboards = new LeaderboardSubmissions(store,trackProgress);
         this.rnd = new Random(seed);
+        duelSeeds = new Random(seed ^ 0x42414f5653L);
         landBonus=new LandBonus(seed);
         boss.alligator.cueRandom.setSeed(seed^0x4741544f52L);
         survival.blurbs.setSeed(seed^0x5241494e424f57L);
@@ -1925,7 +1929,8 @@ final class GameCore {
         preferences.apply(this);
         if (band.active) return;
         if (sound != null) {
-            if(timeAttack.versus.active(this))sound.versusMusic();
+            if(duel!=null)duel.music(this);
+            else if(timeAttack.versus.active(this))sound.versusMusic();
             else if (boss.active()) sound.bossMusic(true);
             else sound.selectMusic(normalMusicChoice());
         }
@@ -2241,6 +2246,7 @@ final class GameCore {
     }
 
     void toTitle() {
+        if(duel!=null) {duel.leave(this);return;}
         landBonus.reset();forestCritters.reset();swampFireflies.reset();
         steamer.selectionGlow=0;
         stopCombatSounds();
@@ -2419,6 +2425,7 @@ final class GameCore {
 
     /** Player pressed key {@code g}. Returns true when it advanced a word. */
     boolean tapKey(int g, Layout L) {
+        if(duel!=null)return duel.key(this,g,L);
         if (paused || onboarding.rescueGuide || onboarding.briefing && (onboarding.speech==TutorialSpeech.RETRY || onboarding.speech==TutorialSpeech.DIVIDE_TAPS)
                 || timeAttack.versus.active(this)) return false;
         if (boss.kind == Boss.SLIME && boss.slimeKeyLock > 0f
@@ -2937,6 +2944,7 @@ final class GameCore {
     void update(float dt, Layout L) { update(dt, dt, L); }
 
     void update(float dt, float elapsed, Layout L) {
+        if(duel!=null) {if(!paused)duel.update(this,elapsed,L);return;}
         landBonus.clean(this);forestCritters.clean(this);swampFireflies.clean(this);
         leaderboardUi.update(this);
         leaderboardNotice.update(this,elapsed);

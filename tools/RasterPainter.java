@@ -42,8 +42,9 @@ final class RasterPainter implements Painter {
 
     /** Clip in buffer pixels, inclusive. */
     private int clipL, clipT, clipR, clipB;
-    /** Seven slots per save(): transform, rectangle clip and cutout count. */
-    private final float[] stack = new float[7 * 32];
+    private boolean turned;
+    /** Eight slots per save(): transform, rectangle clip and cutout count. */
+    private final float[] stack = new float[8 * 32];
     private int sp;
     private final java.util.List<float[]> cutouts = new java.util.ArrayList<float[]>();
 
@@ -108,6 +109,7 @@ final class RasterPainter implements Painter {
         float a = ((color >>> 24) / 255f) * (cov > 1 ? 1 : cov);
         if (a <= 0.0015f) return;
         int i = y * bw + x;
+        if(turned)i=buf.length-1-i;
         int d = buf[i];
         int dr = (d >> 16) & 0xFF, dg = (d >> 8) & 0xFF, db = d & 0xFF;
         int sr = (color >> 16) & 0xFF, sg = (color >> 8) & 0xFF, sb = color & 0xFF;
@@ -430,6 +432,7 @@ final class RasterPainter implements Painter {
     }
 
     @Override public void save() {
+        stack[sp++] = turned ? 1 : 0;
         stack[sp++] = tx;
         stack[sp++] = ty;
         stack[sp++] = clipL;
@@ -448,6 +451,13 @@ final class RasterPainter implements Painter {
         clipL = (int) stack[--sp];
         ty = stack[--sp];
         tx = stack[--sp];
+        turned = stack[--sp] != 0;
+    }
+
+    // Reverse the final write so text masks, clips and gradients share exactly the same transform.
+    @Override public void halfTurn(float width,float height) {
+        if(width!=w || height!=h || tx!=0 || ty!=0)throw new IllegalStateException("Expected full viewport");
+        turned=!turned;
     }
 
     @Override public void translate(float dx, float dy) {

@@ -5,7 +5,7 @@ final class ReleaseChange extends Draw {
     static final int TRAVEL=0, STARS=1, BUGS=2, SHUFFLE=3, DISGUISE=4, SLIME=5,
             PAIR=6, FLEX=7, TEAM=8, NEWS=9, FLURRY=10, MISC=11, SETTINGS=12, SWIPE=13, SCORES=14, OCTOPULSE=15,
             COMPANION=16, TUTORIAL=17, TOWN=18, SURVIVAL=19, TIME_ATTACK=20, SWAMP=21, RUSH=22, FOG=23, HALLOWEEN=24, RAINBOW=25, BOSS_RETRY=26,
-            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38, KEY_TAPS=39;
+            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38, KEY_TAPS=39, DUEL=40;
     private static final class FogIcon {
         static final GameCore.Enemy WORD=new GameCore.Enemy();
         static {WORD.word=new int[]{0,1,2};WORD.enterT=1f;WORD.swampKind=SwampEnemies.FOG;}
@@ -133,7 +133,19 @@ final class ReleaseChange extends Draw {
         if(homes(id)) {
             ReleaseHomes.icon(p,id==ARENA_HOMES,x,y,r,time);return;
         }
-        if(id==KEY_TAPS) {
+        if(id==DUEL) {
+            float rally=(float)Math.cos(time*4.2f);
+            for(int side=0;side<2;side++) {
+                float sign=side==0?-1:1,dx=x+sign*r*.63f;
+                float hit=Math.max(0,rally*sign);
+                int friend=side==0?0:Collect.bossPrize(Boss.SLIME);
+                p.strokeCircle(dx,y,r*.46f,fadeBy(DuelScreen.color(side),.38f+.55f*hit),r*.046f);
+                Trinket.drawReacting(p,friend,dx,y+hit*r*.052f,r*(.394f-.045f*hit),time,1,hit>.74f?5:8,.6f);
+                TitleBubbleFont.draw(p,side==0?'V':'S',x+sign*r*.173f,y+r*.47f,r*.32f,GOLD,1,time,1);
+            }
+            SlimeFightScreen.glob(p,x+r*.60f*rally,y-r*(.83f-.42f*rally*rally),r*.17f,
+                    DuelScreen.color(Math.sin(time*4.2f)>0?1:0));
+        } else if(id==KEY_TAPS) {
             keyTaps(p,x,y,r,time);
         } else if(id==SWAMP_SCENERY) {
             ReleaseHomes.swampIcon(p,x,y,r,time,celebration);

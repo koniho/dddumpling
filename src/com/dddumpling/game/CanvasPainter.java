@@ -332,4 +332,5 @@ final class CanvasPainter implements Painter, ArtStamp {
     @Override public void translate(float dx, float dy) {
         canvas.translate(dx, dy);
     }
+    @Override public void halfTurn(float w,float h) { canvas.rotate(180f,w*.5f,h*.5f); }
 }

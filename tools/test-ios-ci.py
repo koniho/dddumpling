@@ -73,8 +73,9 @@ class Selection(unittest.TestCase):
             self.assertEqual(result['tests'], ['DDDumplingTests', 'DDDumplingUITests'])
             self.assertFalse(result['archive'])
 
-    def test_input_selection_includes_physical_keyboard_coverage(self):
-        targets = {'DDDumplingUITests/SmokeTests/testPhysicalKeyboardFourKeys',
+    def test_input_selection_includes_head_to_head_and_keyboard_coverage(self):
+        targets = {'DDDumplingUITests/SmokeTests/testHeadToHead',
+                   'DDDumplingUITests/SmokeTests/testPhysicalKeyboardFourKeys',
                    'DDDumplingUITests/SmokeTests/testPhysicalKeyboardSixKeys',
                    'DDDumplingTests/DDKeyboardTests'}
         for path in ['ios/java/com/dddumpling/game/IOSGame.java', 'ios/tests/IOSInputTest.java',

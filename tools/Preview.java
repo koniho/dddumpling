@@ -8,6 +8,52 @@ import java.io.File;
  * without a build/install cycle: same Layout, same Renderer, same state machine as the APK.
  */
 final class Preview {
+    private static void duelFrames(File dir,Layout L,int w,int h,int ss) throws Exception {
+        if(!wantedGroup("duel-"))return;
+        GameCore c=TestModeSelector.title();
+        shot(dir,"duel-entry",c,L,w,h,ss);
+        Duel.open(c);Duel d=c.duel;
+        DuelHand a=d.hand[0],b=d.hand[1];
+        shot(dir,"duel-setup",c,L,w,h,ss);
+        a.level=DuelHand.LITTLE;b.level=DuelHand.SPICY;d.rule=Duel.SPLAT;
+        shot(dir,"duel-family",c,L,w,h,ss);
+        d.start(c,L);step(c,L,1.28f);
+        shot(dir,"duel-vs",c,L,w,h,ss);
+        step(c,L,2.9f);
+        shot(dir,"duel-keys",c,L,w,h,ss);
+        a.incoming=1.15f;a.deal(d.board,DuelHand.DRAG);b.deal(d.board,DuelHand.CUT);
+        shot(dir,"duel-splat",c,L,w,h,ss);
+        DuelBoard field=d.board;
+        a.down(c,4,field.w*.09f,field.h*.56f);a.up(4);
+        b.down(c,7,field.edge(-1),field.cy);b.move(c,7,field.edge(1),field.cy);
+        step(c,L,.145f);shot(dir,"duel-return",c,L,w,h,ss);
+        a.level=b.level=DuelHand.STANDARD;d.rule=Duel.TUG;
+        d.start(c,L);step(c,L,3.7f);
+        a.pull=4;b.pull=2;
+        for(int i=0;i<=DuelHand.CATCH;i+=2) {
+            a.deal(d.board,i);b.deal(d.board,i+1);step(c,L,.51f);
+            shot(dir,"duel-play-"+i,c,L,w,h,ss);
+        }
+        b.deal(field,DuelHand.TRACE);b.shape=1;b.trace.setShape(TraceGesture.shape(b.shape));
+        for(int i=0;i<=32;i++) {
+            float at=b.trace.length*i/48;
+            float x=field.cx+b.trace.coordinate(at,0)*field.traceR();
+            float y=field.cy+b.trace.coordinate(at,1)*field.traceR();
+            if(i==0)b.down(c,4,x,y);else b.move(c,4,x,y);
+        }
+        for(int i=0;i<a.goal;i++)a.key(c,a.wanted());
+        step(c,L,.2f);shot(dir,"duel-lid",c,L,w,h,ss);
+        d.pause(c);shot(dir,"duel-pause",c,L,w,h,ss);
+        d.back(c);d.remaining=.025f;step(c,L,.84f);
+        shot(dir,"duel-result",c,L,w,h,ss);
+        d.back(c);d.rule=Duel.RUSH;d.cpu=2;
+        shot(dir,"duel-cpu",c,L,w,h,ss);
+        d.start(c,L);step(c,L,4.1f);a.combo=7;a.score=390;b.score=120;d.remaining=4.3f;
+        shot(dir,"duel-rush",c,L,w,h,ss);
+        a.combo=6;
+        for(int i=0;i<a.goal;i++)a.key(c,a.wanted());
+        step(c,L,.09f);shot(dir,"duel-combo",c,L,w,h,ss);
+    }
     private static void swampVistaFrames(File dir,Layout L,int w,int h,int ss) throws Exception {
         if(!wantedGroup("248-"))return;
         for(float age:new float[]{0,8,18,32,55,90}) {
@@ -2318,6 +2364,7 @@ final class Preview {
 
         }
         if(wantedGroup("214-"))AccessoryPreview.frames(dir,L,w,h,ss);
+        duelFrames(dir,L,w,h,ss);
         swampVistaFrames(dir,L,w,h,ss);
         forestTerrainFrames(dir,L,w,h,ss);
         landBonusFrames(dir,L,w,h,ss);

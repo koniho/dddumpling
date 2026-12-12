@@ -99,11 +99,15 @@ final class Fx {
     }
 
     static void updateParticles(GameCore c, float dt) {
-        for (int i = c.particles.size() - 1; i >= 0; i--) {
-            GameCore.Particle p = c.particles.get(i);
+        updateParticles(c.particles,dt);
+    }
+
+    static void updateParticles(java.util.List<GameCore.Particle> particles,float dt) {
+        for (int i = particles.size() - 1; i >= 0; i--) {
+            GameCore.Particle p = particles.get(i);
             p.life -= dt;
             if (p.life <= 0) {
-                c.particles.remove(i);
+                particles.remove(i);
                 continue;
             }
             if(p.rainbowStar || p.slimeRipple)continue;

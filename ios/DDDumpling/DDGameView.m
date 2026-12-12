@@ -404,9 +404,9 @@
         [self.gameCenter showAchievements]; [self.game externalFinished];
     }
     [self.game cloudStatusWithInt:(jint)[self.gameCloud uiStatus]];
-    [self.game cloudReduceMotionWithBoolean:UIAccessibilityIsReduceMotionEnabled()];
     if ([self.game takeCloudAction] == 1) [self.gameCenter requestSignIn];
 #endif
+    [self.game cloudReduceMotionWithBoolean:UIAccessibilityIsReduceMotionEnabled()];
     DDAppDelegate *app = (DDAppDelegate *)UIApplication.sharedApplication.delegate;
     NSDictionary *tap = [app takeLeaderboardTap];
     if (tap) [self.game openLeaderboardNotificationWithInt:[tap[@"leaderboard_board"] intValue]

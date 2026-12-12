@@ -61,6 +61,9 @@ final class Narration {
     static String versus(int entry,int boss,int skin) {
         return say(Collect.NAME[entry]+"... versus "+Skins.bossName(skin,boss)+"!");
     }
+    static String duel(int left,int right) {
+        return say(Collect.NAME[left]+"... versus "+Collect.NAME[right]+"!");
+    }
 
     /**
      * What to say, in order: the name, where it lives, and the story in one piece.

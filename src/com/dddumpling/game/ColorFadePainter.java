@@ -71,4 +71,5 @@ final class ColorFadePainter implements Painter, ArtStamp {
     public void save() { p.save(); }
     public void restore() { p.restore(); }
     public void translate(float x,float y) { p.translate(x,y); }
+    public void halfTurn(float w,float h) { p.halfTurn(w,h); }
 }

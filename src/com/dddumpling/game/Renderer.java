@@ -33,6 +33,7 @@ final class Renderer extends Draw {
             public DuckBodies ducks() {return c.ducks;}
             public GatorCompanion gator() {return c.gator;}
         };
+        if(c.duel!=null) {DuelScreen.draw(p,c,L);return;}
         if(c.onboarding.practice!=null) {
             Onboarding.draw(p,c,L);
             if(c.settingsOpen)PlayerSettings.draw(p,c,L);
@@ -873,18 +874,21 @@ final class Renderer extends Draw {
         if (!c.ninja()) return;
         float fade = c.fingerDown ? 1f : c.strokeFade / Blade.STROKE_FADE;
         if (fade <= 0f) return;
-        float intensity=NinjaSlashes.strength(c.strokeKills);
-        float r = L.enemyR * Blade.BLADE*(1f+.65f*intensity);
-        int hue = Glyph.cycle(c.clock * 1.6f);
+        blade(p,c.bladeFromX,c.bladeFromY,c.fingerX,c.fingerY,L.enemyR,c.strokeKills,c.clock,fade);
+    }
+
+    static void blade(Painter p,float fromX,float fromY,float x,float y,float size,int cuts,float clock,float fade) {
+        float r = size * Blade.BLADE*(1f+.65f*NinjaSlashes.strength(cuts));
+        int hue = Glyph.cycle(clock * 1.6f);
 
         // Three passes, widest and faintest first, so the edge has a glow around it.
         for (int k = 3; k >= 1; k--) {
-            p.line(c.bladeFromX, c.bladeFromY, c.fingerX, c.fingerY,
+            p.line(fromX, fromY, x, y,
                     fadeBy(Glyph.withAlpha(k == 1 ? INK : hue, k == 1 ? 235 : 70 / k), fade),
                     r * (k == 1 ? 0.20f : 0.34f * k));
         }
-        p.fillCircle(c.fingerX, c.fingerY, r * 0.60f, fadeBy(Glyph.withAlpha(hue, 110), fade));
-        p.fillCircle(c.fingerX, c.fingerY, r * 0.26f, fadeBy(Glyph.withAlpha(INK, 250), fade));
+        p.fillCircle(x, y, r * 0.60f, fadeBy(Glyph.withAlpha(hue, 110), fade));
+        p.fillCircle(x, y, r * 0.26f, fadeBy(Glyph.withAlpha(INK, 250), fade));
     }
 
     /**
@@ -972,8 +976,12 @@ final class Renderer extends Draw {
     }
 
     static void particles(Painter p, GameCore c) {
-        for (int i = 0; i < c.particles.size(); i++) {
-            GameCore.Particle q = c.particles.get(i);
+        particles(p,c.particles);
+    }
+
+    static void particles(Painter p,java.util.List<GameCore.Particle> particles) {
+        for (int i = 0; i < particles.size(); i++) {
+            GameCore.Particle q = particles.get(i);
             if(q.slime!=null || q.slimeRipple)continue;
             float k = q.life / q.max;
             if(q.rainbowStar) {
@@ -986,6 +994,22 @@ final class Renderer extends Draw {
     }
 
     // ---- key deck -----------------------------------------------------------
+
+    static void keyPlate(Painter p,float cx,float cy,float r,int col,float press,float appear,boolean disabled) {
+        if (press > 0.02f) {
+            // Ripple outward as the press decays.
+            p.strokePoly(Glyph.hex(cx, cy, r * (1.05f + 0.42f * (1f - press))),
+                    Glyph.withAlpha(col, (int) (210 * press)), r * 0.07f);
+        }
+        float[] shape=Glyph.hex(cx,cy,r);
+        p.fillPoly(shape, Glyph.withAlpha(col, (int) ((disabled ? 18 : 36 + 150 * press) * appear)));
+        p.strokePoly(shape, Glyph.withAlpha(col, (int) ((190 + 65 * press) * appear)), r * 0.085f);
+    }
+
+    static void keyFriend(Painter p,int g,float cx,float cy,float r,int col,float press) {
+        Kawaii.draw(p, g, cx, cy, r * 0.60f * (1f + 0.12f * press), col,
+                1f + 0.20f * press, 0.25f + 0.6f * press);
+    }
 
     static void keys(Painter p, GameCore c, Layout L) {
         if(c.state==GameCore.TITLE)return;
@@ -1046,15 +1070,7 @@ final class Renderer extends Draw {
                 p.strokePoly(Glyph.hex(cx, cy, r * 1.12f),
                         Glyph.withAlpha(col, (int) (60 + 145 * pulse)), r * 0.06f);
             }
-            if (press > 0.02f) {
-                // Ripple outward as the press decays.
-                p.strokePoly(Glyph.hex(cx, cy, r * (1.05f + 0.42f * (1f - press))),
-                        Glyph.withAlpha(col, (int) (210 * press)), r * 0.07f);
-            }
-
-            p.fillPoly(Glyph.hex(cx, cy, r), Glyph.withAlpha(col, (int) ((bossDisabled ? 18 : 36 + 150 * press) * appear)));
-            p.strokePoly(Glyph.hex(cx, cy, r), Glyph.withAlpha(col, (int) ((190 + 65 * press) * appear)),
-                    r * 0.085f);
+            keyPlate(p,cx,cy,r,col,press,appear,bossDisabled);
 
             // Apply availability after skin artwork chooses its colors, including costume details.
             Painter keyArt = disabledAmount > 0f
@@ -1073,8 +1089,7 @@ final class Renderer extends Draw {
             } else if (c.state == GameCore.BONUS && c.starBonus) {
                 starArrow(keyArt, cx, cy, r, g < Glyph.COUNT / 2 ? -1f : 1f, col, press);
             } else {
-                Kawaii.draw(keyArt, g, cx, cy, r * 0.60f * (1f + 0.12f * press), col,
-                        1f + 0.20f * press, 0.25f + 0.6f * press);
+                keyFriend(keyArt,g,cx,cy,r,col,press);
             }
             if (stolen) stolenKeyBadge(p, cx + r * .54f, cy + r * .54f, r * .28f);
             if (c.boss.kind == Boss.SLIME && c.boss.slimeKeyLock > 0f)

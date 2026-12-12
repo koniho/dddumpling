@@ -128,6 +128,7 @@ Keep a separate entry only when it communicates a distinct change the player nee
 | `boss_retry` | Adventure boss retries | Companion and Slime beneath a colorful retry arrow |
 | `survival` | Survival runs and duck rewards | Duck riding rainbow stripes |
 | `time_attack` | Boss Time Attack runs | Slime boss and ticking stopwatch |
+| `duel` | Head to Head | Cream Bao and Slime Bud volley a slime glob above the VS letters |
 | `swamp` | Swampland and Gummy Gator | Gator among lily pads, cattails and fireflies |
 | `rush` | Fast single-key enemies | Glowing shooting-star enemy with a star trail |
 | `fog` | Fog-hidden enemy prompts | Readable lead key and silhouettes inside the game's animated fog |

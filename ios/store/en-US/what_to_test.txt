@@ -1,3 +1,5 @@
-Play in Simplified Chinese, Japanese, or Indonesian! The game follows your supported device language, or you can choose one in Settings. Prompts, tutorials, stories, and release notes are translated, with narration when a matching local voice is available. Squishies keep their English names with translated subtitles. Run summaries have a clearer background.
+Head to Head is on the title screen! Share a phone from opposite ends or play the CPU. Chase combos in Squish Rush, send slime back in Slime Splat, or pull a dumpling into your basket in Bao Tug. Each player can pick Little Hands, Even or Extra Spicy.
 
-Please test automatic language selection and switching between English, Simplified Chinese, Japanese, and Indonesian. Check prompts, tutorials, release notes, squishy subtitles, and narration with a matching local voice. Verify readable run summaries.
+The title screen now saves the keys for play, leaving more room to choose a game.
+
+Please try all three games with a friend and the CPU. Check simultaneous swipes, Little Hands tap blocks, and rematches from both ends.

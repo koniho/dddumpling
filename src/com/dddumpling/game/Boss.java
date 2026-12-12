@@ -129,7 +129,8 @@ final class Boss {
      * which is what makes the glob feel like it is being torn out rather than towed. The snap is the
      * emphatic one — it is the payoff frame of the whole mechanic.
      */
-    private static final float PULL_K = 0.85f, SNAP_BACK = 0.9f;
+    static final float PULL_K = 0.85f;
+    private static final float SNAP_BACK = 0.9f;
     /** How wide the forgiving damage strip is, in glob radii. */
     private static final float GLOB_EDGE = 2f;
     /** Invisible pickup radius around the body-path patch, in logical glob radii. */

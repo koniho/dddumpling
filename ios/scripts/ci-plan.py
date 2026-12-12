@@ -11,6 +11,7 @@ SUITES = {
     'storage': ['DDDumplingTests/DDStoreTests'],
     'render': ['DDDumplingTests/DDPainterTests', 'DDDumplingUITests/SmokeTests/testProductionScenesRender'],
     'input': ['DDDumplingUITests/SmokeTests/testTitleStartsGameAndBackgroundPauses',
+              'DDDumplingUITests/SmokeTests/testHeadToHead',
               'DDDumplingUITests/SmokeTests/testBossAcceptsPinchAndSwipeWithoutCrashing',
               'DDDumplingUITests/SmokeTests/testPhysicalKeyboardFourKeys',
               'DDDumplingUITests/SmokeTests/testPhysicalKeyboardSixKeys',

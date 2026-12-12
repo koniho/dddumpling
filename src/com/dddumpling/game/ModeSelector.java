@@ -5,7 +5,7 @@ final class ModeSelector extends Draw {
     static final int ADVENTURE=0, SURVIVAL=1, TIME_ATTACK=2;
     static final String[] NAMES={"ADVENTURE","SURVIVAL","BOSS TIME ATTACK"};
     static final float CHANGE=.32f;
-    private static final int SCENE=8, FIRST_START=9;
+    private static final int SCENE=8, FIRST_START=9, HEAD_TO_HEAD=10;
     static final float SWIPE_DISTANCE=.18f, SWIPE_RETURN=.22f;
     final AdventureTitle adventureTitle=new AdventureTitle();
     int selected=ADVENTURE, previous=ADVENTURE, direction=1;
@@ -60,6 +60,7 @@ final class ModeSelector extends Draw {
     }
     static float arrowX(Layout L,int direction) { return L.w*(direction<0?.065f:.935f); }
     int hit(GameCore c,Layout L,float x,float y) {
+        if(DuelScreen.entryHit(c,L,x,y))return HEAD_TO_HEAD;
         if(TitleStart.hit(c,L,x,y))return FIRST_START;
         int bossHit=c.timeAttack.hit(c,L,x,y);if(bossHit!=0)return bossHit;
         if(!visible(c) || x<L.padL || x>L.w-L.padR)return 0;
@@ -159,7 +160,8 @@ final class ModeSelector extends Draw {
             int target=pressed;boolean tap=!moved && !dragged && hit(c,L,x,y)==target;
             cancelTouch();
             if(tap && target!=0) {
-                if(target==4 || target==6)c.timeAttack.choose(c,target==4?-1:1);
+                if(target==HEAD_TO_HEAD)Duel.open(c);
+                else if(target==4 || target==6)c.timeAttack.choose(c,target==4?-1:1);
                 else if(target==2 || target==5 || target==TimeAttack.SCENE || target==SCENE || target==FIRST_START)start(c);
                 else {int direction=target==1?-1:1;select(c,(selected+direction+NAMES.length)%NAMES.length,direction);}
             }

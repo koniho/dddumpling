@@ -50,6 +50,7 @@ final class CoreTest {
         group("Back", () -> TestBack.navigation(L));
         group("Survival", () -> TestSurvival.all(L));
         group("Modes", () -> TestModeSelector.all(L));
+        group("Duel", () -> TestDuel.all(L));
         group("Rules", () -> {
             TestRules.layout(L);
             TestRules.targeting(L);

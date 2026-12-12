@@ -24,7 +24,8 @@ final class TitleStart extends Draw {
     private static float ease(float t) {t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
     private static float clamp(float n,float limit) {return Math.max(-limit,Math.min(limit,n));}
     static boolean visible(GameCore c) {
-        return c.modes.entryAvailable(c) && Starter.eligible(c) && !c.starter.open;
+        // Restarting between choosing a friend and meeting it hides the regular selector too.
+        return c.modes.entryAvailable(c) && (Starter.eligible(c) || Starter.introPending(c)) && !c.starter.open;
     }
     static float y(Layout L) { return L.h*.49f; }
     static boolean hit(GameCore c,Layout L,float x,float y) {

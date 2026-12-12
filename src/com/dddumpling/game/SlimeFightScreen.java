@@ -145,14 +145,14 @@ final class SlimeFightScreen extends Draw {
                 Glyph.withAlpha(0xFF315D45, 100), L.unit * 0.08f);
     }
 
-    private static void glob(Painter p, float x, float y, float r, int color) {
+    static void glob(Painter p, float x, float y, float r, int color) {
         p.fillCircle(x, y, r * 1.10f, Glyph.withAlpha(color, 105));
         p.fillCircle(x, y, r, Glyph.withAlpha(color, 225));
         p.strokeCircle(x, y, r, Glyph.mix(color, 0xFFFFFFFF, 0.55f), r * 0.13f);
         p.fillCircle(x - r * 0.29f, y - r * 0.33f, r * 0.20f, 0xBFFFFFFF);
     }
 
-    private static void splat(Painter p, float x, float y, float r, int color, float fade, int seed) {
+    static void splat(Painter p, float x, float y, float r, int color, float fade, int seed) {
         p.fillPoly(star(x, y, r * 1.55f, r * (0.48f + hash(seed) * 0.18f), 7,
                 hash(seed * 31 + 4) * Softbody.TAU), fadeBy(Glyph.withAlpha(color, 145), fade));
         p.fillCircle(x, y, r * 0.72f, fadeBy(Glyph.withAlpha(color, 190), fade));

@@ -98,6 +98,13 @@ src/com/dddumpling/game/SurvivalDemo.java
 src/com/dddumpling/game/SurvivalEnd.java
 src/com/dddumpling/game/PowerRush.java
 src/com/dddumpling/game/ModeSelector.java
+src/com/dddumpling/game/Duel.java
+src/com/dddumpling/game/DuelBoard.java
+src/com/dddumpling/game/DuelHand.java
+src/com/dddumpling/game/DuelBot.java
+src/com/dddumpling/game/DuelScreen.java
+src/com/dddumpling/game/DuelPrompts.java
+src/com/dddumpling/game/DuelEffects.java
 src/com/dddumpling/game/Starter.java
 src/com/dddumpling/game/RunCompanion.java
 src/com/dddumpling/game/SteamerCompanion.java

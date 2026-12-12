@@ -701,6 +701,50 @@ public final class IOSInputTest extends Check {
         check("ninja cancellation extinguishes held stroke", !c.touchDown);
     }
 
+    private static void headToHead() {
+        IOSGame game=game();GameCore c=game.core();Layout L=game.geometry();
+        Host host=new Host();game.setHost(host);
+        tap(game,L.w*.5f,DuelScreen.entryY(L));
+        check("title touch opens a duel with two embedded controls",c.duel!=null
+                && !game.showsBackButton() && !game.paused());
+        if(c.duel==null)return;
+        game.update(DT);
+        Duel d=c.duel;DuelBoard b=d.board;float mid=L.h*.5f;
+        float x=L.w*.645f,y=mid+b.h*.85f;
+        game.touch(one(0,19,x,y));
+        game.touch(two(5,1,19,x,y,3,L.w-x,L.h-y));
+        game.touch(two(6,0,3,L.w-x,L.h-y,19,x,y));
+        game.touch(one(1,19,x,y));
+        check("both ready fingers survive iOS packet reordering",d.phase==Duel.VERSUS);
+        for(int i=0;i<300 && d.phase==Duel.VERSUS;i++)game.update(DT);
+        check("duel intro reaches play with one clash haptic",d.phase==Duel.PLAY && host.impacts==1);
+        DuelHand a=d.hand[0],r=d.hand[1];
+        a.deal(b,DuelHand.CUT);r.deal(b,DuelHand.CUT);
+        float left=b.edge(-1),right=b.edge(1),near=mid+b.cy,far=mid-b.cy;
+        game.touch(one(0,13,left,near));game.touch(two(5,1,13,left,near,47,right,far));
+        int ticks=host.ticks;
+        game.touch(new IOSTouch(2,0,new int[]{47,13},new float[]{right,left},new float[]{far,near},
+                new float[][]{{left,right}},new float[][]{{far,near}}));
+        game.update(DT);game.update(DT);
+        check("coalesced two-ended cut and one tick for the frame",a.clears==1 && r.clears==1 && host.ticks==ticks+1);
+        a.deal(b,DuelHand.DRAG);r.deal(b,DuelHand.DRAG);
+        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,b.cx,far));
+        game.touch(one(3,9,b.cx,near));
+        check("iOS cancellation releases every duel pointer",a.drag<0 && r.drag<0);
+        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,b.cx,far));
+        float time=d.remaining;
+        game.background(true);game.background(false);game.update(.24f);
+        game.touch(two(2,0,9,right,near,37,left,far));
+        check("app interruption freezes both players and clears gestures",c.paused && a.drag<0 && r.drag<0 && time==d.remaining);
+        tap(game,L.w*.5f,mid-b.h*.60f);
+        check("far player can resume after interruption",!c.paused);
+        game.back();game.back();game.update(.05f);
+        check("native back pauses and resumes",d.remaining<time && d.phase==Duel.PLAY);
+        game.debugScene("duel:splat");
+        check("simulator preview uses the live VS and CPU",c.duel.cpu==2 && c.duel.rule==Duel.SPLAT
+                && c.duel.phase==Duel.VERSUS);
+    }
+
     private static void steamerAndPanic() {
         IOSGame game = game(); GameCore c = game.core(); Layout l = game.geometry();
         c.startGame(); c.playtestSteamer(l);
@@ -1322,7 +1366,7 @@ public final class IOSInputTest extends Check {
         highScores();leaderboardNavigation();leaderboardNotifications();notificationPreview();
         updatePrompt(); releaseAttention(); releaseNotes(); releaseFeedback(); packets(); titleAndLifecycle(); starsAndLand(); starFeedback(); starCompletionStorm(); bossOwnership(); ninjaHistory();
         steamerAndPanic(); forgivingRescue(); caseBackSwipes(); caseAndSettings(); storyDumplingInput(); outfitDragOff(); outfitFeedback(); outfitShake(); firstTitleEntry(); modeSelector(); survival();
-        debugScenes(); swampReplay(); linkedChord();
+        debugScenes(); headToHead(); swampReplay(); linkedChord();
         System.out.println("iOS input: " + pass + " passed, " + fail + " failed");
         if (fail != 0) throw new AssertionError("iOS input regressions");
     }

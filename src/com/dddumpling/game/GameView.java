@@ -239,6 +239,16 @@ public class GameView extends View implements InputManager.InputDeviceListener, 
                     ev.getX(cloudIndex),ev.getY(cloudIndex));
         if(core.cloudUi.noticeTouch(core,layout,ev.getActionMasked(),ev.getPointerId(cloudIndex),
                 ev.getX(cloudIndex),ev.getY(cloudIndex)))return true;
+        if(core.duel!=null) {
+            int action=ev.getActionMasked(),i=ev.getActionIndex();
+            if(action==MotionEvent.ACTION_MOVE) {
+                for(int h=0;h<ev.getHistorySize();h++)for(int j=0;j<ev.getPointerCount();j++)
+                    core.duel.touch(core,layout,action,ev.getPointerId(j),ev.getHistoricalX(j,h),ev.getHistoricalY(j,h));
+                for(int j=0;j<ev.getPointerCount();j++)
+                    core.duel.touch(core,layout,action,ev.getPointerId(j),ev.getX(j),ev.getY(j));
+            } else core.duel.touch(core,layout,action,ev.getPointerId(i),ev.getX(i),ev.getY(i));
+            return true;
+        }
         if (core.paused) {
             int action = ev.getActionMasked();
             int hit = Pause.hit(layout, ev.getX(), ev.getY());
@@ -981,6 +991,11 @@ public class GameView extends View implements InputManager.InputDeviceListener, 
                 }
                 if(core.cloudUi.takeAction()!=0) ((MainActivity)getContext()).signInPlayGames();
                 tutorialFeedback();
+                if(core.duel!=null) {
+                    int feedback=core.duel.takeFeedback();
+                    if(feedback==2)performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    else if(feedback==1)tick();
+                }
                 int caveFeedback=Math.max(core.cart.scene.takeFeedback(),Math.max(core.cave.effects.takeFeedback(),core.mining.scene.takeFeedback()));
                 if(caveFeedback>0 && !core.paused && !core.settingsOpen)
                     performHapticFeedback(caveFeedback>1?HapticFeedbackConstants.LONG_PRESS:HapticFeedbackConstants.KEYBOARD_TAP);

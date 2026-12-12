@@ -105,7 +105,7 @@ final class BossVictory extends Draw {
         }
     }
 
-    private static void confetti(Painter p, float x, float y, float r, float t, float fade,
+    static void confetti(Painter p, float x, float y, float r, float t, float fade,
             int kind, boolean front) {
         for (int i = 0; i < 36; i++) {
             if ((i % 3 != 0) != front) continue;

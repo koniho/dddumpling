@@ -10,6 +10,16 @@ final class TestProduction extends Check {
         Layout L = new Layout();
         L.compute(640, 1400, 0, 0, 0, 0);
         TestReviewPrompt.run(L);
+        GameCore table=TestModeSelector.title();
+        float duelY=DuelScreen.entryY(L);
+        table.modes.touch(table,L,0,8,L.w*.5f,duelY);
+        table.modes.touch(table,L,1,8,L.w*.5f,duelY);
+        check("production title offers Head to Head",table.duel!=null && table.duel.phase==Duel.SETUP);
+        if(table.duel!=null) {
+            table.duel.cpu=2;table.duel.start(table,L);
+            advance(table,L,TimeAttackVersus.DURATION+6);
+            check("production CPU plays the shared board",table.duel.hand[1].clears>0);
+        }
         GameCore preview=new GameCore(new Mem(),237L);
         preview.leaderboardNotice.test(preview);
         check("production cannot create notification preview",!preview.leaderboardNotice.preview && preview.leaderboardNotice.board<0);

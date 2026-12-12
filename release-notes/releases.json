@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "0.1.46",
+      "changes": [
+        {
+          "icon": "duel",
+          "title": "Head to Head",
+          "autoReset": false,
+          "where": "On the title screen",
+          "why": "Face a friend across one phone or play the CPU. Race for points, sling slime or tug a bao! Try Little Hands for two big keys and hints."
+        },
+        {
+          "icon": "misc",
+          "title": "Little improvements",
+          "autoReset": false,
+          "improvements": [
+            {
+              "where": "Before you play",
+              "why": "Keys now appear when play starts, leaving more room to pick a game."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.1.45",
       "changes": [
         {

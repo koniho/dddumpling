@@ -587,9 +587,12 @@ static const jint DDStyleSwing = DDMusic_SWING_STYLE;
 }
 
 - (void)announceVersusWithInt:(jint)entry withInt:(jint)boss withInt:(jint)skin {
+  [self announceDuelWithNSString:[DDNarration versusWithInt:entry withInt:boss withInt:skin]];
+}
+
+- (void)announceDuelWithNSString:(NSString *)text {
   if (!_active || _interrupted || !_playbackAllowed || _effectsVolume <= 0) return;
-  [self speakText:[DDNarration versusWithInt:entry withInt:boss withInt:skin]
-           pitch:DDNarration_VERSUS_PITCH rate:DDNarration_VERSUS_RATE];
+  [self speakText:text pitch:DDNarration_VERSUS_PITCH rate:DDNarration_VERSUS_RATE];
   _versusUtterance = _lastUtterance;
   self.versusOffset = -1;
 }

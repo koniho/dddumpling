@@ -506,6 +506,24 @@ start the available mode. Adventure is the default. The display case and compani
 are shared; lands and their discovery tutorial appear only in Adventure. The choice is saved
 on the device across runs and app opens. Back from another mode saves Adventure as the selection
 without changing its progress.
+
+**Head to Head** opens from its own title button. Put the phone flat in portrait and
+play from opposite ends, or tap **2 Players** to choose an Easy, Medium or Hard CPU.
+Both players see the same sequence of challenges from their own end. Each seat can
+choose **Even** (four keys), **Little Hands** (two keys, hints, more time and simpler
+gestures) or **Extra Spicy** (six keys, longer sequences and less time).
+
+- **Squish Rush** gives 20 points for a match and 30 for a gesture. Consecutive clears
+  double points from the fourth clear and triple them from the seventh. A miss breaks the combo.
+- **Slime Splat** charges a throw with a match and launches it with a gesture. Swipe up in
+  the left lane to block, or tap there with Little Hands. An early block returns the glob
+  once. Five hits win.
+- **Bao Tug** pulls a shared bao one step per match or two per gesture. Get eight steps
+  ahead to win. A scoring tie at the bell gets one six-second tap race.
+
+The leader wins when the 45 seconds run out. Rematches keep the set's wins until
+either player goes back to setup. Duels leave solo scores and collections alone.
+
 When Survival is selected, its label bobs and cycles color over bright drifting rainbow stripes.
 Below it, the selected collected squishy demonstrates left and right Ninja swipes, then removes
 the mask and fires at single-prompt enemies on either side. The skit does not affect combat or saves.

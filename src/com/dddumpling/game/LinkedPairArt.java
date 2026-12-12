@@ -18,21 +18,12 @@ final class LinkedPairArt {
             float r = L.enemyR;
             float ax = c.enemyCentreX(a) + maskRadius(a, r) - r*0.14f, ay = a.y;
             float bx = c.enemyCentreX(b) - maskRadius(b, r) + r*0.14f, by = b.y;
-            float mx = (ax + bx) * 0.5f, my = (ay + by) * 0.5f;
-            if (my < -r*2f) continue;
-            float wiggle = (float) Math.sin(c.clock * 1.4f) * r * 0.012f;
+            if ((ay+by)*.5f < -r*2f) continue;
             int ac = Skins.keyColor(p,a.word[0]), bc = Skins.keyColor(p,b.word[0]);
             int ag = c.incognito() ? 0 : a.word[0], bg = c.incognito() ? 0 : b.word[0];
             GameCore.Enemy waiting = a.linkWaiting ? a : b.linkWaiting ? b : null;
-            float ahx = mx - r * 0.30f, bhx = mx + r * 0.30f;
-            float ahy = my + wiggle, bhy = my - wiggle;
             float strain = Math.max(a.linkStrain, b.linkStrain);
             if (waiting != null) strain = Math.max(strain, 0.65f);
-            float pose = Math.min(1f, strain/0.18f);
-            // Hold a firm flex pose; only the short release tail blends back to rest.
-            float limbR = r * (1f + pose*0.12f);
-            float bend = 0.025f + pose*0.375f;
-            Pulse wave = new Pulse(mx, Math.max(r*0.2f, (bx-ax)*0.5f), strain);
             // The entire limb layer is confined to the gap between the character silhouettes.
             // Its leaves, paws and flex overshoot cannot leak onto or behind either body.
             // Let the shared HUD backing fade the arms and characters together.
@@ -40,13 +31,7 @@ final class LinkedPairArt {
             p.clipRect(L.playLeft, 0f, L.playRight, L.dangerY);
             p.clipOutCircle(c.enemyCentreX(a), a.y, maskRadius(a, r));
             p.clipOutCircle(c.enemyCentreX(b), b.y, maskRadius(b, r));
-            limb(p, ag, ax, ay, ahx, ahy, limbR, 1f, ac, false, bend, wave);
-            limb(p, bg, bx, by, bhx, bhy, limbR, -1f, bc, false, bend, wave);
-            if (!fruit(ag)) extremity(p, ag, ahx, ahy, limbR, 1f, wave.tint(ac, ahx), false);
-            if (!fruit(bg)) extremity(p, bg, bhx, bhy, limbR, -1f, wave.tint(bc, bhx), false);
-            // Short foreground sections pass over the partner's limb; the rest stays behind it.
-            if (fruit(ag)) curl(p, ahx, ahy, limbR, 1f, ac, 0.35f, 0.65f, wave);
-            if (fruit(bg)) curl(p, bhx, bhy, limbR, -1f, bc, 0.65f, 0.90f, wave);
+            clasp(p,ag,bg,ac,bc,ax,ay,bx,by,r,strain,c.clock);
             p.restore();
             if (waiting != null) {
                 GameCore.Enemy next = waiting == a ? b : a;
@@ -57,6 +42,26 @@ final class LinkedPairArt {
 
             }
         }
+    }
+
+    static void clasp(Painter p,int ag,int bg,int ac,int bc,float ax,float ay,float bx,float by,
+            float r,float strain,float clock) {
+        float mx=(ax+bx)*.5f,my=(ay+by)*.5f;
+        float wiggle=(float)Math.sin(clock*1.4f)*r*.012f;
+        float ahx = mx - r * 0.30f, bhx = mx + r * 0.30f;
+        float ahy = my + wiggle, bhy = my - wiggle;
+        float pose = Math.min(1f, strain/0.18f);
+        // Hold a firm flex pose; only the short release tail blends back to rest.
+        float limbR = r * (1f + pose*0.12f);
+        float bend = 0.025f + pose*0.375f;
+        Pulse wave = new Pulse(mx, Math.max(r*0.2f, (bx-ax)*0.5f), strain);
+        limb(p, ag, ax, ay, ahx, ahy, limbR, 1f, ac, false, bend, wave);
+        limb(p, bg, bx, by, bhx, bhy, limbR, -1f, bc, false, bend, wave);
+        if (!fruit(ag)) extremity(p, ag, ahx, ahy, limbR, 1f, wave.tint(ac, ahx), false);
+        if (!fruit(bg)) extremity(p, bg, bhx, bhy, limbR, -1f, wave.tint(bc, bhx), false);
+        // Short foreground sections pass over the partner's limb; the rest stays behind it.
+        if (fruit(ag)) curl(p, ahx, ahy, limbR, 1f, ac, 0.35f, 0.65f, wave);
+        if (fruit(bg)) curl(p, bhx, bhy, limbR, -1f, bc, 0.65f, 0.90f, wave);
     }
 
     /** A collision cleaves the clasp, then the separated friends tumble offscreen. */

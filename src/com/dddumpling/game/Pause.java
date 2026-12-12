@@ -20,6 +20,7 @@ final class Pause extends Draw {
                 || c.starting() || c.starter.open || c.state != GameCore.TITLE || !c.modes.adventure();
     }
     static boolean back(GameCore c) {
+        if(c.duel!=null) {c.duel.back(c);return true;}
         if(c.wardrobe.screen.open) {c.wardrobe.screen.back(c);return true;}
         if(c.cloudUi.open) { c.cloudUi.close(c);return true; }
         if(c.updatePrompt.open) { c.updatePrompt.choose(c,false);return true; }
@@ -44,6 +45,7 @@ final class Pause extends Draw {
         return false;
     }
     static void release(GameCore c) {
+        if(c.duel!=null)c.duel.cancel();
         c.wardrobe.screen.cancelTouch();
         c.boss.alligator.pointer=-1;
         c.starter.cancelTouch();
@@ -56,6 +58,7 @@ final class Pause extends Draw {
         c.stopCombatSounds();
     }
     static void open(GameCore c) {
+        if(c.duel!=null) {c.duel.pause(c);return;}
         if (c.state != GameCore.PLAY && c.state != GameCore.BONUS) return;
         if (c.paused) return;
         if (c.band.active && c.sound != null) c.sound.bandPause(true);

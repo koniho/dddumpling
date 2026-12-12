@@ -90,4 +90,7 @@ interface Painter {
     void restore();
 
     void translate(float dx, float dy);
+
+    /** Turn a fresh viewport around for the player at the far end. Paired with save/restore. */
+    default void halfTurn(float width,float height) {}
 }

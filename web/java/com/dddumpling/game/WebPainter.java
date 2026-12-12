@@ -30,6 +30,9 @@ final class WebPainter implements Painter {
     public void save() {save(context);}
     public void restore() {restore(context);}
     public void translate(float x,float y) {translate(context,x,y);}
+    public void halfTurn(float w,float h) {halfTurn(context,w,h);}
+    @JSBody(params={"c","w","h"},script="c.translate(w,h);c.scale(-1,-1);")
+    private static native void halfTurn(JSObject c,float w,float h);
     @JSBody(params={"c","p","color","width","closed"},script="ddd.paint.poly(c,p,color,width,closed);") private static native void poly(JSObject c,@JSByRef float[] p,int color,float width,boolean closed);
     @JSBody(params="c",script="c.beginPath();") private static native void begin(JSObject c);
     @JSBody(params={"c","p"},script="ddd.paint.contour(c,p);") private static native void contour(JSObject c,@JSByRef float[] p);

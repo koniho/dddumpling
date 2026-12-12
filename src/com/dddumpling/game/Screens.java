@@ -73,6 +73,7 @@ final class Screens extends Draw {
         p.restore();
 
         TitleStart.draw(p,c,L);
+        DuelScreen.entry(p,c,L);
 
     }
 

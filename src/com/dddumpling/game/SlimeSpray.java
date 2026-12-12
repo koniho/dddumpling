@@ -17,6 +17,11 @@ final class SlimeSpray {
         // Cosmetic variation must not change later enemy or prompt generation.
         Random random=new Random(((long)Float.floatToIntBits(c.clock)<<32)
                 ^ Float.floatToIntBits(x) ^ (long)c.hits*193L ^ Float.floatToIntBits(y));
+        emit(c.particles,random,x,y,dx,dy,scale,drag);
+    }
+
+    static void emit(java.util.List<GameCore.Particle> particles,Random random,float x,float y,
+            float dx,float dy,float scale,boolean drag) {
         float heading=(float)Math.atan2(dy,dx);
         int count=drag?DRAG_DROPS:HIT_DROPS;
         for(int i=0;i<count;i++) {
@@ -33,7 +38,7 @@ final class SlimeSpray {
             p.size=scale*(.16f+random.nextFloat()*.26f);
             p.life=p.max=1.15f+random.nextFloat()*.5f;
             p.color=i%3==0?0xFFB9EF43:i%3==1?0xFF80DB2B:0xFF55B941;
-            c.particles.add(p);
+            particles.add(p);
         }
     }
 

@@ -92,6 +92,57 @@ final class SmokeTests: XCTestCase {
         add(shot)
     }
 
+    func testHeadToHead() {
+        let app = launch()
+        let game = app.otherElements["game"]
+        func tap(_ x: CGFloat, _ y: CGFloat) {
+            game.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+        }
+        func waitFor(_ value: String, timeout: TimeInterval = 12) {
+            expectation(for: NSPredicate(format: "value CONTAINS %@", value), evaluatedWith: game)
+            waitForExpectations(timeout: timeout)
+        }
+        tap(0.5, 0.903)
+        waitFor("duel=0;rule=0;cpu=0")
+        // Both ends choose Little Hands. The far player sees the opposite x and y axes.
+        tap(0.67, 0.74)
+        tap(0.33, 0.26)
+        capture(app, "duel-family")
+        tap(0.64, 0.865)
+        tap(0.36, 0.135)
+        waitFor("duel=1")
+        capture(app, "duel-versus")
+        waitFor("duel=2")
+        capture(app, "duel-rush")
+        let keys = game.value as? String ?? ""
+        // The first two-symbol sequence always has two different friends.
+        let near: CGFloat = keys.contains("nearKey=0") ? 0.26 : 0.74
+        let far: CGFloat = keys.contains("farKey=0") ? 0.74 : 0.26
+        tap(near, 0.88)
+        tap(far, 0.12)
+        tap(1 - near, 0.88)
+        tap(1 - far, 0.12)
+        waitFor("nearScore=20;farScore=20")
+        tap(0.07, 0.445)
+        waitFor("paused=true")
+        tap(0.5, 0.76)
+        waitFor("paused=false")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        waitFor("paused=true")
+        capture(app, "duel-pause")
+        tap(0.5, 0.845)
+        waitFor("duel=0")
+        tap(0.91, 0.55)
+        tap(0.67, 0.665)
+        waitFor("duel=0;rule=1;cpu=1")
+        tap(0.64, 0.865)
+        waitFor("duel=2;rule=1;cpu=1")
+        // Easy can miss the first deal, but must be able to finish a throw unaided.
+        waitFor("farScore=1", timeout: 24)
+        capture(app, "duel-splat")
+    }
+
     func testTitleStartsGameAndBackgroundPauses() {
         let app = launch()
         let game = app.otherElements["game"]

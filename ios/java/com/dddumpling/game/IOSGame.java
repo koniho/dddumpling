@@ -75,10 +75,10 @@ public final class IOSGame {
     public String cloudPrimary() { return Localization.text(core.cloudUi.primary()); }
     public void cloudChoose(boolean primary) { core.cloudUi.choose(core,primary?1:2); }
     public boolean handlesBack() { return Pause.handlesBack(core); }
-    public boolean showsBackButton() { return !core.cloudUi.open && core.state != GameCore.OVER && core.returnFade <= 0f && handlesBack(); }
+    public boolean showsBackButton() { return core.duel==null && !core.cloudUi.open && core.state != GameCore.OVER && core.returnFade <= 0f && handlesBack(); }
     public boolean paused() { return core.paused; }
     public boolean developerServicesVisible() {
-        return BuildFlags.DEVELOPER && (core.state == GameCore.TITLE || core.settingsOpen || core.paused);
+        return BuildFlags.DEVELOPER && core.duel==null && (core.state == GameCore.TITLE || core.settingsOpen || core.paused);
     }
     private void cancelPointers() {
         keyboard.clear();
@@ -122,6 +122,7 @@ public final class IOSGame {
     Layout geometry() { return layout; }
 
     public void layout(float width, float height, float left, float top, float right, float bottom) {
+        if(core.duel!=null && (layout.w!=width || layout.h!=height))core.duel.cancel();
         if (width > 0 && height > 0) layout.compute(width, height, left, top, right, bottom);
     }
     public boolean touch(IOSTouch ev) { return touch(ev,0f); }
@@ -149,6 +150,16 @@ public final class IOSGame {
         int cloudIndex=ev.getActionIndex();
         if(core.cloudUi.noticeTouch(core,layout,ev.getActionMasked(),ev.getPointerId(cloudIndex),ev.getX(cloudIndex),ev.getY(cloudIndex)))return true;
         if (ev.getActionMasked() == IOSTouch.ACTION_CANCEL) { cancelPointers(); return true; }
+        if(core.duel!=null) {
+            int action=ev.getActionMasked(),i=ev.getActionIndex();
+            if(action==IOSTouch.ACTION_MOVE) {
+                for(int h=0;h<ev.getHistorySize();h++)for(int j=0;j<ev.getPointerCount();j++)
+                    core.duel.touch(core,layout,action,ev.getPointerId(j),ev.getHistoricalX(j,h),ev.getHistoricalY(j,h));
+                for(int j=0;j<ev.getPointerCount();j++)
+                    core.duel.touch(core,layout,action,ev.getPointerId(j),ev.getX(j),ev.getY(j));
+            } else core.duel.touch(core,layout,action,ev.getPointerId(i),ev.getX(i),ev.getY(i));
+            return true;
+        }
         if (core.paused) {
             int action = ev.getActionMasked();
             int hit = Pause.hit(layout, ev.getX(), ev.getY());
@@ -848,6 +859,11 @@ public final class IOSGame {
             else externalFinished();
         }
         tutorialFeedback();
+        if(core.duel!=null) {
+            int feedback=core.duel.takeFeedback();
+            if(feedback==2 && host!=null)host.impact();
+            else if(feedback==1)tick();
+        }
         int caveFeedback=Math.max(core.cart.scene.takeFeedback(),Math.max(core.cave.effects.takeFeedback(),core.mining.scene.takeFeedback()));
         if(caveFeedback>0 && !core.paused && !core.settingsOpen)tick();
         int wardrobeFeedback=core.wardrobe.screen.takeFeedback();
@@ -872,6 +888,12 @@ public final class IOSGame {
     /** Simulator scenes use the same setup methods as the developer panel. */
     public String debugStatus() {
         if (!BuildFlags.DEVELOPER) return "";
+        if(core.duel!=null) {
+            Duel d=core.duel;DuelHand near=d.hand[0],far=d.hand[1];
+            return "duel="+d.phase+";rule="+d.rule+";cpu="+d.cpu+";paused="+core.paused
+                    +";nearScore="+d.value(near)+";farScore="+d.value(far)
+                    +";nearKey="+near.wanted()+";farKey="+far.wanted();
+        }
         if (profileReplay != null) return "swamp-replay;loop=" + profileReplay.loops
                 + ";tick=" + profileReplay.tick + ";stage=" + profileReplay.core.stage
                 + ";lives=" + profileReplay.core.lives;
@@ -937,6 +959,15 @@ public final class IOSGame {
             return;
         }
         cloudPreview=false;
+        if(scene.equals("duel") || scene.equals("duel:rush") || scene.equals("duel:splat") || scene.equals("duel:tug")) {
+            cancelPointers();Pause.resume(core);core.toTitle();Duel.open(core);
+            if(!scene.equals("duel")) {
+                core.duel.cpu=2;
+                core.duel.rule=scene.equals("duel:splat")?Duel.SPLAT:scene.equals("duel:tug")?Duel.TUG:Duel.RUSH;
+                core.duel.start(core,layout);
+            }
+            return;
+        }
         int stage = 0;
         if (scene.startsWith("stage:")) {
             try { stage = Integer.parseInt(scene.substring(6)); }
@@ -947,6 +978,7 @@ public final class IOSGame {
                 && !scene.equals("pause")) return;
         cancelPointers();
         Pause.resume(core);
+        if(core.duel!=null)core.duel.leave(core);
         if (scene.equals("title")) { core.toTitle(); return; }
         if (scene.equals("case")) { core.toTitle(); core.openCase(); return; }
         core.startGame();

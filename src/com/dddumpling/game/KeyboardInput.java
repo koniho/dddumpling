@@ -18,6 +18,7 @@ final class KeyboardInput {
     }
 
     static boolean available(GameCore c) {
+        if(c.duel!=null)return !c.paused && c.duel.phase==Duel.PLAY;
         return !c.paused && !c.settingsOpen && !c.starter.open && !c.townOpen && !c.cloudUi.open
                 && !c.wardrobe.screen.open && !c.highScoreScreen.open && !c.releaseNotes.open && !c.updatePrompt.open && !c.storyOpen()
                 && c.returnFade <= 0 && c.rosterSceneT <= 0
@@ -36,6 +37,13 @@ final class KeyboardInput {
     // -1: unbound, 0: consumed, 1: dispatched to the deck.
     int down(GameCore c, Layout layout, int letter, boolean repeat) {
         int g = glyph(letter);
+        if(c.duel!=null) {
+            if(g<0)return -1;
+            if(!available(c) || repeat || (held & (1<<g))!=0)return 0;
+            held|=1<<g;
+            c.tapKey(g,layout);
+            return 0;
+        }
         GameCore deck = target(c);
         if (g < 0 || !Roster.active(deck.playRosterFull(), g)) return -1;
         int bit = 1 << g;
