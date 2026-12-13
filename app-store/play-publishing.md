@@ -253,13 +253,16 @@ for the version to become editable, and preserves its listing while selecting th
 version/build. Other versions, active reviews, and submissions with additional items are
 not replaced. An empty value keeps the default refusal to replace a different draft.
 
-## Update listing text
+## Promote an existing build to open testing
 
 For an authorized open-testing rollout, dispatch `production-release.yml` with
 `platform=google`, `google_track=beta`, and the exact uploaded `version_code`.
-Preview with `apply=false`, then use `apply=true` to promote that same bundle.
-The default `google_track=production` retains the production path. Each destination
-is verified separately; neither promotion uploads the bundle again.
+Preview with `apply=false` and check the source track, build and notes before using
+`apply=true`. If the code is absent from closed testing, open testing can use a
+completed internal release with the approved notes. Production still requires a
+closed testing release. Each promotion reuses the existing bundle and verifies the saved track.
+
+## Update listing text
 
 **Update Google Play listing text** previews or publishes the checked-in `en-US` title,
 short description and full description. It stages only those three fields, reads the

@@ -1,11 +1,24 @@
 #!/usr/bin/env ruby
 
+def promotion_source(closed, destination, code)
+  # Keep the closed track authoritative, including any incomplete or multi-code release.
+  return closed unless destination == 'beta'
+  return closed if Array(closed['releases']).any? { |r| Array(r['versionCodes']).map(&:to_s).include?(code) }
+
+  internal = yield
+  raise 'Expected the internal testing track' unless internal['track'] == 'internal'
+  internal
+end
+
 def production_release(source, production, code, notes, destination = 'production')
   raise 'Expected production or open testing destination' unless %w[production beta].include?(destination) && production['track'] == destination
   matches = Array(source['releases']).select { |r| Array(r['versionCodes']).map(&:to_s) == [code] }
   raise 'Expected exactly one uploaded release' unless matches.length == 1
   target = matches.first
   raise 'Source must be draft or completed' unless %w[draft completed].include?(target['status'])
+  if source['track'] == 'internal'
+    raise 'Only a completed internal release can advance to open testing' unless destination == 'beta' && target['status'] == 'completed'
+  end
   english = Array(target['releaseNotes']).find { |n| n['language'] == 'en-US' }
   raise 'Uploaded notes differ from approved notes' unless english && english['text'].strip == notes
   Array(production['releases']).each do |release|
@@ -32,10 +45,12 @@ def promote_play_production
   raise 'Expected production or open testing destination' unless %w[production beta].include?(destination)
   edit = google.call('post', '/edits', {}).fetch('id')
   begin
-    source = google.call('get', "/edits/#{edit}/tracks/#{URI.encode_www_form_component(source_track)}")
+    closed = google.call('get', "/edits/#{edit}/tracks/#{URI.encode_www_form_component(source_track)}")
+    raise 'Unexpected closed testing track' unless closed['track'] == source_track
+    source = promotion_source(closed, destination, code) { google.call('get', "/edits/#{edit}/tracks/internal") }
     before = google.call('get', "/edits/#{edit}/tracks/#{destination}")
     after = production_release(source, before, code, notes, destination)
-    puts JSON.generate(before: before, requested: after, apply: ENV['APPLY'] == 'true')
+    puts JSON.generate(source_track: source['track'], before: before, requested: after, apply: ENV['APPLY'] == 'true')
     if ENV['APPLY'] == 'true' && before != after
       google.call('put', "/edits/#{edit}/tracks/#{destination}", after)
       google.call('post', "/edits/#{edit}:validate", {})
