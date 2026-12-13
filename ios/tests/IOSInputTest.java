@@ -725,30 +725,48 @@ public final class IOSInputTest extends Check {
         for(int i=0;i<300 && d.phase==Duel.VERSUS;i++)game.update(DT);
         check("duel intro reaches play with one clash haptic",d.phase==Duel.PLAY && host.impacts==1);
         DuelHand a=d.hand[0],r=d.hand[1];
+        for(int step=0;step<a.goal;step++) {
+            for(DuelHand seat:d.hand) {
+                int index=0;
+                while(seat.glyph(index)!=seat.wanted())index++;
+                float kx=b.keyX(seat.count,index),ky=b.keyY(seat.count,index);
+                tap(game,seat==a?kx:L.w-kx,seat==a?mid+ky:mid-ky);
+            }
+            game.update(DT);
+        }
+        check("both seats score the quick opening sequence through iOS touches",a.score==30 && r.score==30);
+        a.cooldown=r.cooldown=0;
+        tap(game,b.splatX(),mid+b.splatY());tap(game,L.w-b.splatX(),mid-b.splatY());
+        game.update(DT);
+        check("both seats can throw on the same frame",a.incoming>0 && r.incoming>0);
+        for(int i=0;i<150;i++)game.update(DT);
+        check("both splats coat and leave scores intact",a.slimed>0 && r.slimed>0 && a.score==30 && r.score==30);
         a.deal(b,DuelHand.CUT);r.deal(b,DuelHand.CUT);
         float left=b.edge(-1),right=b.edge(1),near=mid+b.cy,far=mid-b.cy;
-        game.touch(one(0,13,left,near));game.touch(two(5,1,13,left,near,47,right,far));
+        // The Splat lane shifts each prompt off center in its own coordinates.
+        game.touch(one(0,13,left,near));game.touch(two(5,1,13,left,near,47,L.w-left,far));
         int ticks=host.ticks;
-        game.touch(new IOSTouch(2,0,new int[]{47,13},new float[]{right,left},new float[]{far,near},
-                new float[][]{{left,right}},new float[][]{{far,near}}));
+        game.touch(new IOSTouch(2,0,new int[]{47,13},new float[]{L.w-left,left},new float[]{far,near},
+                new float[][]{{L.w-right,right}},new float[][]{{far,near}}));
         game.update(DT);game.update(DT);
-        check("coalesced two-ended cut and one tick for the frame",a.clears==1 && r.clears==1 && host.ticks==ticks+1);
+        check("slime halves both cuts and coalesces a single tick",a.clears==2 && r.clears==2
+                && a.score==50 && r.score==50 && host.ticks==ticks+1);
         a.deal(b,DuelHand.DRAG);r.deal(b,DuelHand.DRAG);
-        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,b.cx,far));
+        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,L.w-b.cx,far));
+        check("both players grip their offset prompts",a.drag==9 && r.drag==37);
         game.touch(one(3,9,b.cx,near));
         check("iOS cancellation releases every duel pointer",a.drag<0 && r.drag<0);
-        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,b.cx,far));
+        game.touch(one(0,9,b.cx,near));game.touch(two(5,1,9,b.cx,near,37,L.w-b.cx,far));
         float time=d.remaining;
         game.background(true);game.background(false);game.update(.24f);
-        game.touch(two(2,0,9,right,near,37,left,far));
+        game.touch(two(2,0,9,right,near,37,L.w-right,far));
         check("app interruption freezes both players and clears gestures",c.paused && a.drag<0 && r.drag<0 && time==d.remaining);
         tap(game,L.w*.5f,mid-b.h*.60f);
         check("far player can resume after interruption",!c.paused);
         game.back();game.back();game.update(.05f);
         check("native back pauses and resumes",d.remaining<time && d.phase==Duel.PLAY);
-        game.debugScene("duel:splat");
-        check("simulator preview uses the live VS and CPU",c.duel.cpu==2 && c.duel.rule==Duel.SPLAT
-                && c.duel.phase==Duel.VERSUS);
+        game.debugScene("duel:cpu");
+        check("simulator preview uses the live VS and CPU",c.duel.cpu==2 && c.duel.phase==Duel.VERSUS);
     }
 
     private static void steamerAndPanic() {

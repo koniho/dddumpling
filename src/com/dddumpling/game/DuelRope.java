@@ -63,7 +63,7 @@ final class DuelRope extends Draw {
         float snap=still || !intro || age<Duel.SNAP?0:(float)Math.exp(-8*(age-Duel.SNAP));
         float reveal=still?1:panelTravel((age-Duel.SNAP+.25f)/.25f);
         for(int i=0;i<2;i++)player[i].place(d.hand[i],d.board,mid,age,snap,small,still);
-        if(d.rule==Duel.TUG && small>0)baskets(p,d.board,L,small);
+        if(small>0)baskets(p,d.board,L,small);
         if(reveal>0)cord(p,d,L,t,reveal,snap);
         for(int i=0;i<2;i++) {
             p.save();
@@ -96,9 +96,8 @@ final class DuelRope extends Draw {
         Pose a=player[0],b=player[1];
         float w=L.w,u=d.board.unit,mid=L.h*.5f;
         float lead=Math.max(-1,Math.min(1,d.tug/Duel.PULL));
-        boolean bao=d.rule==Duel.TUG;
-        float markerX=w*.5f-lead*w*(bao?.045f*(1-Math.abs(lead)):.083f);
-        float markerY=mid+lead*d.board.h*(bao?.132f:.054f);
+        float markerX=w*.5f-lead*w*.045f*(1-Math.abs(lead));
+        float markerY=mid+lead*d.board.h*.132f;
         float left=a.holdX(),right=w-b.holdX(),top=a.holdY(),bottom=L.h-b.holdY();
         float thickness=u*(.015f+.006f*(1-reveal+snap));
         for(int i=0;i<=LINKS;i++) {
@@ -121,19 +120,13 @@ final class DuelRope extends Draw {
             if(flash>.08f)p.fillCircle(line[j],line[j+1],thickness*(.7f+flash),fadeBy(GOLD,.68f*flash));
         }
         float x=line[LINKS],y=line[LINKS+1],r=u*.046f*reveal*(1+.28f*snap);
-        if(bao) {
-            p.save();
-            // A settling spring may cross zero several times after a tie.
-            if(d.hand[1].pull>d.hand[0].pull) {p.halfTurn(w,L.h);x=w-x;y=L.h-y;}
-            float squash=t==0?1:1+Math.min(.27f,Math.abs(d.tugVelocity)*.012f);
-            p.fillCircle(x,y,r*1.27f,0x56FFCE4A);
-            Kawaii.draw(p,0,x,y,r,Glyph.COLOR[0],squash,.85f);
-            p.restore();
-        } else if(d.rule==Duel.SPLAT)SlimeFightScreen.glob(p,x,y,r*.67f,0xFF78F2C8);
-        else {
-            p.fillCircle(x,y,r*.88f,0xFF503248);
-            p.fillPoly(star(x,y,r*.87f,r*.44f,5,-1.57f),GOLD);
-        }
+        p.save();
+        // A settling spring may cross zero several times after a tie.
+        if(d.hand[1].score>d.hand[0].score) {p.halfTurn(w,L.h);x=w-x;y=L.h-y;}
+        float squash=t==0?1:1+Math.min(.27f,Math.abs(d.tugVelocity)*.096f/Duel.PULL);
+        p.fillCircle(x,y,r*1.27f,0x56FFCE4A);
+        Kawaii.draw(p,0,x,y,r,Glyph.COLOR[0],squash,.85f);
+        p.restore();
     }
 
     private static void fighter(Painter p,DuelHand a,Pose f,float t,float big,float snap) {
@@ -158,6 +151,8 @@ final class DuelRope extends Draw {
         if(grip>.02f)p.line(f.holdX()-r*.57f,f.holdY(),f.holdX(),f.holdY(),fadeBy(BAMBOO,grip),r*.16f);
         for(int i=-1;i<=1;i+=2)LinkedPairArt.hand(p,f.handX(i),f.handY(i),r*(.79f+.12f*flash),
                 grip>.5f?1:i,Glyph.mix(col,INK,flash*.68f),false);
+        if(a.slimed>0)Renderer.slimeCoat(p,f.holdX()-r*.26f,f.holdY()+r*.11f,r*.37f,a.side,
+                t==0?.3f:1-a.slimed/a.slimeTime(),t,0);
     }
 
     static void introduction(Painter p,Duel d,DuelHand a,boolean still,float fade) {
@@ -175,7 +170,7 @@ final class DuelRope extends Draw {
         float elapsed=Math.max(0,age-Math.max(start,VersusMusic.KICKS[2]));
         float glow=still || start<0?0:Math.max(0,1-elapsed/TimeAttackVersus.SHIMMER);
         Collect.name(p,a.who,w*.5f,h*.584f,size,fadeBy(Glyph.mix(INK,col,glow),show),Painter.CENTER,true);
-        label(p,Duel.RULES[d.rule],w*.5f,h*.69f,u*.043f,w*.77f,fadeBy(col,show));
+        label(p,"HEAD TO HEAD",w*.5f,h*.69f,u*.043f,w*.77f,fadeBy(col,show));
         if(age>=TimeAttackVersus.READY)
             label(p,"LET'S SQUISH!",w*.5f,h*.804f,u*.058f,w*.82f,fadeBy(GOLD,fade));
     }

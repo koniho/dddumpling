@@ -21,7 +21,7 @@ final class Preview {
         c.modes.start(c);Duel d=c.duel;
         DuelHand a=d.hand[0],b=d.hand[1];
         shot(dir,"duel-setup",c,L,w,h,ss);
-        a.level=DuelHand.LITTLE;b.level=DuelHand.SPICY;d.rule=Duel.SPLAT;
+        a.level=DuelHand.LITTLE;b.level=DuelHand.SPICY;
         shot(dir,"duel-family",c,L,w,h,ss);
         d.start(c,L);step(c,L,.46f);
         shot(dir,"duel-walk",c,L,w,h,ss);
@@ -42,15 +42,27 @@ final class Preview {
         a.down(c,4,field.w*.09f,field.h*.56f);a.up(4);
         b.down(c,7,field.edge(-1),field.cy);b.move(c,7,field.edge(1),field.cy);
         step(c,L,.145f);shot(dir,"duel-return",c,L,w,h,ss);
-        a.level=b.level=DuelHand.STANDARD;d.rule=Duel.TUG;
+        a.level=b.level=DuelHand.STANDARD;
         d.start(c,L);step(c,L,3.7f);
-        a.pull=4;b.pull=2;
+        a.score=140;b.score=90;
         a.fx.scored(1);step(c,L,.185f);shot(dir,"duel-yank",c,L,w,h,ss);
         b.fx.scored(1);step(c,L,.080f);shot(dir,"duel-counter",c,L,w,h,ss);
         c.cloudUi.reduceMotion=true;
         step(c,L,.02f);
         shot(dir,"duel-still-counter",c,L,w,h,ss);
         c.cloudUi.reduceMotion=false;
+        step(c,L,.5f);a.cooldown=b.cooldown=0;
+        shot(dir,"duel-ready",c,L,w,h,ss);
+        a.down(c,3,field.splatX(),field.splatY());a.up(3);
+        step(c,L,.16f);shot(dir,"duel-flight",c,L,w,h,ss);
+        step(c,L,1f);shot(dir,"duel-warning",c,L,w,h,ss);
+        step(c,L,1f);shot(dir,"duel-slimed",c,L,w,h,ss);
+        b.down(c,4,field.splatX(),field.splatY());b.up(4);
+        step(c,L,2.23f);
+        a.deal(field,DuelHand.MATCH);b.deal(field,DuelHand.TAP);
+        shot(dir,"duel-sticky",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=true;shot(dir,"duel-still-sticky",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=false;step(c,L,4.1f);
         for(int i=0;i<=DuelHand.CATCH;i+=2) {
             a.deal(d.board,i);b.deal(d.board,i+1);step(c,L,.51f);
             shot(dir,"duel-play-"+i,c,L,w,h,ss);
@@ -67,13 +79,15 @@ final class Preview {
         d.pause(c);shot(dir,"duel-pause",c,L,w,h,ss);
         d.back(c);d.remaining=.025f;step(c,L,.84f);
         shot(dir,"duel-result",c,L,w,h,ss);
-        d.back(c);d.rule=Duel.RUSH;d.cpu=2;
+        d.back(c);d.cpu=2;
         shot(dir,"duel-cpu",c,L,w,h,ss);
-        d.start(c,L);step(c,L,4.1f);a.combo=7;a.score=390;b.score=120;d.remaining=4.3f;
-        shot(dir,"duel-rush",c,L,w,h,ss);
+        d.start(c,L);step(c,L,4.1f);a.combo=7;a.score=390;b.score=275;d.remaining=4.3f;
+        step(c,L,.3f);shot(dir,"duel-bell",c,L,w,h,ss);
         a.combo=6;
         for(int i=0;i<a.goal;i++)a.key(c,a.wanted());
         step(c,L,.09f);shot(dir,"duel-combo",c,L,w,h,ss);
+        b.score=a.score;d.remaining=.01f;step(c,L,.3f);
+        shot(dir,"duel-last",c,L,w,h,ss);
     }
     private static void swampVistaFrames(File dir,Layout L,int w,int h,int ss) throws Exception {
         if(!wantedGroup("248-"))return;

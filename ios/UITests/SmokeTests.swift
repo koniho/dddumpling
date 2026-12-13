@@ -120,7 +120,7 @@ final class SmokeTests: XCTestCase {
         waitFor("menuIdle=true")
         capture(app, "duel-mode")
         tap(0.5, menu)
-        waitFor("duel=0;rule=0;cpu=0")
+        waitFor("duel=0;cpu=0")
         tap(0.2, 0.73)
         tap(0.8, 0.27)
         // Both ends choose Little Hands. The far player sees the opposite x and y axes.
@@ -132,19 +132,15 @@ final class SmokeTests: XCTestCase {
         waitFor("duel=1")
         capture(app, "duel-versus")
         waitFor("duel=2")
-        capture(app, "duel-rush")
-        let keys = game.value as? String ?? ""
-        // The first two-symbol sequence always has two different friends.
-        let near: CGFloat = keys.contains("nearKey=0") ? 0.26 : 0.74
-        let far: CGFloat = keys.contains("farKey=0") ? 0.74 : 0.26
-        tap(near, 0.88)
-        tap(far, 0.12)
-        tap(1 - near, 0.88)
-        tap(1 - far, 0.12)
-        let scored = NSPredicate(format: "value MATCHES %@", ".*nearScore=[1-9][0-9]+;farScore=[1-9][0-9]+;.*")
-        expectation(for: scored, evaluatedWith: game)
-        waitForExpectations(timeout: 8)
-        capture(app, "duel-scored")
+        capture(app, "duel-play")
+        // Charge persists across prompts. IOSInputTest drives the timed key sequences.
+        waitFor("nearSplat=true")
+        tap(0.093, 0.74)
+        waitFor("nearHits=1")
+        waitFor("farSplat=true")
+        tap(0.907, 0.26)
+        waitFor("farHits=1")
+        capture(app, "duel-slimed")
         tap(0.07, 0.445)
         waitFor("paused=true")
         tap(0.5, 0.76)
@@ -155,13 +151,11 @@ final class SmokeTests: XCTestCase {
         capture(app, "duel-pause")
         tap(0.5, 0.845)
         waitFor("duel=0")
-        tap(0.91, 0.55)
         tap(0.67, 0.665)
-        waitFor("duel=0;rule=1;cpu=1")
+        waitFor("duel=0;cpu=1")
         tap(0.64, 0.865)
-        waitFor("duel=2;rule=1;cpu=1")
-        // Easy can miss the first deal, but must be able to finish a throw unaided.
-        waitFor("farScore=1", timeout: 35)
+        waitFor("duel=2;cpu=1")
+        waitFor("farHits=1", timeout: 18)
         capture(app, "duel-splat")
     }
 

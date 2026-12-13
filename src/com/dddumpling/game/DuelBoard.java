@@ -2,18 +2,17 @@ package com.dddumpling.game;
 
 /** Local y runs from the shared rope toward this player's thumbs. Both ends get equal space. */
 final class DuelBoard {
-    static final int PREV=1,NEXT=2,OPPONENT=3,LEVEL=4,READY=5,EXIT=6,PAUSE=7,SETUP=8,RESUME=9;
-    static final int FRIEND_PREV=10,FRIEND_NEXT=11;
+    static final int FRIEND_PREV=1,FRIEND_NEXT=2,OPPONENT=3,LEVEL=4,READY=5,EXIT=6,PAUSE=7,SETUP=8,RESUME=9;
     final Layout half=new Layout();
     float w,h,unit,cx,cy,span;
 
-    void size(Layout L,int rule) {
+    void size(Layout L,boolean lastPull) {
         // UIKit normally reserves a 44pt toolbar. Our two embedded pause targets replace it.
         float top=L.nativePause?Math.max(0,L.padT-44):L.padT;
         float inset=Math.max(Math.max(top,L.padB),L.h*.042f);
         w=L.w;h=L.h*.5f-inset;unit=Math.min(w,h*1.1f);
-        cx=w*(rule==Duel.SPLAT?.576f:.5f);cy=h*.478f;
-        span=Math.min(unit,w*(rule==Duel.SPLAT?.78f:.96f));
+        cx=w*(lastPull?.5f:.576f);cy=h*.478f;
+        span=Math.min(unit,w*(lastPull?.96f:.78f));
         if(half.w!=w || half.h!=h)half.compute(w,h,0,0,0,0);
     }
     static float x(Layout L,int side,float x) {return side==0?x:L.w-x;}
@@ -47,7 +46,9 @@ final class DuelBoard {
     float edge(int direction) {return cx+span*.345f*direction;}
     float railY() {return h*.59f;}
     float basketX(float offset) {return cx+span*.31f*offset;}
-    boolean inGuard(float x,float y) {return x<w*.185f && y>=h*.22f && y<h*.71f;}
+    float splatX() {return w*.093f;}
+    float splatY() {return h*.565f;}
+    boolean inGuard(float x,float y) {return x>=0 && x<w*.18f && y>=h*.22f && y<h*.71f;}
 
     int button(Duel d,boolean paused,float x,float y) {
         if(x<0 || x>w || y<0 || y>h+unit*.025f)return 0;
@@ -58,7 +59,6 @@ final class DuelBoard {
         } else if(d.phase==Duel.PLAY || d.phase==Duel.VERSUS) {
             if(x>w*.84f && y<h*.215f)return PAUSE;
         } else if(d.phase==Duel.SETUP) {
-            if(y>=h*.03f && y<h*.19f)return x<w*.19f?PREV:x>w*.81f?NEXT:0;
             if(x<w*.365f && y>h*.32f && y<h*.746f)return x<w*.132f?FRIEND_PREV:FRIEND_NEXT;
             if(x>w*.365f && y>=h*.285f && y<h*.47f)return OPPONENT;
             if(x>w*.365f && y>=h*.47f && y<h*.718f)return LEVEL;

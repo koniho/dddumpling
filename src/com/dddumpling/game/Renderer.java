@@ -1116,9 +1116,12 @@ final class Renderer extends Draw {
         float sourceY = c.boss.body == null ? L.playTop : c.boss.body.centreY();
         float bx = sourceX + (keyX - sourceX) * fly;
         float by = sourceY + (keyY - sourceY) * fly + keyR * 1.45f * drip * drip;
+        slimeCoat(p,bx,by,keyR,g,drip,c.clock,Math.min(1f,c.boss.slimeBlobPulse[g]/.15f));
+    }
+
+    static void slimeCoat(Painter p,float bx,float by,float keyR,int g,float drip,float clock,float tapped) {
         float fade = 1f - drip * drip * drip;
-        float wobble = (float) Math.sin(c.clock * 7f + g * 1.3f);
-        float tapped = Math.min(1f, c.boss.slimeBlobPulse[g] / 0.15f);
+        float wobble = (float) Math.sin(clock * 7f + g * 1.3f);
         int blobColor = Glyph.mix(0xFF83E51C, 0xFFFFE338, tapped);
         int goo = Glyph.withAlpha(blobColor, (int) (230 * fade));
         float blobRX = keyR * (1.13f + 0.07f * wobble);

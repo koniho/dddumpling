@@ -1,6 +1,5 @@
 package com.dddumpling.game;
 
-import java.util.ArrayDeque;
 import java.util.Random;
 
 /** One player's deck, current squish and incoming slime. Positions use their own end's coordinates. */
@@ -9,6 +8,7 @@ final class DuelHand {
     static final int STANDARD=0,LITTLE=1,SPICY=2;
     static final String[] LEVELS={"EVEN","LITTLE HANDS","EXTRA SPICY"};
     static final float POP=.31f, FLIGHT=.38f;
+    static final float FIRST_SPLAT=4, COOLDOWN=11;
     final int side;
     int who;
     final Softbody slime;
@@ -17,20 +17,12 @@ final class DuelHand {
     final Random cards=new Random(),letters=new Random();
     final int[] bag=new int[CATCH],word=new int[5];
     final float[] flashes=new float[Glyph.COUNT];
-    int level,wins,count,score,pull,hits,blocks,combo,best,clears;
+    int level,wins,count,score,earned,hits,blocks,combo,best,clears;
     int kind,step,goal,number,first,cutMask,direction;
     boolean ready,missed;
     float time,limit,transition,wrong,chord,hitFlash,parryFlash,selectPulse,pop;
-    float incoming;
-    boolean rebound,returned,guardReady;
-    // Each earned throw keeps its place and its one-return limit even during a rally.
-    private static final class Throw {
-        final boolean bounce;
-        final float force;
-        Throw(boolean bounce,float force) {this.bounce=bounce;this.force=force;}
-    }
-    final ArrayDeque<Throw> queued=new ArrayDeque<>();
-    float incomingForce,charge;
+    float incoming,cooldown,slimed;
+    boolean rebound,returned,guardReady,firing,returning;
     int buttonId=-1,button,drag=-1,second=-1,guard=-1;
     float buttonX,buttonY,guardY,downX,downY,x,y,x2,y2,startDistance,basket;
 
@@ -51,10 +43,9 @@ final class DuelHand {
     void reset(long seed,DuelBoard b,boolean cpu) {
         cancel();ready=false;
         count=cpu?4:level==LITTLE?2:level==SPICY?6:4;
-        score=pull=hits=blocks=combo=best=clears=number=0;
-        queued.clear();
-        incoming=incomingForce=charge=wrong=hitFlash=parryFlash=pop=selectPulse=0;
-        returned=rebound=guardReady=false;
+        score=earned=hits=blocks=combo=best=clears=number=0;
+        clearSplat();cooldown=FIRST_SPLAT;
+        wrong=pop=selectPulse=0;
         fx.reset(seed^side);
         java.util.Arrays.fill(flashes,0);
         cards.setSeed(seed);letters.setSeed(seed^0x43484546L);
@@ -67,10 +58,17 @@ final class DuelHand {
     float progress() {return Math.min(1,time/limit);}
     float wordY(DuelBoard b) {return b.h*(.452f+.14f*progress());}
     float shotTime() {return count==2?2.2f:count==6?1.25f:1.6f;}
-    float flight() {return FLIGHT*(1-.32f*incomingForce);}
+    float slimeTime() {return count==2?2.5f:4f;}
+    boolean charged() {return cooldown<=0 && !firing;}
+
+    void clearSplat() {
+        guard=-1;
+        incoming=cooldown=slimed=hitFlash=parryFlash=0;
+        returned=rebound=guardReady=firing=returning=false;
+    }
 
     void lastPull(DuelBoard b) {
-        cancel();deal(b,TAP);number++;
+        cancel();clearSplat();deal(b,TAP);number++;
         goal=count==2?3:count==6?7:5;
         limit=Duel.OVERTIME;
     }
@@ -128,24 +126,24 @@ final class DuelHand {
 
     void update(GameCore c,float dt) {
         DuelBoard b=c.duel.board;
+        // The victim recharges twice as fast while coated, including a partial last frame.
+        cooldown=Math.max(0,cooldown-dt-Math.min(dt,slimed));
+        slimed=Math.max(0,slimed-dt);
         if(incoming>0) {
             incoming=Math.max(0,incoming-dt);
             if(guardReady && incoming<=shotTime())block(c);
             else if(incoming==0) {
-                DuelHand attacker=c.duel.hand[1-side];
-                attacker.hits++;attacker.fx.scored(incomingForce);
-                hitFlash=.60f;fx.thump=1;
-                fx.spray(b,b.w*.095f,b.h*.63f,1,-.8f,true);
+                c.duel.hand[1-side].hits++;
+                slimed=slimeTime();hitFlash=.60f;fx.thump=1;
+                fx.spray(b,b.splatX(),b.splatY(),1,-.8f,true);
                 if(c.sound!=null)c.sound.slimeSquish(5);
-                c.duel.feedback=2;nextShot(c);
+                c.duel.feedback=2;clearGuard();
             }
         }
         if(transition>0) {
             transition=Math.max(0,transition-dt);
             if(transition==0) {
-                // An uncharged player can't launch slime by waiting out the word.
-                boolean retry=c.duel.rule==Duel.SPLAT && missed && kind==MATCH;
-                if(!retry)number++;
+                number++;
                 deal(b,number%2==0?MATCH:special(number/2));
             }
             return;
@@ -192,7 +190,8 @@ final class DuelHand {
         trace.clear();
     }
     void cancel() {
-        releaseDrag();guard=buttonId=-1;guardReady=false;
+        // An early block is already earned, even if an interruption cancels its finger.
+        releaseDrag();guard=buttonId=-1;
         if(first>=0 && transition<=0) {first=-1;step=0;}
     }
     void up(int id) {
@@ -202,9 +201,17 @@ final class DuelHand {
 
     void down(GameCore c,int id,float px,float py) {
         DuelBoard b=c.duel.board;
-        if(incoming>0 && !guardReady && guard<0 && b.inGuard(px,py)) {
-            guard=id;guardY=py;
-            if(count==2)guard(c);
+        if(!c.duel.lastPull && b.inGuard(px,py)) {
+            if(incoming>0) {
+                if(!guardReady && guard<0) {
+                    guard=id;guardY=py;
+                    if(count==2)guard(c);
+                }
+            } else if(charged()) {
+                // Spend once, even if a free return is still crossing the table.
+                firing=true;cooldown=COOLDOWN;
+                c.duel.tick(side);
+            }
             return;
         }
         if(transition>0 || wrong>0)return;
@@ -239,7 +246,7 @@ final class DuelHand {
     void move(GameCore c,int id,float px,float py) {
         DuelBoard b=c.duel.board;
         if(id==guard) {
-            if(incoming>0 && guardY-py>b.h*.105f && guardY-py>Math.abs(px-b.w*.09f)*.6f)guard(c);
+            if(incoming>0 && guardY-py>b.h*.105f && guardY-py>Math.abs(px-b.splatX())*.6f)guard(c);
             return;
         }
         if(transition>0 || id!=drag && id!=second)return;
@@ -298,22 +305,22 @@ final class DuelHand {
     private void finish(GameCore c) {
         Duel d=c.duel;
         transition=POP;pop=1;combo++;clears++;best=Math.max(best,combo);
-        score+=points();pull+=steps();
+        // Lock the displayed award at the moment of the clear, even if the slime wears off.
+        int bonus=2*Math.round(5*speed())*multiplier();
+        earned=d.lastPull?1:((kind==MATCH?20:30)+bonus)/(slimed>0?2:1);
+        score+=earned;
+        DuelHand other=d.hand[1-side];
+        other.cooldown=Math.max(0,other.cooldown-earned*.02f);
         DuelBoard b=d.board;
         if(kind==DRAG || kind==SPLIT)fx.spray(b,b.cx,b.cy,kind==DRAG?x-b.cx:0,-.1f,true);
         else fx.burst(b,b.cx,b.cy,DuelScreen.color(side),10*Fx.CLEAR_INTENSITY);
-        if(d.rule!=Duel.SPLAT)fx.scored(speed());
-        boolean tier=d.rule==Duel.RUSH && (combo==4 || combo==7);
+        fx.scored(slimed>0?speed()*.35f:speed());
+        boolean tier=!d.lastPull && (combo==4 || combo==7);
         if(tier)fx.tier=1;
-        if(d.rule==Duel.SPLAT) {
-            if(kind==MATCH)charge=speed();
-            else fire(c,false,(charge+speed())*.5f);
-        }
         releaseDrag();
         if(c.sound!=null) {
-            if(d.robot(side)) {
-                if(d.rule!=Duel.SPLAT)c.sound.slimeDragBoip();
-            } else if(tier)c.sound.achievement();
+            if(d.robot(side))c.sound.slimeDragBoip();
+            else if(tier)c.sound.achievement();
             else if(kind==DRAG || kind==SPLIT)c.sound.bossSplit();
             else if(kind==STEAM || kind==CATCH)c.sound.collect(1);
             else if(kind==CUT)c.sound.ninjaCombo();
@@ -324,25 +331,18 @@ final class DuelHand {
     int multiplier() {return 1+Math.min(2,(combo-1)/3);}
     // Use the hand's own time budget so Little Hands gets the same chance at a quick clear.
     float speed() {return Math.min(1,Math.max(0,(.75f-progress())*2));}
-    int points() {return ((kind==MATCH?20:30)+5*Math.round(2*speed()))*multiplier();}
-    int steps() {return (kind==MATCH?1:2)+(speed()>=.75f?1:0);}
 
-    private void fire(GameCore c,boolean bounce,float force) {
-        DuelHand opponent=c.duel.hand[1-side];
-        if(opponent.incoming<=0)opponent.launch(c,bounce,force);
-        else opponent.queued.addLast(new Throw(bounce,force));
+    // Dispatch after both seats have acted so simultaneous taps and returns can cross.
+    void sendSplat(GameCore c) {
+        if(!firing)return;
+        DuelHand other=c.duel.hand[1-side];
+        if(other.incoming>0)return;
+        other.incoming=other.shotTime()+FLIGHT;other.rebound=returning;
+        if(!returning && c.sound!=null)c.sound.slimeVulnerable();
+        firing=returning=false;
     }
-    private void launch(GameCore c,boolean bounce,float force) {
-        incomingForce=force;
-        incoming=shotTime()+flight();rebound=bounce;
-        if(!bounce && c.sound!=null)c.sound.slimeVulnerable();
-    }
-    private void nextShot(GameCore c) {
+    private void clearGuard() {
         guard=-1;incoming=0;rebound=guardReady=false;
-        if(!queued.isEmpty()) {
-            Throw next=queued.removeFirst();
-            launch(c,next.bounce,next.force);
-        }
     }
     private void guard(GameCore c) {
         if(incoming>shotTime())guardReady=true;
@@ -351,9 +351,9 @@ final class DuelHand {
     private void block(GameCore c) {
         blocks++;parryFlash=.55f;
         returned=!rebound && incoming>shotTime()*(count==2?.30f:count==6?.64f:.48f);
-        if(returned)fire(c,true,incomingForce);
-        fx.burst(c.duel.board,c.duel.board.w*.094f,guardY,Draw.GOLD,26);
-        nextShot(c);
+        if(returned)firing=returning=true;
+        fx.burst(c.duel.board,c.duel.board.splatX(),guardY,Draw.GOLD,26);
+        clearGuard();
         if(c.sound!=null) {
             if(returned)c.sound.shieldBounce();else c.sound.gatorParry();
         }

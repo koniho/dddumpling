@@ -3,18 +3,16 @@ package com.dddumpling.game;
 /** A local set. No run, reward, leaderboard or Adventure RNG is involved. */
 final class Duel {
     static final int SETUP=0,VERSUS=1,PLAY=2,RESULT=3,SETTLE=4;
-    static final int RUSH=0,SPLAT=1,TUG=2;
     static final float ROUND=45f, LANDING=.52f, OVERTIME=6;
     static final float SNAP=VersusMusic.KICKS[5];
-    static final int TARGET=5, PULL=8;
-    static final String[] RULES={"SQUISH RUSH","SLIME SPLAT","BAO TUG"};
+    static final int PULL=200;
     static final String[] OPPONENTS={"2 PLAYERS","CPU EASY","CPU MEDIUM","CPU HARD"};
     final DuelHand[] hand={new DuelHand(0),new DuelHand(1)};
     final DuelBoard board=new DuelBoard();
     final DuelRope rope=new DuelRope();
     final DuelBot bot=new DuelBot();
     final TimeAttackVersus versus=new TimeAttackVersus();
-    int phase,rule,cpu,winner=-1,feedback;
+    int phase,cpu,winner=-1,feedback;
     boolean lastPull;
     float clock,age,remaining,tug,tugVelocity,swish;
 
@@ -69,12 +67,12 @@ final class Duel {
     }
     private void setup(GameCore c) {
         cancel();Pause.resume(c);phase=SETUP;age=0;
-        for(DuelHand p:hand) {p.ready=false;p.wins=0;}
+        for(DuelHand p:hand) {p.ready=false;p.wins=0;p.clearSplat();}
         if(c.sound!=null) {c.sound.hush();c.sound.bossMusic(false);music(c);}
     }
 
     void start(GameCore c,Layout L) {
-        cancel();board.size(L,rule);
+        cancel();board.size(L,false);
         phase=VERSUS;age=tug=tugVelocity=swish=0;winner=-1;remaining=ROUND;lastPull=false;
         long seed=c.duelSeeds.nextLong();
         for(DuelHand p:hand)p.reset(seed,board,robot(p.side));
@@ -91,8 +89,6 @@ final class Duel {
             case DuelBoard.PAUSE:pause(c);return;
             case DuelBoard.RESUME:back(c);return;
             case DuelBoard.SETUP:setup(c);return;
-            case DuelBoard.PREV:case DuelBoard.NEXT:
-                rule=(rule+(button==DuelBoard.PREV?-1:1)+RULES.length)%RULES.length;break;
             case DuelBoard.OPPONENT:cpu=(cpu+1)%OPPONENTS.length;break;
             case DuelBoard.LEVEL:p.level=(p.level+1)%DuelHand.LEVELS.length;break;
             case DuelBoard.FRIEND_PREV:case DuelBoard.FRIEND_NEXT:
@@ -103,7 +99,7 @@ final class Duel {
                 return;
             default:return;
         }
-        // Preserve simultaneous personal deck changes, never a stale ready for the old rules.
+        // Keep a simultaneous personal choice, but revoke ready after any setup change.
         for(DuelHand seat:hand) {
             seat.ready=false;
             if(!personal(button) || !personal(seat.button))seat.buttonId=-1;
@@ -118,7 +114,7 @@ final class Duel {
     void touch(GameCore c,Layout L,int action,int id,float screenX,float screenY) {
         if(action==3) {cancel();return;}
         if(!Float.isFinite(screenX) || !Float.isFinite(screenY))return;
-        board.size(L,rule);
+        board.size(L,lastPull);
         boolean down=action==0 || action==5,up=action==1 || action==6;
         int side=screenY>=L.h*.5f?0:1;
         if(!down) {
@@ -152,13 +148,13 @@ final class Duel {
 
     boolean key(GameCore c,int glyph,Layout L) {
         if(c.paused || phase!=PLAY)return false;
-        board.size(L,rule);
+        board.size(L,lastPull);
         return hand[0].key(c,glyph);
     }
 
     void update(GameCore c,float elapsed,Layout L) {
         if(c.paused || !Float.isFinite(elapsed) || elapsed<=0)return;
-        board.size(L,rule);
+        board.size(L,lastPull);
         float dt=Math.min(.1f,elapsed),before=age;
         clock+=dt;age+=dt;swish=Math.max(0,swish-dt);
         if(!c.cloudUi.reduceMotion) {c.clock+=dt;c.skyClock+=dt;}
@@ -192,28 +188,27 @@ final class Duel {
         }
         for(DuelHand p:hand)p.update(c,dt);
         if(cpu!=0 && remaining>0)bot.update(c,dt);
-        int diff=value(hand[0])-value(hand[1]);
+        int diff=hand[0].score-hand[1].score;
         moveRope(dt,c.cloudUi.reduceMotion);
-        if(rule==TUG && remaining<=0 && !lastPull && diff==0 && hand[0].pull>0) {
+        if(remaining<=0 && !lastPull && diff==0 && hand[0].score>0) {
             lastPull=true;remaining=OVERTIME;feedback=2;
+            board.size(L,true);
             for(DuelHand p:hand)p.lastPull(board);
             if(c.sound!=null)c.sound.courseStart();
             return;
         }
-        // Resolve after both hands and both incoming globs. Equal finishes are draws.
-        if(remaining<=0 || rule==TUG && (lastPull?hand[0].transition>0 || hand[1].transition>0:Math.abs(diff)>=PULL)
-                || rule==SPLAT && Math.max(hand[0].hits,hand[1].hits)>=TARGET) {
+        // Resolve both seats together, including simultaneous final taps.
+        if(remaining<=0 || (lastPull?hand[0].transition>0 || hand[1].transition>0:Math.abs(diff)>=PULL)) {
             cancel();phase=SETTLE;age=0;feedback=2;
             winner=diff==0?-1:diff>0?0:1;
             if(winner>=0)hand[winner].wins++;
-            for(DuelHand p:hand)p.ready=false;
+            for(DuelHand p:hand) {p.ready=false;p.clearSplat();}
             if(c.sound!=null)c.sound.courseFinish();
-        }
+        } else if(!lastPull)for(DuelHand p:hand)p.sendSplat(c);
     }
 
     private void moveRope(float dt,boolean still) {
-        float gap=value(hand[0])-value(hand[1]);
-        float target=rule==RUSH?PULL*gap/(180+Math.abs(gap)):rule==SPLAT?PULL*gap/TARGET:gap;
+        float target=hand[0].score-hand[1].score;
         if(phase==SETTLE)target=winner<0?0:winner==0?PULL:-PULL;
         if(still) {tug=target;tugVelocity=0;return;}
         for(float left=dt;left>0;left-=1f/120) {
@@ -223,7 +218,6 @@ final class Duel {
         }
     }
 
-    int value(DuelHand p) {return rule==SPLAT?p.hits:rule==TUG?p.pull:p.score;}
     void tick(int side) {if(!robot(side))feedback=Math.max(1,feedback);}
     int takeFeedback() {int result=feedback;feedback=0;return result;}
 }

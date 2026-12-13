@@ -519,18 +519,21 @@ The two squishies walk in, flex and grab the same rope. Every score sends a wave
 the other player. A wrong key restarts the whole sequence while the timer keeps running.
 Trace a circle for the rainbow loop and shake the mushroom from side to side.
 
-- **Squish Rush** gives 20 points for a match and 30 for a gesture. Quick clears add
-  5 or 10 points before the combo multiplier. Clears four through six earn double
-  points. From the seventh clear on, earn triple points. A miss breaks the combo.
-- **Slime Splat** charges a throw with a match and launches it with a gesture. Swipe up in
-  the left lane to block, or tap there with Little Hands. An early block returns the glob
-  once. Fast clears launch the glob faster and keep the same block window. Five hits win.
-- **Bao Tug** pulls a shared bao one step per match or two per gesture. A quick clear
-  pulls one extra step. Get eight steps ahead to win. A scoring tie at the bell
-  gets one six-second tap race.
+Pull the bao into your basket by getting 200 points ahead, or be ahead when the
+45-second bell rings. A match pulls for 20 points and a gesture for 30. Speed adds up
+to 10 more. Clears four through six double the speed bonus and later clears triple it.
+A wrong key or timeout breaks the combo.
 
-The leader wins when the 45 seconds run out. Rematches keep the set's wins until
-either player goes back to setup. Duels leave solo scores and collections alone.
+Tap the charged **Splat** on the left to throw slime. Swipe up there to block an
+incoming glob, or tap with Little Hands. An early block returns it once for free.
+The first Splat charges in four seconds and later ones take eleven. Each opposing
+pull shaves time off your wait. Getting **slimed** halves your pulls but doubles
+your recharge speed for four seconds (2.5 with Little Hands). Keep playing as the
+slime drips off your keys.
+
+A scoring tie at the bell starts a six-second tap race with the slime cleared.
+Rematches keep the set's wins until either player goes back to setup. Duels leave
+solo scores and collections alone.
 
 When Survival is selected, its label bobs and cycles color over bright drifting rainbow stripes.
 Below it, the selected collected squishy demonstrates left and right Ninja swipes, then removes

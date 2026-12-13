@@ -4,10 +4,7 @@ package com.dddumpling.game;
 final class DuelScreen extends Draw {
     private DuelScreen() {}
     private static final int PEACH=0xFFFFAC86,MINT=0xFF78F2C8,DEEP=0xFF17152E;
-    private static final String[] GOALS={"Most points in 45s wins.","Land 5 splats. Swipe up to block!","Pull the bao to your basket!"};
-    private static final String[] TIPS={"Keep your combo for 2x and 3x points.",
-            "Match, then squish to launch slime.","A match pulls 1, a squish 2. Go fast for +1!"};
-    private static final String[] DETAILS={"A quick clear adds up to 10 points.","Swipe up early to send it back!","Get 8 pulls ahead to win!"};
+    private static final int SLIME=0xFFA2EA52;
     private static final String[] HELP={"4 keys","2 keys + hints","6 keys + longer words"};
     private static final int[] SKY={0xFF172F44,BG,0xFF38213F};
     private static final float[] STOPS={0,.5f,1};
@@ -27,7 +24,7 @@ final class DuelScreen extends Draw {
 
     static void draw(Painter p,GameCore c,Layout L) {
         Duel d=c.duel;DuelBoard b=d.board;
-        b.size(L,d.rule);
+        b.size(L,d.lastPull);
         float t=c.cloudUi.reduceMotion?0:d.clock;
         boolean live=d.phase==Duel.PLAY || d.phase==Duel.SETTLE;
         p.verticalGradient(0,0,L.w,L.h,SKY,STOPS);
@@ -52,27 +49,27 @@ final class DuelScreen extends Draw {
             }
             p.restore();
         }
-        if(live && d.rule==Duel.SPLAT && !c.paused)
+        if(d.phase==Duel.PLAY && !c.paused)
             for(DuelHand a:d.hand)if(a.incoming>0)glob(p,d,L,a,t);
     }
 
     private static void glob(Painter p,Duel d,Layout L,DuelHand a,float t) {
         DuelBoard b=d.board;
         float f=1-a.incoming/a.shotTime();
-        float w=b.w,h=b.h,x=w*.093f,y=h*.62f*f;
+        float w=b.w,x=b.splatX(),y=b.splatY()*f;
         if(f<0) {
-            float travel=Math.min(1,-f*a.shotTime()/a.flight());
-            x+=((a.rebound?.907f*w:w-b.cx)-x)*travel*travel;
-            y=-travel*h*(a.rebound?.35f:.48f);
+            if(t==0)return;
+            float travel=Math.min(1,-f*a.shotTime()/DuelHand.FLIGHT);
+            x+=(w-2*x)*travel*travel;
+            y=-travel*b.splatY();
         }
         p.save();
         if(a.side==1)p.halfTurn(L.w,L.h);
         y+=L.h*.5f;
         float r=b.unit*.052f;
         if(a.rebound)Renderer.rainbowRing(p,x,y,r*1.69f,r*.104f,1);
-        int tint=color(1-a.side);
-        SlimeFightScreen.glob(p,x,y,r,tint);
-        Kawaii.draw(p,Kawaii.BLOB,x,y,r*.68f,tint,1+.1f*(float)Math.sin(t*13),.55f);
+        SlimeFightScreen.glob(p,x,y,r,SLIME);
+        Kawaii.draw(p,Kawaii.BLOB,x,y,r*.68f,SLIME,1+.1f*(float)Math.sin(t*13),.55f);
         p.restore();
     }
 
@@ -102,15 +99,10 @@ final class DuelScreen extends Draw {
         DuelBoard b=d.board;
         float w=b.w,h=b.h,u=b.unit,mid=w*.5f;
         int side=a.side,col=color(side);
-        label(p,Duel.RULES[d.rule],mid,h*.111f,u*.071f,w*.72f,INK);
-        if(!d.robot(side))for(int i=-1;i<=1;i+=2) {
-            float x=mid+i*w*.408f;
-            p.fillCircle(x,h*.111f,u*.051f,0x4615122E);
-            arrow(p,x+i*u*.011f,h*.111f,i,0,u*.018f,col);
-        }
-        boolean tapGuard=d.rule==Duel.SPLAT && a.level==DuelHand.LITTLE && !d.robot(side);
-        label(p,tapGuard?"Land 5 splats. Tap to block!":GOALS[d.rule],mid,h*.208f,u*.038f,w*.92f,GOLD);
-        for(int i=0;i<3;i++)p.fillCircle(w*(.462f+i*.038f),h*.267f,u*(i==d.rule?.010f:.006f),i==d.rule?col:INK_DIM);
+        label(p,"HEAD TO HEAD",mid,h*.088f,u*.069f,w*.83f,INK);
+        label(p,"Pull the bao to your basket!",mid,h*.176f,u*.039f,w*.92f,GOLD);
+        boolean tapGuard=a.level==DuelHand.LITTLE && !d.robot(side);
+        label(p,tapGuard?"Tap SPLAT to throw or block!":"Tap SPLAT. Swipe up to block!",mid,h*.245f,u*.034f,w*.92f,SLIME);
         float cx=w*.199f,cy=h*.507f,r=Math.min(w*.123f,h*.127f);
         p.fillEllipse(cx,cy+r*.88f,r*.95f,r*.14f,0x5506001C);
         p.fillCircle(cx,cy,r*1.24f,fadeBy(col,.11f));
@@ -129,7 +121,7 @@ final class DuelScreen extends Draw {
         }
         button(p,w*.668f,h*.380f,w*.276f,h*.066f,Duel.OPPONENTS[d.cpu],0,true);
         button(p,w*.668f,h*.552f,w*.276f,h*.066f,DuelHand.LEVELS[a.level],col,true);
-        label(p,tapGuard?"2 keys + tap to block":HELP[a.level],w*.668f,h*.685f,u*.034f,w*.56f,INK);
+        label(p,HELP[a.level],w*.668f,h*.685f,u*.034f,w*.56f,INK);
         button(p,w*.184f,h*.85f,w*.132f,h*.071f,"EXIT",0,false);
         button(p,w*.644f,h*.85f,w*.303f,h*.079f,a.ready?"WAITING...":"READY!",a.ready?col:GOLD,false);
     }
@@ -144,10 +136,12 @@ final class DuelScreen extends Draw {
         DuelBoard b=d.board;
         float w=b.w,h=b.h;
         label(p,"PAUSED",w*.5f,h*.12f,b.unit*.083f,w*.79f,INK);
-        label(p,Duel.RULES[d.rule],w*.5f,h*.24f,b.unit*.048f,w*.8f,color(a.side));
-        label(p,TIPS[d.rule],w*.5f,h*.347f,b.unit*.037f,w*.92f,INK);
-        boolean tap=d.rule==Duel.SPLAT && a.count==2;
-        label(p,d.lastPull?"TAP TO WIN!":tap?"Tap early to send it back!":DETAILS[d.rule],w*.5f,h*.423f,b.unit*.037f,w*.92f,INK);
+        label(p,d.lastPull?"TAP TO WIN!":"Lead by 200 or win at the bell!",w*.5f,h*.232f,b.unit*.042f,w*.92f,color(a.side));
+        label(p,"Quick combos pull harder!",w*.5f,h*.309f,b.unit*.037f,w*.92f,INK);
+        if(!d.lastPull) {
+            label(p,a.count==2?"Tap early to send it back!":"Swipe up early to send it back!",w*.5f,h*.382f,b.unit*.036f,w*.92f,INK);
+            label(p,"Slimed? Half pulls, double recharge!",w*.5f,h*.454f,b.unit*.036f,w*.94f,SLIME);
+        }
         if(d.robot(a.side))return;
         button(p,w*.5f,h*.6f,w*.32f,h*.076f,"RESUME",GOLD,false);
         button(p,w*.5f,h*.805f,w*.32f,h*.07f,"END MATCH",0,false);
@@ -167,8 +161,8 @@ final class DuelScreen extends Draw {
         float pop=t==0?0:(float)Math.sin(Math.min(1,d.age/.45f)*Math.PI);
         Trinket.drawReacting(p,a.who,cx,h*.348f-u*.018f*pop,h*(.124f+.018f*pop),t,1,won?5:8,0);
         if(won && t>0)BossVictory.confetti(p,cx,h*.35f,u*.14f,t*7,.72f,Boss.SLIME,true);
-        label(p,Duel.RULES[d.rule],cx,h*.521f,u*.039f,w*.74f,col);
-        literal(p,d.value(a)+"  -  "+d.value(rival),cx,h*.610f,u*.071f,w*.75f,INK);
+        label(p,"HEAD TO HEAD",cx,h*.521f,u*.039f,w*.74f,col);
+        literal(p,a.score+"  -  "+rival.score,cx,h*.610f,u*.071f,w*.75f,INK);
         literal(p,Localization.format("WINS {0} - {1}",a.wins,rival.wins),cx,h*.708f,u*.034f,w*.75f,GOLD);
         if(d.robot(a.side))return;
         button(p,w*.19f,h*.856f,w*.145f,h*.069f,"SETUP",0,false);
@@ -179,13 +173,11 @@ final class DuelScreen extends Draw {
         Duel d=c.duel;DuelBoard b=d.board;
         float w=b.w,h=b.h,u=b.unit;
         DuelPrompts.draw(p,c,a,t);
-        if(d.rule==Duel.SPLAT)attack(p,d,a,t);
+        if(!d.lastPull && d.phase==Duel.PLAY)attack(p,b,a,t);
         for(int i=0;i<2;i++) {
             DuelHand seat=i==0?a:rival;
             float bounce=t==0?0:seat.fx.scorePulse;
-            int value=d.value(seat);
-            String text=d.rule==Duel.SPLAT?value+"/"+Duel.TARGET:Integer.toString(value);
-            literal(p,text,w*(i==0?.251f:.749f),h*.134f,u*(.053f+.013f*bounce),w*.184f,color(seat.side));
+            literal(p,Integer.toString(seat.score),w*(i==0?.251f:.749f),h*.134f,u*(.053f+.013f*bounce),w*.184f,color(seat.side));
         }
         int seconds=(int)Math.ceil(d.remaining);
         float beat=seconds<=5 && t>0?1-(seconds-d.remaining):0;
@@ -197,25 +189,37 @@ final class DuelScreen extends Draw {
         literal(p,Integer.toString(seconds),x,y,u*(.05f+.01f*beat),w*.09f,tint);
     }
 
-    private static void attack(Painter p,Duel d,DuelHand a,float t) {
-        DuelBoard b=d.board;
-        float x=b.w*.093f,h=b.h,u=b.unit,r=b.w*.066f;
-        boolean danger=a.incoming>0;
-        int tint=a.guardReady?GOLD:danger?ROSE:color(a.side);
-        float[] lane=pageShape(x-r,h*.25f,x+r,h*.68f,r);
-        p.fillPoly(lane,danger?0x996D274F:0x55100D2B);
-        p.strokePoly(lane,fadeBy(tint,danger?.96f:.38f),u*.005f);
-        if(a.count==2)Renderer.touchHint(p,x,h*.48f,u*.04f,-.68f,danger?.96f:.48f,t);
-        else for(int i=0;i<3;i++) {
-            float y=h*(.412f+.068f*i-.07f*(t*2%1));
-            arrow(p,x,y,0,-1,u*.026f,fadeBy(INK,danger?.94f:.32f));
+    private static void attack(Painter p,DuelBoard b,DuelHand a,float t) {
+        float x=b.splatX(),y=b.splatY(),h=b.h,u=b.unit,r=u*.064f;
+        boolean danger=a.incoming>0,ready=a.charged(),sticky=a.slimed>0;
+        if(danger) {
+            float[] lane=pageShape(x-r,h*.242f,x+r,h*.628f,r);
+            p.fillPoly(lane,0x9A6D274F);
+            p.strokePoly(lane,a.guardReady?GOLD:ROSE,u*.006f);
+            if(a.count==2)Renderer.touchHint(p,x,y,u*.042f,-.68f,.96f,t);
+            else for(int i=0;i<3;i++)
+                arrow(p,x,h*(.405f+.072f*i-.068f*(t*2%1)),0,-1,u*.023f,INK);
+            label(p,a.count==2?"TAP!":"BLOCK!",x,h*.66f,u*.034f,b.w*.17f,INK);
+            return;
         }
-        if(!a.queued.isEmpty())SlimeFightScreen.glob(p,x,h*.20f,u*.021f,color(1-a.side));
-        if(a.parryFlash>0)label(p,a.returned?"BACK!":"SAVE!",x,h*.572f,u*.04f,b.w*.18f,GOLD);
-        if(a.hitFlash>0) {
-            float f=a.hitFlash/.6f;
-            SlimeFightScreen.splat(p,x,h*.59f,u*.095f,color(1-a.side),f,a.hits+8);
-            label(p,"SPLAT!",x,h*.583f,u*.04f,b.w*.18f,fadeBy(INK,f));
+        if(a.hitFlash>0 && t>0)SlimeFightScreen.splat(p,x,y,r*1.55f,SLIME,a.hitFlash/.6f,a.hits+8);
+        p.fillCircle(x,y,r*1.11f,DEEP);
+        p.strokeCircle(x,y,r,0x78555C77,r*.12f);
+        if(ready) {
+            SlimeFightScreen.glob(p,x,y,r,SLIME);
+            Kawaii.draw(p,Kawaii.BLOB,x,y,r*.76f,SLIME,1+.07f*(float)Math.sin(t*9),.8f);
+        } else {
+            p.arc(x,y,r,r,-90,360*(1-a.cooldown/DuelHand.COOLDOWN),sticky?GOLD:SLIME,r*.13f);
+            literal(p,Integer.toString((int)Math.ceil(a.cooldown)),x,sticky?y-r*.22f:y,u*(sticky?.044f:.055f),r*1.5f,INK);
+            if(sticky)literal(p,"2X",x,y+r*.48f,u*.027f,r*1.4f,GOLD);
         }
+        label(p,"SPLAT!",x,h*.66f,u*.034f,b.w*.166f,ready?SLIME:INK_DIM);
+        if(a.parryFlash>0)label(p,a.returned?"BACK!":"SAVE!",x,h*.402f,u*.04f,b.w*.17f,GOLD);
+        else if(sticky) {
+            label(p,"SLIMED!",x,h*.318f,u*.035f,b.w*.172f,SLIME);
+            literal(p,"1/2",x,h*.388f,u*.046f,b.w*.15f,INK);
+            p.line(x-r,h*.44f,x+r,h*.44f,DEEP,u*.013f);
+            p.line(x-r,h*.44f,x-r+2*r*a.slimed/a.slimeTime(),h*.44f,SLIME,u*.009f);
+        } else if(ready)Renderer.touchHint(p,x+r*.16f,y-r*.88f,u*.037f,-1.38f,.9f,t);
     }
 }

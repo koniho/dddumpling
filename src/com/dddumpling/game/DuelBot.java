@@ -7,15 +7,16 @@ final class DuelBot {
     private static final int FINGER=1,THUMB=2,GUARD=3;
     private final Random random=new Random();
     private int level,number,dir;
-    private float delay,motion,duration,previousShot,blockAt;
+    private float delay,motion,duration,previousShot,blockAt,throwDelay;
 
     void reset(long seed,int difficulty) {
         level=difficulty;random.setSeed(seed^0x534c494d45L);
         cancel();
     }
-    void cancel() {number=-1;motion=previousShot=blockAt=0;}
+    void cancel() {number=-1;motion=previousShot=blockAt=0;throwDelay=thinkTime();}
 
     private float pace() {return level==1?1.055f:level==2?.68f:.48f;}
+    private float thinkTime() {return level==1?2.3f:level==2?1.15f:.55f;}
     private float jitter() {return .8f+random.nextFloat()*.44f;}
     void update(GameCore c,float dt) {play(c,c.duel.hand[1],dt);}
 
@@ -28,9 +29,15 @@ final class DuelBot {
         }
         previousShot=p.incoming;
         if(p.incoming>0 && p.incoming<=blockAt) {
-            p.down(c,GUARD,b.w*.09f,b.h*.61f);
-            p.move(c,GUARD,b.w*.09f,b.h*.32f);
+            p.down(c,GUARD,b.splatX(),b.splatY());
+            p.move(c,GUARD,b.splatX(),b.h*.32f);
             p.up(GUARD);delay+=.36f;blockAt=0;
+            return;
+        }
+        if(!c.duel.lastPull && p.charged() && p.incoming<=0 && (throwDelay-=dt)<=0
+                && p.drag<0 && p.first<0) {
+            p.down(c,GUARD,b.splatX(),b.splatY());p.up(GUARD);
+            throwDelay=thinkTime()*jitter();delay+=.28f;
             return;
         }
         if(p.transition>0 || p.wrong>0)return;

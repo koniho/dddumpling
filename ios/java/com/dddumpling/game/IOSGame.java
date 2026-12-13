@@ -890,9 +890,10 @@ public final class IOSGame {
         if (!BuildFlags.DEVELOPER) return "";
         if(core.duel!=null) {
             Duel d=core.duel;DuelHand near=d.hand[0],far=d.hand[1];
-            return "duel="+d.phase+";rule="+d.rule+";cpu="+d.cpu+";paused="+core.paused
-                    +";nearScore="+d.value(near)+";farScore="+d.value(far)
-                    +";nearKey="+near.wanted()+";farKey="+far.wanted();
+            return "duel="+d.phase+";cpu="+d.cpu+";paused="+core.paused
+                    +";nearScore="+near.score+";farScore="+far.score
+                    +";nearSplat="+near.charged()+";farSplat="+far.charged()
+                    +";nearHits="+near.hits+";farHits="+far.hits;
         }
         if (profileReplay != null) return "swamp-replay;loop=" + profileReplay.loops
                 + ";tick=" + profileReplay.tick + ";stage=" + profileReplay.core.stage
@@ -961,14 +962,13 @@ public final class IOSGame {
             return;
         }
         cloudPreview=false;
-        if(scene.equals("duel") || scene.equals("duel:rush") || scene.equals("duel:splat") || scene.equals("duel:tug")) {
+        if(scene.equals("duel") || scene.equals("duel:cpu")) {
             cancelPointers();Pause.resume(core);core.toTitle();
             core.modes.restore(ModeSelector.HEAD_TO_HEAD);
             core.modes.start(core);
             if(core.duel==null)return;
             if(!scene.equals("duel")) {
                 core.duel.cpu=2;
-                core.duel.rule=scene.equals("duel:splat")?Duel.SPLAT:scene.equals("duel:tug")?Duel.TUG:Duel.RUSH;
                 core.duel.start(core,layout);
             }
             return;

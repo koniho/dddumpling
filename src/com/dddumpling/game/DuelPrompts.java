@@ -16,7 +16,7 @@ final class DuelPrompts extends Draw {
         String hint=lid?"SWIPE THE LID UP":a.kind==PAIR && a.count==2?"TAP BOTH KEYS":HINT[a.kind];
         if(d.lastPull)hint="TAP TO WIN!";
         if(a.wrong>0)hint="TRY AGAIN!";
-        boolean bonus=d.rule==Duel.RUSH && a.combo>0;
+        boolean bonus=!d.lastPull && a.combo>=4;
         boolean compact=bonus && a.count==6;
         if(a.transition==0) {
             switch(a.kind) {
@@ -47,6 +47,10 @@ final class DuelPrompts extends Draw {
             r*=1-.05f*press;
             if(help)deck.strokePoly(Glyph.hex(x,y,r*1.13f),fadeBy(INK,.83f+.17f*(float)Math.sin(t*8)),r*.085f);
             Renderer.keyPlate(deck,x,y,r,tint,press,1,false);
+            if(a.slimed>0) {
+                float drip=t==0?.28f:1-a.slimed/a.slimeTime();
+                Renderer.slimeCoat(deck,x,y+r*.39f,r*.61f,g,drip,t,press);
+            }
             Renderer.keyFriend(deck,g,x,y,r,tint,press);
         }
         // Keep ribbons, falling goo and key shots behind the action and score text.
@@ -195,8 +199,7 @@ final class DuelPrompts extends Draw {
             if(a.fx.tier>0)FastEnemies.rainbowBurst(p,x,y,u*.047f,a.number,1-f);
             else FastEnemies.starBurst(p,x,y,u*.042f,color(a.side),a.number,1-f);
         }
-        String msg=a.missed?"OOPS!":d.rule==Duel.SPLAT?(a.kind==MATCH?"CHARGED!":"SLIME AWAY!"):
-                d.rule==Duel.TUG?"+"+a.steps():"+"+a.points();
+        String msg=a.missed?"OOPS!":"+"+a.earned;
         label(p,msg,x,y,u*(.067f+(t>0?.013f*f:0)),b.span*.76f,a.missed?ROSE:GOLD);
     }
 }
