@@ -54,7 +54,8 @@ final class TimeAttackVersus extends Draw {
                 if(challenger<0)c.sound.announceVersus(who,boss,c.preferences.skin);
                 else c.sound.announceDuel(Narration.duel(who,challenger));
             }
-            if(before<CLASH && time>=CLASH)c.sound.linkedThud();
+            float impact=challenger<0?CLASH:Duel.SNAP;
+            if(before<impact && time>=impact)c.sound.linkedThud();
             if(before<READY && time>=READY)c.sound.courseStart();
             // Cancel a slow or still-warming speech engine before normal boss/tutorial audio.
             if(time>=DURATION) {c.sound.hush();c.sound.bossMusic(true);}
@@ -108,98 +109,90 @@ final class TimeAttackVersus extends Draw {
 
     void draw(Painter p,GameCore c,Layout L) {
         if(!active(c))return;
-        matchup(p,c,L,L.h,who,-1,null,null);
-    }
-
-    /** Each end of a shared phone gets its own face-off, with the local friend on the left. */
-    void matchup(Painter p,GameCore c,Layout L,float extent,int left,int right,String local,String rival) {
-        boolean duel=right>=0,still=duel && c.cloudUi.reduceMotion;
         float w=L.w,h=L.h,out=exit();
         float impact=Math.max(0,time-CLASH),shake=time>=CLASH?(float)Math.exp(-impact*12)*w*.009f:0;
-        if(still)shake=0;
-        int friend=Collect.BODY[left],opponent=Collect.BODY[duel?right:Collect.bossPrize(boss)];
-        p.save();p.clipRect(0,0,w,extent);
-        if(time<CLASH)p.fillRect(0,0,w,extent,0xFF19162B);
+        int friend=Collect.BODY[who],opponent=Collect.BODY[Collect.bossPrize(boss)];
+        p.save();p.clipRect(0,0,w,h);
+        if(time<CLASH)p.fillRect(0,0,w,h,0xFF19162B);
         p.translate(shake*(float)Math.sin(impact*65),shake*.5f*(float)Math.cos(impact*53));
-        panel(p,c,L,extent,false,friend,-out*w*.72f,left,local);
-        panel(p,c,L,extent,true,opponent,out*w*.72f,right,rival);
+        panel(p,c,L,false,friend,-out*w*.72f);
+        panel(p,c,L,true,opponent,out*w*.72f);
         float fade=1-Math.min(1,out*2);
         if(fade>0) {
-            if(!duel && c.timeAttack.challenge==TimeAttack.ALL) {
+            if(c.timeAttack.challenge==TimeAttack.ALL) {
                 String round="ROUND "+(boss+1)+"/"+Boss.COUNT;
                 float font=type(w*.056f);
                 p.text(round,w*.503f,h*.215f+w*.004f,font,fadeBy(0x99201632,fade),Painter.CENTER,true);
                 p.text(round,w*.5f,h*.215f,font,fadeBy(0xFFFFFFFF,fade),Painter.CENTER,true);
             }
             if(time>=CLASH) {
-                float pop=still?0:(float)Math.exp(-impact*7),size=w*.095f*(1+.55f*pop);
-                float cy=h*(duel?.385f:.435f);
-                for(int ring=0;ring<3 && !still;ring++) {
+                float pop=(float)Math.exp(-impact*7),size=w*.095f*(1+.55f*pop);
+                float cy=h*.435f;
+                for(int ring=0;ring<3;ring++) {
                     float radius=w*(.06f+impact*.22f+ring*.025f);
                     p.strokeCircle(w*.5f,cy,radius,fadeBy(ring==1?friend:opponent,pop*.65f*fade),w*.012f*(3-ring));
                 }
-                for(int i=0;i<10 && !still;i++) {
+                for(int i=0;i<10;i++) {
                     float a=i*Softbody.TAU/10,dist=w*(.08f+impact*.26f);
                     p.fillPoly(star(w*.5f+(float)Math.cos(a)*dist,cy+(float)Math.sin(a)*dist,
                             w*.018f*pop,w*.007f*pop,4,a+time),fadeBy(i%2==0?GOLD:INK,fade*pop));
                 }
-                for(int letter=0;letter<2;letter++) {
-                    float phase=impact*19-letter*.9f;
-                    float jiggle=still?0:(.19f*(float)Math.exp(-impact*3.5f)+.045f)*(float)Math.sin(phase);
-                    float x=w*.5f+(letter==0?-.48f:.48f)*size+size*jiggle*.24f;
-                    TitleBubbleFont.draw(p,letter==0?'V':'S',x,cy-size*jiggle*.45f,size,GOLD,fade,
-                            still?0:time+letter*.3f,1+jiggle);
-                }
+                letters(p,w*.5f,cy,size,time,impact,fade,false);
             }
             if(time>=READY) {
-                float jump=still?0:(float)Math.sin(Math.min(1,(time-READY)/.27f)*Math.PI);
-                p.text("LET'S SQUISH!",w*.5f,h*(duel?.93f:.76f)-jump*w*.025f,type(w*.047f),fadeBy(GOLD,fade),Painter.CENTER,true);
+                float jump=(float)Math.sin(Math.min(1,(time-READY)/.27f)*Math.PI);
+                p.text("LET'S SQUISH!",w*.5f,h*.76f-jump*w*.025f,type(w*.047f),fadeBy(GOLD,fade),Painter.CENTER,true);
             }
         }
         p.restore();
     }
 
-    private void panel(Painter p,GameCore c,Layout L,float extent,boolean right,int color,float travel,int entryId,String player) {
+    static void letters(Painter p,float cx,float cy,float size,float time,float impact,float fade,boolean still) {
+        for(int letter=0;letter<2;letter++) {
+            float phase=impact*19-letter*.9f;
+            float jiggle=still?0:(.19f*(float)Math.exp(-impact*3.5f)+.045f)*(float)Math.sin(phase);
+            float x=cx+(letter==0?-.48f:.48f)*size+size*jiggle*.24f;
+            TitleBubbleFont.draw(p,letter==0?'V':'S',x,cy-size*jiggle*.45f,size,GOLD,fade,
+                    still?0:time+letter*.3f,1+jiggle);
+        }
+    }
+
+    private void panel(Painter p,GameCore c,Layout L,boolean right,int color,float travel) {
         float w=L.w,h=L.h,side=right?1:-1;
-        boolean duel=player!=null,still=duel && c.cloudUi.reduceMotion;
-        float join=w*(duel?.5f:.47f);
-        float[] shape=right?new float[]{join,0,w,0,w,extent,w*.53f,extent}
-                :new float[]{0,0,join,0,w*.53f,extent,0,extent};
+        float[] shape=right?new float[]{w*.47f,0,w,0,w,h,w*.53f,h}
+                :new float[]{0,0,w*.47f,0,w*.53f,h,0,h};
         float slide=side*w*.72f*(1-panelTravel(time/ANNOUNCE));
-        p.save();p.translate(still?0:travel+slide,0);
-        boolean blue=duel?entryId!=who:right;
-        p.fillPoly(shape,Glyph.mix(blue?0xFF12395C:0xFF402270,color,.20f));
-        p.line(join,0,w*.53f,extent,Glyph.mix(color,INK,.4f),w*.012f);
+        p.save();p.translate(travel+slide,0);
+        p.fillPoly(shape,Glyph.mix(right?0xFF12395C:0xFF402270,color,.20f));
+        p.line(w*.47f,0,w*.53f,h,Glyph.mix(color,INK,.4f),w*.012f);
         // Seeded-looking streaks and confetti stay independent of gameplay randomness.
         for(int i=0;i<15;i++) {
             float y=h*((i*.137f+.07f)%1),x=(right?w*.66f:w*.16f)+w*((i*.071f)% .22f);
-            float sweep=((still?0:time)*(.2f+i%3*.04f)+i*.19f)%1;
+            float sweep=(time*(.2f+i%3*.04f)+i*.19f)%1;
             float length=w*(.05f+.10f*sweep);
             p.line(x-side*length,y,x,y-h*.018f,fadeBy(color,.22f),w*(.003f+(i%3)*.002f));
         }
-        if(!still)shimmer(p,shape,w,extent,right,color,blue?rightShimmer:leftShimmer);
+        shimmer(p,shape,w,h,right,color);
         // Both panels arrive together; portraits follow once their backgrounds are in place.
-        float entry=still?1:arrival(time,ANNOUNCE);
+        float entry=arrival(time,ANNOUNCE);
         float x=w*(right?.75f:.25f)+side*w*.8f*(1-entry);
         float bounce=entry>1?(entry-1)*w*.16f:0;
-        float beat=Math.max(0,time-CLASH),hop=!still && time>=CLASH?w*.02f*(float)Math.sin(beat*11)* (float)Math.exp(-beat*2):0;
-        float y=h*(duel?.385f:.435f)-bounce-hop,r=duel?Math.min(w*.142f,h*.154f):w*(right?.17f:.145f);
+        float beat=Math.max(0,time-CLASH),hop=time>=CLASH?w*.02f*(float)Math.sin(beat*11)* (float)Math.exp(-beat*2):0;
+        float y=h*.435f-bounce-hop,r=w*(right?.17f:.145f);
         p.fillEllipse(x,y+r*1.1f,r*1.02f,r*.14f,0x5530264C);
         for(int ring=2;ring>=0;ring--)
             p.strokeCircle(x,y,r*(1.15f+ring*.12f),fadeBy(color,.2f+ring*.05f),w*.013f);
         int mood=time>=CLASH && time<CLASH+.3f?5:8;
-        if(entryId<0) {
+        if(right) {
             // Launch can enter PLAY and draw before the first versus update lays out the body.
             if(prepared)BossScreen.versusPortrait(p,c,L,portrait,x,y,r,time*2);
-        } else Trinket.drawReacting(p,entryId,x,y,r,still?0:time*2,1,mood,.7f);
-        if(duel) {
-            p.text(player,x,h*.135f,Math.min(w*.056f,h*.07f),GOLD,Painter.CENTER,true);
-            Collect.name(p,entryId,x,h*.72f,Localization.fit(Collect.NAME[entryId],w*.044f,w*.44f),INK,Painter.CENTER,true);
-        } else name(p,right?Skins.bossName(p.skin(),boss):Collect.NAME[who],x,h*.61f,w,color,!right);
+        } else Trinket.drawReacting(p,who,x,y,r,time*2,1,mood,.7f);
+        name(p,right?Skins.bossName(p.skin(),boss):Collect.NAME[who],x,h*.61f,w,color,!right);
         p.restore();
     }
 
-    private void shimmer(Painter p,float[] panel,float w,float h,boolean right,int color,float start) {
+    private void shimmer(Painter p,float[] panel,float w,float h,boolean right,int color) {
+        float start=right?rightShimmer:leftShimmer;
         if(start<0)return;
         float phase=(time-start)/SHIMMER;
         if(phase<=0 || phase>=1)return;

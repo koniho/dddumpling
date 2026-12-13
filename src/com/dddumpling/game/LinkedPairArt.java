@@ -414,7 +414,7 @@ final class LinkedPairArt {
     }
 
     /** A smooth mitten silhouette with a cuff, folded fingers and one distinct thumb. */
-    private static void hand(Painter p, float x, float y, float r, float dir, int color, boolean pointing) {
+    static void hand(Painter p, float x, float y, float r, float dir, int color, boolean pointing) {
         float palmX = x + dir * r * 0.13f;
         // The extended index is part of its owner's silhouette and keeps that key's color.
         if (pointing) {

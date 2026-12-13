@@ -2007,6 +2007,7 @@ final class GameCore {
         if (state != TITLE || wardrobe.screen.open || updatePrompt.open || starting() || starter.open || returnFade > 0f || rosterSceneT > 0f) return;
         if (townOpen || !modes.allowStart(this)) return;
         titleKeyHint = 0f;
+        if (modes.headToHead()) { Duel.open(this); return; }
         if (modes.adventure() && landChoice == LandPicker.TOWN) {
             if (LandPicker.townUnlocked(this)) { openTown(); return; }
             landChoice=0;best=landBests[0];
@@ -2103,6 +2104,7 @@ final class GameCore {
     }
 
     void startGame() {
+        if(modes.headToHead())return;
         landBonus.reset();forestCritters.reset();swampFireflies.reset();
         slimeBubbles.reset();slimeBanks.reset();crystalField.reset();waterRipples.reset();
         if(!modes.playable(this))return;

@@ -11,9 +11,8 @@ final class TestProduction extends Check {
         L.compute(640, 1400, 0, 0, 0, 0);
         TestReviewPrompt.run(L);
         GameCore table=TestModeSelector.title();
-        float duelY=DuelScreen.entryY(L);
-        table.modes.touch(table,L,0,8,L.w*.5f,duelY);
-        table.modes.touch(table,L,1,8,L.w*.5f,duelY);
+        TestModeSelector.tap(table,L,-1);
+        TestModeSelector.tap(table,L,0);
         check("production title offers Head to Head",table.duel!=null && table.duel.phase==Duel.SETUP);
         if(table.duel!=null) {
             table.duel.cpu=2;table.duel.start(table,L);

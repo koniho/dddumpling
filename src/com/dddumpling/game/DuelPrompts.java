@@ -59,7 +59,7 @@ final class DuelPrompts extends Draw {
             if(bonus) {
                 literal(p,"X"+a.multiplier(),mid,h*.837f,u*.045f,w*.13f,GOLD);
                 label(p,"COMBO",mid,h*.907f,u*.025f,w*.135f,INK);
-            } else Trinket.drawReacting(p,a.who,mid,h*.862f,u*.061f,t,1,a.pop>0?5:8,.56f);
+            } else Trinket.drawReacting(p,a.who,mid,h*.862f,u*.061f,t,1,a.pop>0?5:8,0);
         }
         if(d.robot(a.side))label(p,"CPU",w*.5f,h*.966f,u*.029f,w*.21f,INK_DIM);
     }
@@ -125,7 +125,12 @@ final class DuelPrompts extends Draw {
     private static void slime(Painter p,DuelBoard b,DuelHand a,float t) {
         int tint=a.kind==SPLIT?0xFFB895FF:0xFF68E1AD;
         float r=Math.min(b.span*.061f,b.h*.07f),y=b.cy;
-        Slime.draw(p,a.slime,t,tint,a.kind==DRAG?-1:Kawaii.DUMPLING,.8f,1);
+        if(a.kind==SHAKE) {
+            float x=a.drag<0?b.cx:Math.max(b.cx-b.span*.26f,Math.min(b.cx+b.span*.26f,a.x));
+            float size=Math.min(b.span*.146f,b.h*.14f);
+            Trinket.drawReacting(p,Collect.bossPrize(Boss.MUSHROOM),x,y,size*(1+.1f*a.pop),t,1,
+                    a.drag<0?8:Trinket.WORKING,a.direction*.15f);
+        } else Slime.draw(p,a.slime,t,tint,a.kind==DRAG?-1:Kawaii.DUMPLING,.8f,1);
         if(a.kind==DRAG) {
             float x=a.drag>=0?a.x:b.cx,gy=a.drag>=0?Math.min(b.h*.64f,Math.max(b.h*.33f,a.y)):y;
             SlimeFightScreen.glob(p,x,gy,r,0xFFFF4663);
@@ -149,8 +154,8 @@ final class DuelPrompts extends Draw {
     private static void trace(Painter p,DuelBoard b,DuelHand a,float t) {
         float r=b.traceR();
         TraceGesture path=a.trace;
-        RainbowCatArt.traceGuide(p,path,a.shape,b.cx,b.cy,r,r*.53f,t,0,path.start,path.travel);
-        Trinket.drawReacting(p,a.who,b.cx,b.cy,r*.425f,t,1,8,.5f);
+        RainbowCatArt.traceGuide(p,path,0,b.cx,b.cy,r,r*.53f,t,0,path.start,path.travel);
+        Trinket.drawReacting(p,a.who,b.cx,b.cy,r*.425f,t,1,8,0);
     }
 
     private static void basket(Painter p,float x,float y,float r,float flash) {
@@ -178,7 +183,7 @@ final class DuelPrompts extends Draw {
         p.line(b.basketX(-1),y,b.basketX(1),y,0x669ADCCD,r*.14f);
         p.strokeCircle(x,y,r*.40f,GOLD,r*.08f);
         float fall=a.progress();
-        Trinket.drawReacting(p,0,x,b.h*(.382f+.154f*fall),r*.72f,t,1,8,.45f);
+        Trinket.drawReacting(p,0,x,b.h*(.382f+.154f*fall),r*.72f,t,1,8,0);
         arrow(p,b.cx+a.direction*b.span*.19f,y,a.direction,0,r*.225f,GOLD);
         basket(p,b.basketX(a.basket),y,r,0);
     }
@@ -191,7 +196,7 @@ final class DuelPrompts extends Draw {
             else FastEnemies.starBurst(p,x,y,u*.042f,color(a.side),a.number,1-f);
         }
         String msg=a.missed?"OOPS!":d.rule==Duel.SPLAT?(a.kind==MATCH?"CHARGED!":"SLIME AWAY!"):
-                d.rule==Duel.TUG?(a.kind==MATCH?"+1":"+2"):"+"+a.points();
+                d.rule==Duel.TUG?"+"+a.steps():"+"+a.points();
         label(p,msg,x,y,u*(.067f+(t>0?.013f*f:0)),b.span*.76f,a.missed?ROSE:GOLD);
     }
 }

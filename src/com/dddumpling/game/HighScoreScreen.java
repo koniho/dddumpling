@@ -30,7 +30,7 @@ final class HighScoreScreen extends Draw {
         return c.modes.selected==ModeSelector.SURVIVAL?c.survival.titleHistory(c):c.highScores;
     }
     private static boolean timeAttack(GameCore c) {return c.modes.selected==ModeSelector.TIME_ATTACK;}
-    static boolean available(GameCore c) {return ModeSelector.implemented(c.modes.selected);}
+    static boolean available(GameCore c) {return !c.modes.headToHead() && ModeSelector.implemented(c.modes.selected);}
     static int displayCount(GameCore c) {return timeAttack(c)?c.timeAttack.titleHistory(c).displayCount():records(c).displayCount();}
     static float rowHeight(GameCore c,Layout L) {
         return Math.min(size(L)*3.6f,(listBottom(L)-listTop(L))/Math.max(1,displayCount(c)));

@@ -500,26 +500,34 @@ Stage 11 introduces mystery pickups with 15% longer travel/spawn intervals; stag
 
 ## Title modes
 
-The text mode selector browses **Adventure**, **Survival**, and **Boss Time Attack** with
-arrows or a horizontal swipe. Tapping the name confirms with a pulse and chime; player keys
-start the available mode. Adventure is the default. The display case and companion collection
-are shared; lands and their discovery tutorial appear only in Adventure. The choice is saved
+The mode selector cycles through **Adventure**, **Survival**, **Boss Time Attack** and
+**Head to Head** with arrows or a horizontal swipe. Tap the name or press a player key to
+start. Adventure is the default. Its first-play invitation reads **LET'S SQUISH!**.
+The display case and companion collection are shared. Lands and their discovery tutorial
+appear only in Adventure. The choice is saved
 on the device across runs and app opens. Back from another mode saves Adventure as the selection
 without changing its progress.
 
-**Head to Head** opens from its own title button. Put the phone flat in portrait and
-play from opposite ends, or tap **2 Players** to choose an Easy, Medium or Hard CPU.
+**Head to Head** is one left arrow or rightward swipe from Adventure, even before the
+first solo run. Put the phone flat in portrait and play from opposite ends, or tap
+**2 Players** to choose an Easy, Medium or Hard CPU.
 Both players see the same sequence of challenges from their own end. Each seat can
 choose **Even** (four keys), **Little Hands** (two keys, hints, more time and simpler
-gestures) or **Extra Spicy** (six keys, longer sequences and less time).
+gestures) or **Extra Spicy** (six keys, longer sequences and less time). Use the arrows by
+each portrait to choose a starter squishy, Slime Bud or a friend from the display case.
+The two squishies walk in, flex and grab the same rope. Every score sends a wave toward
+the other player. A wrong key restarts the whole sequence while the timer keeps running.
+Trace a circle for the rainbow loop and shake the mushroom from side to side.
 
-- **Squish Rush** gives 20 points for a match and 30 for a gesture. Consecutive clears
-  double points from the fourth clear and triple them from the seventh. A miss breaks the combo.
+- **Squish Rush** gives 20 points for a match and 30 for a gesture. Quick clears add
+  5 or 10 points before the combo multiplier. Clears four through six earn double
+  points. From the seventh clear on, earn triple points. A miss breaks the combo.
 - **Slime Splat** charges a throw with a match and launches it with a gesture. Swipe up in
   the left lane to block, or tap there with Little Hands. An early block returns the glob
-  once. Five hits win.
-- **Bao Tug** pulls a shared bao one step per match or two per gesture. Get eight steps
-  ahead to win. A scoring tie at the bell gets one six-second tap race.
+  once. Fast clears launch the glob faster and keep the same block window. Five hits win.
+- **Bao Tug** pulls a shared bao one step per match or two per gesture. A quick clear
+  pulls one extra step. Get eight steps ahead to win. A scoring tie at the bell
+  gets one six-second tap race.
 
 The leader wins when the 45 seconds run out. Rematches keep the set's wins until
 either player goes back to setup. Duels leave solo scores and collections alone.

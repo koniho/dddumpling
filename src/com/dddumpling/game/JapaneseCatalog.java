@@ -106,9 +106,9 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"A linked pair now costs one life","つながるペアが届いてしまっても、");
         Localization.add(Localization.JAPANESE,"A little hand shows the rescue","危なくなる直前、小さな手が");
         Localization.add(Localization.JAPANESE,"A louder beat for the big","大きな対決には、");
-        Localization.add(Localization.JAPANESE,"A match pulls 1. A squish pulls 2.","絵柄で1つ、ぷちっと2つ引けるよ。");
+        Localization.add(Localization.JAPANESE,"A match pulls 1, a squish 2. Go fast for +1!","絵柄で1つ、ぷちっと2つ。速いとさらに1つ！");
         Localization.add(Localization.JAPANESE,"A mirrored finger","反対側の指も");
-        Localization.add(Localization.JAPANESE,"A miss breaks the combo.","ミスでコンボが切れるよ。");
+        Localization.add(Localization.JAPANESE,"A quick clear adds up to 10 points.","すばやくクリアすると最大10点プラス！");
     }
     private static void part1() {
         Localization.add(Localization.JAPANESE,"A rainbow cloud borrowed you.","虹の雲がきみを借りていった。");
@@ -1255,7 +1255,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Swept away in full technicolor.","フルカラーで流されちゃった。");
         Localization.add(Localization.JAPANESE,"Swept away, waving politely.","流されながら、お行儀よく手を振る。");
         Localization.add(Localization.JAPANESE,"Swept off to cloud daycare.","雲の保育園まで流されちゃった。");
-        Localization.add(Localization.JAPANESE,"Swipe for more modes. Beat your first boss to unlock them!","スワイプするとほかのモードも見られるよ。最初のボスを倒して解放しよう！");
+        Localization.add(Localization.JAPANESE,"Swipe for more modes. Try Head to Head with a friend!","スワイプするとほかのモードも見られるよ。友だちと対面バトルで遊んでみよう！");
         Localization.add(Localization.JAPANESE,"Swipe modes and tap a title or","モードをスワイプし、タイトルや");
     }
     private static void part15() {

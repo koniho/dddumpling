@@ -15,7 +15,7 @@ final class DuelBot {
     }
     void cancel() {number=-1;motion=previousShot=blockAt=0;}
 
-    private float pace() {return level==1?.79f:level==2?.49f:.285f;}
+    private float pace() {return level==1?1.055f:level==2?.68f:.48f;}
     private float jitter() {return .8f+random.nextFloat()*.44f;}
     void update(GameCore c,float dt) {play(c,c.duel.hand[1],dt);}
 
@@ -30,12 +30,14 @@ final class DuelBot {
         if(p.incoming>0 && p.incoming<=blockAt) {
             p.down(c,GUARD,b.w*.09f,b.h*.61f);
             p.move(c,GUARD,b.w*.09f,b.h*.32f);
-            p.up(GUARD);delay+=.18f;blockAt=0;
+            p.up(GUARD);delay+=.36f;blockAt=0;
             return;
         }
         if(p.transition>0 || p.wrong>0)return;
         if(number!=p.number) {
-            number=p.number;motion=0;delay=(.21f+pace()*1.22f)*jitter();
+            number=p.number;motion=0;
+            // Reading the next prompt and switching from keys to a gesture both take time.
+            delay=(.30f+pace()*(p.keys()?1.4f:1.86f))*jitter();
         }
         if((delay-=dt)>0)return;
         if(p.keys()) {

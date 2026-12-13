@@ -24,8 +24,7 @@ final class TitleStart extends Draw {
     private static float ease(float t) {t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
     private static float clamp(float n,float limit) {return Math.max(-limit,Math.min(limit,n));}
     static boolean visible(GameCore c) {
-        // Restarting between choosing a friend and meeting it hides the regular selector too.
-        return c.modes.entryAvailable(c) && (Starter.eligible(c) || Starter.introPending(c)) && !c.starter.open;
+        return c.modes.adventure() && c.modes.visible(c) && Starter.hideCase(c);
     }
     static float y(Layout L) { return L.h*.49f; }
     static boolean hit(GameCore c,Layout L,float x,float y) {
@@ -73,7 +72,6 @@ final class TitleStart extends Draw {
     private static float radius(Pose pose) {return pose.size*(pose.letter=='\''?.12f:.47f);}
     static void draw(Painter p,GameCore c,Layout L) {
         boolean leaving=transitioning(c);
-        if(!visible(c) && !leaving)return;
         float h=L.w*.115f,cy=y(L);
         float burst=leaving?Math.max(0,(c.starter.age-SQUEEZE)/BURST):0;
         if(burst>0) {

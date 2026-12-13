@@ -11,15 +11,30 @@ final class Preview {
     private static void duelFrames(File dir,Layout L,int w,int h,int ss) throws Exception {
         if(!wantedGroup("duel-"))return;
         GameCore c=TestModeSelector.title();
+        c.modes.restore(ModeSelector.HEAD_TO_HEAD);
         shot(dir,"duel-entry",c,L,w,h,ss);
-        Duel.open(c);Duel d=c.duel;
+        GameCore fresh=new GameCore(new Check.Mem(),184);
+        fresh.collected=0;fresh.onboarding.saved=fresh.onboarding.savedPowers=0;
+        shot(dir,"duel-first",fresh,L,w,h,ss);
+        fresh.modes.restore(ModeSelector.HEAD_TO_HEAD);
+        shot(dir,"duel-first-entry",fresh,L,w,h,ss);
+        c.modes.start(c);Duel d=c.duel;
         DuelHand a=d.hand[0],b=d.hand[1];
         shot(dir,"duel-setup",c,L,w,h,ss);
         a.level=DuelHand.LITTLE;b.level=DuelHand.SPICY;d.rule=Duel.SPLAT;
         shot(dir,"duel-family",c,L,w,h,ss);
-        d.start(c,L);step(c,L,1.28f);
+        d.start(c,L);step(c,L,.46f);
+        shot(dir,"duel-walk",c,L,w,h,ss);
+        step(c,L,.98f);
         shot(dir,"duel-vs",c,L,w,h,ss);
-        step(c,L,2.9f);
+        c.cloudUi.reduceMotion=true;
+        shot(dir,"duel-still",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=false;
+        step(c,L,Duel.SNAP-d.age+.065f);
+        shot(dir,"duel-snap",c,L,w,h,ss);
+        step(c,L,TimeAttackVersus.DURATION+.05f-d.age);
+        shot(dir,"duel-handoff",c,L,w,h,ss);
+        step(c,L,.58f);
         shot(dir,"duel-keys",c,L,w,h,ss);
         a.incoming=1.15f;a.deal(d.board,DuelHand.DRAG);b.deal(d.board,DuelHand.CUT);
         shot(dir,"duel-splat",c,L,w,h,ss);
@@ -30,11 +45,17 @@ final class Preview {
         a.level=b.level=DuelHand.STANDARD;d.rule=Duel.TUG;
         d.start(c,L);step(c,L,3.7f);
         a.pull=4;b.pull=2;
+        a.fx.scored(1);step(c,L,.185f);shot(dir,"duel-yank",c,L,w,h,ss);
+        b.fx.scored(1);step(c,L,.080f);shot(dir,"duel-counter",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=true;
+        step(c,L,.02f);
+        shot(dir,"duel-still-counter",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=false;
         for(int i=0;i<=DuelHand.CATCH;i+=2) {
             a.deal(d.board,i);b.deal(d.board,i+1);step(c,L,.51f);
             shot(dir,"duel-play-"+i,c,L,w,h,ss);
         }
-        b.deal(field,DuelHand.TRACE);b.shape=1;b.trace.setShape(TraceGesture.shape(b.shape));
+        b.deal(field,DuelHand.TRACE);
         for(int i=0;i<=32;i++) {
             float at=b.trace.length*i/48;
             float x=field.cx+b.trace.coordinate(at,0)*field.traceR();

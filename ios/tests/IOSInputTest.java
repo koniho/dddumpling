@@ -704,7 +704,13 @@ public final class IOSInputTest extends Check {
     private static void headToHead() {
         IOSGame game=game();GameCore c=game.core();Layout L=game.geometry();
         Host host=new Host();game.setHost(host);
-        tap(game,L.w*.5f,DuelScreen.entryY(L));
+        float selector=ModeSelector.y(c,L);
+        game.touch(one(0,42,L.w*.28f,selector));
+        game.touch(one(2,42,L.w*.61f,selector));
+        game.touch(one(1,42,L.w*.71f,selector));
+        game.update(ModeSelector.CHANGE);
+        check("right swipe wraps Adventure to Head to Head without playing",c.modes.headToHead() && c.duel==null);
+        tap(game,L.w*.5f,selector);
         check("title touch opens a duel with two embedded controls",c.duel!=null
                 && !game.showsBackButton() && !game.paused());
         if(c.duel==null)return;

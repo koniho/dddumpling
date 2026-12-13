@@ -92,6 +92,18 @@ final class SmokeTests: XCTestCase {
         add(shot)
     }
 
+    private func adventure(_ game: XCUIElement) -> CGFloat {
+        let row: CGFloat = (game.value as? String ?? "").contains("firstMenu=true") ? 0.49 : 0.6
+        for _ in 0..<3 {
+            if (game.value as? String ?? "").contains("selectedMode=0") { break }
+            game.coordinate(withNormalizedOffset: CGVector(dx: 0.935, dy: row)).tap()
+        }
+        XCTAssertTrue((game.value as? String ?? "").contains("selectedMode=0"))
+        expectation(for: NSPredicate(format: "value CONTAINS %@", "menuIdle=true"), evaluatedWith: game)
+        waitForExpectations(timeout: 5)
+        return row
+    }
+
     func testHeadToHead() {
         let app = launch()
         let game = app.otherElements["game"]
@@ -102,8 +114,15 @@ final class SmokeTests: XCTestCase {
             expectation(for: NSPredicate(format: "value CONTAINS %@", value), evaluatedWith: game)
             waitForExpectations(timeout: timeout)
         }
-        tap(0.5, 0.903)
+        let menu = adventure(game)
+        tap(0.065, menu)
+        waitFor("selectedMode=3")
+        waitFor("menuIdle=true")
+        capture(app, "duel-mode")
+        tap(0.5, menu)
         waitFor("duel=0;rule=0;cpu=0")
+        tap(0.2, 0.73)
+        tap(0.8, 0.27)
         // Both ends choose Little Hands. The far player sees the opposite x and y axes.
         tap(0.67, 0.74)
         tap(0.33, 0.26)
@@ -122,7 +141,10 @@ final class SmokeTests: XCTestCase {
         tap(far, 0.12)
         tap(1 - near, 0.88)
         tap(1 - far, 0.12)
-        waitFor("nearScore=20;farScore=20")
+        let scored = NSPredicate(format: "value MATCHES %@", ".*nearScore=[1-9][0-9]+;farScore=[1-9][0-9]+;.*")
+        expectation(for: scored, evaluatedWith: game)
+        waitForExpectations(timeout: 8)
+        capture(app, "duel-scored")
         tap(0.07, 0.445)
         waitFor("paused=true")
         tap(0.5, 0.76)
@@ -139,7 +161,7 @@ final class SmokeTests: XCTestCase {
         tap(0.64, 0.865)
         waitFor("duel=2;rule=1;cpu=1")
         // Easy can miss the first deal, but must be able to finish a throw unaided.
-        waitFor("farScore=1", timeout: 24)
+        waitFor("farScore=1", timeout: 35)
         capture(app, "duel-splat")
     }
 
@@ -152,8 +174,8 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(services.waitForExistence(timeout: 5))
         XCTAssertTrue(services.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Game Center: Disabled")).firstMatch.exists)
         services.buttons["Done"].tap()
+        let startY = adventure(game)
         capture(app, "title")
-        let startY = (game.value as? String ?? "").contains("firstStart=true") ? 0.49 : 0.6
         game.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY)).tap()
         let starting = NSPredicate(format: "value CONTAINS %@ OR value CONTAINS %@", "starter=true", "state=1")
         expectation(for: starting, evaluatedWith: game)

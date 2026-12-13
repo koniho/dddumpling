@@ -9,14 +9,16 @@ final class DuelEffects {
     private final ArrayList<GameCore.Shot> shots=new ArrayList<>();
     private final Random random=new Random();
     final NinjaSlashes slashes=new NinjaSlashes();
-    float scorePulse,thump,tier;
+    float scorePulse,force,thump,tier;
+
+    void scored(float speed) {scorePulse=1;force=speed;}
 
     void reset(long seed) {
         random.setSeed(seed);particles.clear();shots.clear();
-        slashes.clear();scorePulse=thump=tier=0;
+        slashes.clear();scorePulse=force=thump=tier=0;
     }
     void update(DuelBoard b,float dt) {
-        scorePulse=Math.max(0,scorePulse-dt*2.5f);tier=Math.max(0,tier-dt*1.65f);
+        scorePulse=Math.max(0,scorePulse-dt*2);tier=Math.max(0,tier-dt*1.65f);
         thump=Math.max(0,thump-dt*3.6f);
         slashes.update(dt);Fx.updateParticles(particles,dt);
         for(int i=shots.size()-1;i>=0;i--) {

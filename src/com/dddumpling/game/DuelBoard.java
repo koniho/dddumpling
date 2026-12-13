@@ -1,8 +1,9 @@
 package com.dddumpling.game;
 
-/** Local y runs from the shared clock toward this player's thumbs. Both ends get equal space. */
+/** Local y runs from the shared rope toward this player's thumbs. Both ends get equal space. */
 final class DuelBoard {
     static final int PREV=1,NEXT=2,OPPONENT=3,LEVEL=4,READY=5,EXIT=6,PAUSE=7,SETUP=8,RESUME=9;
+    static final int FRIEND_PREV=10,FRIEND_NEXT=11;
     final Layout half=new Layout();
     float w,h,unit,cx,cy,span;
 
@@ -58,6 +59,7 @@ final class DuelBoard {
             if(x>w*.84f && y<h*.215f)return PAUSE;
         } else if(d.phase==Duel.SETUP) {
             if(y>=h*.03f && y<h*.19f)return x<w*.19f?PREV:x>w*.81f?NEXT:0;
+            if(x<w*.365f && y>h*.32f && y<h*.746f)return x<w*.132f?FRIEND_PREV:FRIEND_NEXT;
             if(x>w*.365f && y>=h*.285f && y<h*.47f)return OPPONENT;
             if(x>w*.365f && y>=h*.47f && y<h*.718f)return LEVEL;
             if(y>h*.75f && y<h*.96f)return x<w*.32f?EXIT:READY;

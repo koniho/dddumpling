@@ -48,9 +48,9 @@ final class Screens extends Draw {
             HighScoreScreen.titleGlow(p,c,L,fade*caseOut(c));
             p.text(HighScoreScreen.titleText(c), cx, HighScoreScreen.titleY(L), HighScoreScreen.titleFont(c,L),
                     fadeBy(HighScoreScreen.titleTextColor(c), fade * caseOut(c)),Painter.CENTER,true);
-        } else {
-            p.text(c.modes.selected==ModeSelector.SURVIVAL?c.survival.title(c):c.timeAttack.title(c),
-                    cx,HighScoreScreen.titleY(L),type(s*.65f),fadeBy(INK_DIM,fade*caseOut(c)),Painter.CENTER,true);
+        } else if(c.modes.headToHead()) {
+            p.text("2 PLAYERS OR CPU",cx,HighScoreScreen.titleY(L),type(s*.74f),
+                    fadeBy(GOLD,fade*caseOut(c)),Painter.CENTER,true);
         }
 
         p.restore();
@@ -72,8 +72,7 @@ final class Screens extends Draw {
         c.modes.draw(p,c,L);
         p.restore();
 
-        TitleStart.draw(p,c,L);
-        DuelScreen.entry(p,c,L);
+        if(TitleStart.transitioning(c))TitleStart.draw(p,c,L);
 
     }
 

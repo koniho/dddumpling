@@ -325,7 +325,7 @@ final class TestSettings extends Check {
         int hit=ui.hit(L.w*.5f,ui.infiniteLivesY+ui.testH*.5f);
         check("infinite lives chip fits below run controls",hit==SettingsUi.HIT_INFINITE_LIVES
                 && ui.infiniteLivesY>ui.runY+ui.runH && ui.infiniteLivesY+ui.testH<ui.panelB);
-        for(int mode=0;mode<ModeSelector.NAMES.length;mode++) {
+        for(int mode=ModeSelector.ADVENTURE;mode<=ModeSelector.TIME_ATTACK;mode++) {
             Mem save=TestTimeAttack.store();GameCore c=new GameCore(save,151,true);
             c.modes.restore(mode);c.startGame();c.lives=1;
             check("infinite lives defaults off "+mode,!c.devInfiniteLives);

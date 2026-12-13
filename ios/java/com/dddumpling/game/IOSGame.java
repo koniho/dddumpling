@@ -903,6 +903,8 @@ public final class IOSGame {
                 + ";starterReady=" + (core.starter.open && !core.starter.exiting && core.starter.age>=Starter.READY)
                 + ";starterConfirm=" + core.starter.canConfirm()
                 + ";firstStart=" + TitleStart.visible(core)
+                + ";selectedMode=" + core.modes.selected + ";firstMenu=" + Starter.hideCase(core)
+                + ";menuIdle=" + (core.modes.transition>=1 && core.modes.swipeOffset==0)
                 + ";keyboardPresses=" + keyboard.presses + ";keyboardGlyph=" + keyboard.lastGlyph;
     }
 
@@ -960,7 +962,10 @@ public final class IOSGame {
         }
         cloudPreview=false;
         if(scene.equals("duel") || scene.equals("duel:rush") || scene.equals("duel:splat") || scene.equals("duel:tug")) {
-            cancelPointers();Pause.resume(core);core.toTitle();Duel.open(core);
+            cancelPointers();Pause.resume(core);core.toTitle();
+            core.modes.restore(ModeSelector.HEAD_TO_HEAD);
+            core.modes.start(core);
+            if(core.duel==null)return;
             if(!scene.equals("duel")) {
                 core.duel.cpu=2;
                 core.duel.rule=scene.equals("duel:splat")?Duel.SPLAT:scene.equals("duel:tug")?Duel.TUG:Duel.RUSH;
@@ -981,6 +986,7 @@ public final class IOSGame {
         if(core.duel!=null)core.duel.leave(core);
         if (scene.equals("title")) { core.toTitle(); return; }
         if (scene.equals("case")) { core.toTitle(); core.openCase(); return; }
+        if(core.modes.headToHead())core.modes.restore(ModeSelector.ADVENTURE);
         core.startGame();
         if (scene.startsWith("keyboard:")) {
             core.runFullRoster = core.fullRoster = scene.equals("keyboard:6");

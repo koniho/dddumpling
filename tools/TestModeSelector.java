@@ -8,7 +8,7 @@ final class TestModeSelector extends Check {
         return c;
     }
     static void tap(GameCore c,Layout L,int direction) {
-        float x=direction==0?L.w*.5f:ModeSelector.arrowX(L,direction),y=ModeSelector.y(L);
+        float x=direction==0?L.w*.5f:ModeSelector.arrowX(L,direction),y=ModeSelector.y(c,L);
         c.modes.touch(c,L,0,12,x,y);c.modes.touch(c,L,1,12,x,y);
     }
     private static void sceneStarts(Layout L) {
@@ -19,9 +19,10 @@ final class TestModeSelector extends Check {
             check("mode scene captures tap "+mode,c.modes.touch(c,L,0,7,x,y));
             c.modes.touch(c,L,2,7,x+L.unit*2,y);
             c.modes.touch(c,L,1,7,x,y);
-            check("scene short drag cannot launch "+mode,!c.starting());
+            check("scene short drag cannot launch "+mode,!c.starting() && c.duel==null);
             c.modes.touch(c,L,0,7,x,y);c.modes.touch(c,L,1,7,x,y);
-            check("scene tap starts selected mode "+mode,c.starting() && c.modes.selected==mode);
+            check("scene tap starts selected mode "+mode,c.modes.selected==mode
+                    && (mode==ModeSelector.HEAD_TO_HEAD?c.duel!=null:c.starting()));
         }
         GameCore c=title();float x=LandPicker.cardX(c,L,c.landChoice),y=LandPicker.cardY(L);
         check("multi-land scene captures touch",LandPicker.down(c,L,x,y));
@@ -36,7 +37,7 @@ final class TestModeSelector extends Check {
     private static void firstEntry(Layout L) {
         Mem save=new Mem();save.tutorials=save.powerTutorials=0;save.rosterState=0;
         GameCore c=new GameCore(save,164);float x=L.w*.5f,y=TitleStart.y(L);
-        check("fresh title shows invitation before regular controls",TitleStart.visible(c) && !c.modes.visible(c));
+        check("first Adventure invitation sits inside the mode selector",TitleStart.visible(c) && c.modes.visible(c));
         c.modes.touch(c,L,0,5,x,y);c.modes.touch(c,L,2,5,x+L.unit*2,y);
         c.modes.touch(c,L,1,5,x,y);
         check("dragging invitation cannot start",!c.starter.open);
@@ -253,7 +254,7 @@ final class TestModeSelector extends Check {
 
         Mem first=new Mem();first.tutorials=first.powerTutorials=0;
         GameCore fresh=new GameCore(first,151);
-        check("first friend flow has no extra mode choice",!fresh.modes.visible(fresh));
+        check("first friend flow still defaults to Adventure",fresh.modes.adventure() && TitleStart.visible(fresh));
         fresh.beginStart();
         check("initial key still opens first squishy selection",fresh.starter.open);
         for(int width:new int[]{320,393,640}) {
@@ -336,9 +337,16 @@ final class TestModeSelector extends Check {
                 reopened.modes.selected==ModeSelector.TIME_ATTACK && reopened.modes.playable(reopened));
         saved.playerSettings=PlayerSettings.DEFAULT;
         check("older preference saves default to Adventure",new GameCore(saved,1486).modes.adventure());
-        saved.playerSettings=35 | (100<<7) | (3<<17);
+        c=title();saved=(Mem)c.store;tap(c,L,-1);
         reopened=new GameCore(saved,1487);
-        check("invalid saved mode falls back without losing volume",reopened.modes.adventure() && reopened.preferences.music==.35f);
+        check("the fourth mode survives reopening without opening a lobby",reopened.modes.headToHead()
+                && reopened.modes.playable(reopened) && reopened.duel==null);
+        check("duels have no solo records or land picker",!HighScoreScreen.available(reopened)
+                && !HighScoreScreen.entryHit(reopened,L,L.w*.5f,HighScoreScreen.titleY(L)) && !LandPicker.visible(reopened));
+        tap(reopened,L,1);
+        check("the selector wraps right to Adventure",reopened.modes.adventure());
+        reopened.modes.restore(ModeSelector.NAMES.length);
+        check("out of range modes still fall back to Adventure",reopened.modes.adventure());
     }
     private static void landPersistence(Layout L) {
         Mem saved=new Mem();saved.collected=Collect.MASK;saved.best=123;saved.landBests[2]=789;

@@ -106,9 +106,9 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"A linked pair now costs one life","连体目标碰到你时，");
         Localization.add(Localization.CHINESE,"A little hand shows the rescue","危险来临前，小手会演示");
         Localization.add(Localization.CHINESE,"A louder beat for the big","更响亮的节拍，迎接");
-        Localization.add(Localization.CHINESE,"A match pulls 1. A squish pulls 2.","配对拉 1 格，捏爆拉 2 格。");
+        Localization.add(Localization.CHINESE,"A match pulls 1, a squish 2. Go fast for +1!","配对拉 1 格，捏爆拉 2 格，够快再拉 1 格！");
         Localization.add(Localization.CHINESE,"A mirrored finger","镜像手指");
-        Localization.add(Localization.CHINESE,"A miss breaks the combo.","失误就会中断连击。");
+        Localization.add(Localization.CHINESE,"A quick clear adds up to 10 points.","动作越快，额外加分越多，最多加 10 分！");
     }
     private static void part1() {
         Localization.add(Localization.CHINESE,"A rainbow cloud borrowed you.","彩虹云借你去玩了一会儿。");
@@ -1255,7 +1255,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"Swept away in full technicolor.","被五彩斑斓地冲走了。");
         Localization.add(Localization.CHINESE,"Swept away, waving politely.","被冲走时，还礼貌地挥挥手。");
         Localization.add(Localization.CHINESE,"Swept off to cloud daycare.","被送去了云朵托儿所。");
-        Localization.add(Localization.CHINESE,"Swipe for more modes. Beat your first boss to unlock them!","滑动查看更多模式。击败第一位首领即可解锁！");
+        Localization.add(Localization.CHINESE,"Swipe for more modes. Try Head to Head with a friend!","滑动查看更多模式。和朋友试试面对面对战吧！");
         Localization.add(Localization.CHINESE,"Swipe modes and tap a title or","滑动切换模式，点击标题或");
     }
     private static void part15() {

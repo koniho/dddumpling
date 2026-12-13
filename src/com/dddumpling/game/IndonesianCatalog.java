@@ -106,9 +106,9 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"A linked pair now costs one life","Pasangan bertaut kini menghabiskan satu nyawa");
         Localization.add(Localization.INDONESIAN,"A little hand shows the rescue","Tangan kecil menunjukkan usapan");
         Localization.add(Localization.INDONESIAN,"A louder beat for the big","Irama lebih keras untuk");
-        Localization.add(Localization.INDONESIAN,"A match pulls 1. A squish pulls 2.","Cocokkan untuk tarik 1, pecahkan untuk tarik 2.");
+        Localization.add(Localization.INDONESIAN,"A match pulls 1, a squish 2. Go fast for +1!","Cocokkan 1, pecahkan 2. Cepat dapat +1!");
         Localization.add(Localization.INDONESIAN,"A mirrored finger","Jari bayangan");
-        Localization.add(Localization.INDONESIAN,"A miss breaks the combo.","Salah sekali, kombo terputus.");
+        Localization.add(Localization.INDONESIAN,"A quick clear adds up to 10 points.","Selesaikan cepat untuk bonus hingga 10 poin.");
     }
     private static void part1() {
         Localization.add(Localization.INDONESIAN,"A rainbow cloud borrowed you.","Awan pelangi meminjammu.");
@@ -1255,7 +1255,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Swept away in full technicolor.","Tersapu dalam segala warna.");
         Localization.add(Localization.INDONESIAN,"Swept away, waving politely.","Terhanyut sambil melambai sopan.");
         Localization.add(Localization.INDONESIAN,"Swept off to cloud daycare.","Tersapu ke penitipan awan.");
-        Localization.add(Localization.INDONESIAN,"Swipe for more modes. Beat your first boss to unlock them!","Usap untuk melihat mode lain. Kalahkan bos pertamamu untuk membukanya!");
+        Localization.add(Localization.INDONESIAN,"Swipe for more modes. Try Head to Head with a friend!","Usap untuk melihat mode lain. Coba Duel bersama teman!");
         Localization.add(Localization.INDONESIAN,"Swipe modes and tap a title or","Usap mode dan ketuk judul atau");
     }
     private static void part15() {

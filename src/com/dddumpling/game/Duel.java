@@ -5,11 +5,13 @@ final class Duel {
     static final int SETUP=0,VERSUS=1,PLAY=2,RESULT=3,SETTLE=4;
     static final int RUSH=0,SPLAT=1,TUG=2;
     static final float ROUND=45f, LANDING=.52f, OVERTIME=6;
+    static final float SNAP=VersusMusic.KICKS[5];
     static final int TARGET=5, PULL=8;
     static final String[] RULES={"SQUISH RUSH","SLIME SPLAT","BAO TUG"};
     static final String[] OPPONENTS={"2 PLAYERS","CPU EASY","CPU MEDIUM","CPU HARD"};
     final DuelHand[] hand={new DuelHand(0),new DuelHand(1)};
     final DuelBoard board=new DuelBoard();
+    final DuelRope rope=new DuelRope();
     final DuelBot bot=new DuelBot();
     final TimeAttackVersus versus=new TimeAttackVersus();
     int phase,rule,cpu,winner=-1,feedback;
@@ -17,9 +19,11 @@ final class Duel {
     float clock,age,remaining,tug,tugVelocity,swish;
 
     static void open(GameCore c) {
-        if(c.state!=GameCore.TITLE || c.starting() || c.starter.open)return;
+        if(!c.modes.visible(c) || c.updatePrompt.open || c.wardrobe.screen.open
+                || c.onboarding.titleGuide || c.cloudUi.open || c.landTravelFrom>=0)return;
         Pause.release(c);
         c.duel=new Duel();
+        if(Collect.has(c.collected,c.caseIndex))c.duel.hand[0].who=c.caseIndex;
         c.state=GameCore.DUEL;
         if(c.sound!=null) {c.sound.hush();c.sound.uiBloop();}
     }
@@ -91,6 +95,8 @@ final class Duel {
                 rule=(rule+(button==DuelBoard.PREV?-1:1)+RULES.length)%RULES.length;break;
             case DuelBoard.OPPONENT:cpu=(cpu+1)%OPPONENTS.length;break;
             case DuelBoard.LEVEL:p.level=(p.level+1)%DuelHand.LEVELS.length;break;
+            case DuelBoard.FRIEND_PREV:case DuelBoard.FRIEND_NEXT:
+                p.choose(c.collected,button==DuelBoard.FRIEND_PREV?-1:1);break;
             case DuelBoard.READY:
                 p.ready=!p.ready;
                 if(hand[0].ready && (cpu!=0 || hand[1].ready))start(c,L);
@@ -100,8 +106,12 @@ final class Duel {
         // Preserve simultaneous personal deck changes, never a stale ready for the old rules.
         for(DuelHand seat:hand) {
             seat.ready=false;
-            if(button!=DuelBoard.LEVEL || seat.button!=DuelBoard.LEVEL)seat.buttonId=-1;
+            if(!personal(button) || !personal(seat.button))seat.buttonId=-1;
         }
+    }
+
+    private static boolean personal(int button) {
+        return button==DuelBoard.LEVEL || button==DuelBoard.FRIEND_PREV || button==DuelBoard.FRIEND_NEXT;
     }
 
     /** Down chooses the seat. Only an owned pointer can move or lift, even across the seam. */
@@ -158,12 +168,12 @@ final class Duel {
         }
         if(phase==VERSUS) {
             if(!versus.advance(c,dt,hand[1].who)) {cancel();phase=PLAY;age=0;}
-            else if(before<TimeAttackVersus.CLASH && age>=TimeAttackVersus.CLASH)feedback=2;
+            else if(before<SNAP && age>=SNAP)feedback=2;
             return;
         }
         if(phase==SETTLE) {
             // Hold the verdict while the last impact lands. No more input or scoring.
-            moveBao(dt);
+            moveRope(dt,c.cloudUi.reduceMotion);
             if(age>=LANDING) {
                 phase=RESULT;age=0;feedback=2;
                 if(c.sound!=null) {
@@ -183,7 +193,7 @@ final class Duel {
         for(DuelHand p:hand)p.update(c,dt);
         if(cpu!=0 && remaining>0)bot.update(c,dt);
         int diff=value(hand[0])-value(hand[1]);
-        moveBao(dt);
+        moveRope(dt,c.cloudUi.reduceMotion);
         if(rule==TUG && remaining<=0 && !lastPull && diff==0 && hand[0].pull>0) {
             lastPull=true;remaining=OVERTIME;feedback=2;
             for(DuelHand p:hand)p.lastPull(board);
@@ -201,9 +211,11 @@ final class Duel {
         }
     }
 
-    private void moveBao(float dt) {
-        if(rule!=TUG)return;
-        float target=phase==SETTLE?(winner<0?0:winner==0?PULL:-PULL):hand[0].pull-hand[1].pull;
+    private void moveRope(float dt,boolean still) {
+        float gap=value(hand[0])-value(hand[1]);
+        float target=rule==RUSH?PULL*gap/(180+Math.abs(gap)):rule==SPLAT?PULL*gap/TARGET:gap;
+        if(phase==SETTLE)target=winner<0?0:winner==0?PULL:-PULL;
+        if(still) {tug=target;tugVelocity=0;return;}
         for(float left=dt;left>0;left-=1f/120) {
             float step=Math.min(left,1f/120);
             tugVelocity+=((target-tug)*248-20*tugVelocity)*step;
