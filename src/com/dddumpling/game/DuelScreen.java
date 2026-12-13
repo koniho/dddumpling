@@ -3,8 +3,8 @@ package com.dddumpling.game;
 /** Two views of one table, each readable right side up. */
 final class DuelScreen extends Draw {
     private DuelScreen() {}
-    private static final int PEACH=0xFFFFAC86,MINT=0xFF78F2C8,DEEP=0xFF17152E;
-    private static final int SLIME=0xFFA2EA52;
+    private static final int PEACH=0xFFFFAC86,MINT=0xFF78F2C8;
+    static final int SLIME=0xFFA2EA52,DEEP=0xFF17152E;
     private static final String[] HELP={"4 keys","2 keys + hints","6 keys + longer words"};
     private static final int[] SKY={0xFF172F44,BG,0xFF38213F};
     private static final float[] STOPS={0,.5f,1};
@@ -31,6 +31,7 @@ final class DuelScreen extends Draw {
         SlimeHills.scenery(p,c,L,live?.45f:.56f);
         if(c.paused)p.fillRect(0,0,L.w,L.h,0xEA171329);
         if(!c.paused && (live || d.phase==Duel.VERSUS))d.rope.draw(p,d,L,c.cloudUi.reduceMotion);
+        if(!c.paused && d.phase==Duel.PLAY && t>0)DuelSplat.flight(p,d,L,t);
         for(int side=0;side<2;side++) {
             p.save();
             if(side==1)p.halfTurn(L.w,L.h);
@@ -49,33 +50,16 @@ final class DuelScreen extends Draw {
             }
             p.restore();
         }
-        if(d.phase==Duel.PLAY && !c.paused)
-            for(DuelHand a:d.hand)if(a.incoming>0)glob(p,d,L,a,t);
-    }
-
-    private static void glob(Painter p,Duel d,Layout L,DuelHand a,float t) {
-        DuelBoard b=d.board;
-        float f=1-a.incoming/a.shotTime();
-        float w=b.w,x=b.splatX(),y=b.splatY()*f;
-        if(f<0) {
-            if(t==0)return;
-            float travel=Math.min(1,-f*a.shotTime()/DuelHand.FLIGHT);
-            x+=(w-2*x)*travel*travel;
-            y=-travel*b.splatY();
-        }
-        p.save();
-        if(a.side==1)p.halfTurn(L.w,L.h);
-        y+=L.h*.5f;
-        float r=b.unit*.052f;
-        if(a.rebound)Renderer.rainbowRing(p,x,y,r*1.69f,r*.104f,1);
-        SlimeFightScreen.glob(p,x,y,r,SLIME);
-        Kawaii.draw(p,Kawaii.BLOB,x,y,r*.68f,SLIME,1+.1f*(float)Math.sin(t*13),.55f);
-        p.restore();
     }
 
     static void label(Painter p,String text,float x,float y,float size,float width,int color) {
+        literal(p,Localization.text(text),x,y,size,width,color);
+    }
+    // A small dark edge keeps live cues legible over the shot, key trails and slime.
+    static void callout(Painter p,String text,float x,float y,float size,float width,int color) {
         String value=Localization.text(text);
         float fit=Localization.fit(value,size,width);
+        p.literalText(value,x,y+fit*.47f,fit,DEEP,Painter.CENTER,true);
         p.literalText(value,x,y+fit*.36f,fit,color,Painter.CENTER,true);
     }
     static void literal(Painter p,String value,float x,float y,float size,float width,int color) {
@@ -153,14 +137,14 @@ final class DuelScreen extends Draw {
         boolean won=d.winner==a.side,tie=d.winner<0;
         int col=color(a.side);
         if(won && t>0) {
-            BossVictory.confetti(p,cx,h*.34f,u*.168f,t*7,1,Boss.SLIME,false);
-            FastEnemies.rainbowBurst(p,cx,h*.34f,u*.051f,1,d.age/.86f);
+            BossVictory.confetti(p,cx,h*.34f,u*.16f,d.age*7,1,Boss.SLIME,false);
+            BossVictory.confetti(p,cx,h*.35f,u*.145f,d.age*7,.75f,Boss.SLIME,true);
+            FastEnemies.rainbowBurst(p,cx,h*.34f,u*.037f,1,d.age/.74f);
         }
         String message=tie?"DRAW!":won?(d.robot(a.side)?"CPU WINS!":"YOU WIN!"):"GOOD GAME!";
         label(p,message,cx,h*.132f,u*.081f,w*.87f,won?GOLD:INK);
         float pop=t==0?0:(float)Math.sin(Math.min(1,d.age/.45f)*Math.PI);
-        Trinket.drawReacting(p,a.who,cx,h*.348f-u*.018f*pop,h*(.124f+.018f*pop),t,1,won?5:8,0);
-        if(won && t>0)BossVictory.confetti(p,cx,h*.35f,u*.14f,t*7,.72f,Boss.SLIME,true);
+        Trinket.drawReacting(p,a.who,cx,h*.348f-u*.018f*pop,h*(.124f+.018f*pop),t,1,won?8:tie?1:5,0);
         label(p,"HEAD TO HEAD",cx,h*.521f,u*.039f,w*.74f,col);
         literal(p,a.score+"  -  "+rival.score,cx,h*.610f,u*.071f,w*.75f,INK);
         literal(p,Localization.format("WINS {0} - {1}",a.wins,rival.wins),cx,h*.708f,u*.034f,w*.75f,GOLD);
@@ -173,7 +157,7 @@ final class DuelScreen extends Draw {
         Duel d=c.duel;DuelBoard b=d.board;
         float w=b.w,h=b.h,u=b.unit;
         DuelPrompts.draw(p,c,a,t);
-        if(!d.lastPull && d.phase==Duel.PLAY)attack(p,b,a,t);
+        if(!d.lastPull && d.phase==Duel.PLAY)DuelSplat.control(p,b,a,t);
         for(int i=0;i<2;i++) {
             DuelHand seat=i==0?a:rival;
             float bounce=t==0?0:seat.fx.scorePulse;
@@ -187,39 +171,5 @@ final class DuelScreen extends Draw {
         p.strokeCircle(x,y,r,0x65645B83,r*.08f);
         p.arc(x,y,r,r,-90,360*d.remaining/(d.lastPull?Duel.OVERTIME:Duel.ROUND),tint,r*.08f);
         literal(p,Integer.toString(seconds),x,y,u*(.05f+.01f*beat),w*.09f,tint);
-    }
-
-    private static void attack(Painter p,DuelBoard b,DuelHand a,float t) {
-        float x=b.splatX(),y=b.splatY(),h=b.h,u=b.unit,r=u*.064f;
-        boolean danger=a.incoming>0,ready=a.charged(),sticky=a.slimed>0;
-        if(danger) {
-            float[] lane=pageShape(x-r,h*.242f,x+r,h*.628f,r);
-            p.fillPoly(lane,0x9A6D274F);
-            p.strokePoly(lane,a.guardReady?GOLD:ROSE,u*.006f);
-            if(a.count==2)Renderer.touchHint(p,x,y,u*.042f,-.68f,.96f,t);
-            else for(int i=0;i<3;i++)
-                arrow(p,x,h*(.405f+.072f*i-.068f*(t*2%1)),0,-1,u*.023f,INK);
-            label(p,a.count==2?"TAP!":"BLOCK!",x,h*.66f,u*.034f,b.w*.17f,INK);
-            return;
-        }
-        if(a.hitFlash>0 && t>0)SlimeFightScreen.splat(p,x,y,r*1.55f,SLIME,a.hitFlash/.6f,a.hits+8);
-        p.fillCircle(x,y,r*1.11f,DEEP);
-        p.strokeCircle(x,y,r,0x78555C77,r*.12f);
-        if(ready) {
-            SlimeFightScreen.glob(p,x,y,r,SLIME);
-            Kawaii.draw(p,Kawaii.BLOB,x,y,r*.76f,SLIME,1+.07f*(float)Math.sin(t*9),.8f);
-        } else {
-            p.arc(x,y,r,r,-90,360*(1-a.cooldown/DuelHand.COOLDOWN),sticky?GOLD:SLIME,r*.13f);
-            literal(p,Integer.toString((int)Math.ceil(a.cooldown)),x,sticky?y-r*.22f:y,u*(sticky?.044f:.055f),r*1.5f,INK);
-            if(sticky)literal(p,"2X",x,y+r*.48f,u*.027f,r*1.4f,GOLD);
-        }
-        label(p,"SPLAT!",x,h*.66f,u*.034f,b.w*.166f,ready?SLIME:INK_DIM);
-        if(a.parryFlash>0)label(p,a.returned?"BACK!":"SAVE!",x,h*.402f,u*.04f,b.w*.17f,GOLD);
-        else if(sticky) {
-            label(p,"SLIMED!",x,h*.318f,u*.035f,b.w*.172f,SLIME);
-            literal(p,"1/2",x,h*.388f,u*.046f,b.w*.15f,INK);
-            p.line(x-r,h*.44f,x+r,h*.44f,DEEP,u*.013f);
-            p.line(x-r,h*.44f,x-r+2*r*a.slimed/a.slimeTime(),h*.44f,SLIME,u*.009f);
-        } else if(ready)Renderer.touchHint(p,x+r*.16f,y-r*.88f,u*.037f,-1.38f,.9f,t);
     }
 }

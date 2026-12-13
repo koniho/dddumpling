@@ -6,6 +6,7 @@ final class Duel {
     static final float ROUND=45f, LANDING=.52f, OVERTIME=6;
     static final float SNAP=VersusMusic.KICKS[5];
     static final int PULL=200;
+    static final int THROW=1, SPLASH=2, BOUNCE=4, SAVE=8;
     static final String[] OPPONENTS={"2 PLAYERS","CPU EASY","CPU MEDIUM","CPU HARD"};
     final DuelHand[] hand={new DuelHand(0),new DuelHand(1)};
     final DuelBoard board=new DuelBoard();
@@ -13,6 +14,7 @@ final class Duel {
     final DuelBot bot=new DuelBot();
     final TimeAttackVersus versus=new TimeAttackVersus();
     int phase,cpu,winner=-1,feedback;
+    private int heard;
     boolean lastPull;
     float clock,age,remaining,tug,tugVelocity,swish;
 
@@ -46,7 +48,7 @@ final class Duel {
     void cancel() {
         for(DuelHand p:hand)p.cancel();
         bot.cancel();
-        feedback=0;
+        feedback=heard=0;
     }
     void pause(GameCore c) {
         if(c.paused || phase!=PLAY && phase!=VERSUS)return;
@@ -205,6 +207,7 @@ final class Duel {
             for(DuelHand p:hand) {p.ready=false;p.clearSplat();}
             if(c.sound!=null)c.sound.courseFinish();
         } else if(!lastPull)for(DuelHand p:hand)p.resolveSplat(c);
+        heard=0;
     }
 
     private void moveRope(float dt,boolean still) {
@@ -218,6 +221,17 @@ final class Duel {
         }
     }
 
+    // A pair of simultaneous globs should play one cue on the shared speaker.
+    void splatSound(GameCore c,int cue) {
+        if(c.sound==null || (heard&cue)!=0)return;
+        heard|=cue;
+        switch(cue) {
+            case THROW:c.sound.slimeVulnerable();break;
+            case SPLASH:c.sound.slimeSquish(5);break;
+            case BOUNCE:c.sound.shieldBounce();break;
+            case SAVE:c.sound.gatorParry();break;
+        }
+    }
     void tick(int side) {if(!robot(side))feedback=Math.max(1,feedback);}
     int takeFeedback() {int result=feedback;feedback=0;return result;}
 }

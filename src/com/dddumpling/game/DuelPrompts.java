@@ -29,6 +29,8 @@ final class DuelPrompts extends Draw {
                 case CATCH:catchBao(p,b,a,t);break;
             }
         }
+        // Keys, instructions and the award always read above flying droplets and ribbons.
+        a.fx.draw(p,c,b);
         float line=h*.695f;
         p.line(b.cx-b.span*.427f,line,b.cx+b.span*.427f,line,0x99202138,u*.013f);
         float left=1-a.progress();
@@ -47,16 +49,11 @@ final class DuelPrompts extends Draw {
             r*=1-.05f*press;
             if(help)deck.strokePoly(Glyph.hex(x,y,r*1.13f),fadeBy(INK,.83f+.17f*(float)Math.sin(t*8)),r*.085f);
             Renderer.keyPlate(deck,x,y,r,tint,press,1,false);
-            if(a.slimed>0) {
-                float drip=t==0?.28f:1-a.slimed/a.slimeTime();
-                Renderer.slimeCoat(deck,x,y+r*.39f,r*.61f,g,drip,t,press);
-            }
+            if(a.slimed>0)DuelSplat.coat(deck,a,x,y+r*.54f,r*.78f,g,t,press);
             Renderer.keyFriend(deck,g,x,y,r,tint,press);
         }
-        // Keep ribbons, falling goo and key shots behind the action and score text.
-        a.fx.draw(p,c,b);
         if(a.transition>0)pop(p,d,a,t);
-        else label(p,hint,b.cx-(compact?w*.066f:0),h*.244f,u*.043f,b.span*(compact?.76f:.91f),a.wrong>0?ROSE:INK);
+        else callout(p,hint,b.cx-(compact?w*.066f:0),h*.244f,u*.043f,b.span*(compact?.76f:.91f),a.wrong>0?ROSE:INK);
         if(compact)literal(p,"X"+a.multiplier(),w*.91f,h*.244f,u*.045f,w*.135f,GOLD);
         if(a.count!=6) {
             float mid=w*.5f;
@@ -119,12 +116,15 @@ final class DuelPrompts extends Draw {
             if((a.cutMask&(1<<i))==0) {
                 SlimeFightScreen.glob(p,b.cutX(i),y,r,col);
                 Kawaii.draw(p,Kawaii.SQUISHY,b.cutX(i),y,r*.625f,col,1,.8f);
-            } else SlimeFightScreen.splat(p,b.cutX(i),y,r,col,.46f,i);
+            } else DuelSplat.puddle(p,a,b.cutX(i),y+r*.31f,r,col,t*4+i);
         }
         for(int i=-1;i<=1;i+=2)arrow(p,b.edge(i),y,i,0,r*.36f,GOLD);
         if(a.drag>=0) {
             Renderer.blade(p,a.downX,a.downY,a.x,a.y,r*.58f,a.step,t,1);
-        } else if(t>0)Renderer.touchHint(p,b.cx+((a.time%1.44f)/1.44f-.5f)*b.span*.68f,y,r*.5f,-.3f,.77f,t);
+        } else {
+            float slide=t==0?1:(float)Math.cos(a.time*Math.PI/1.25f);
+            Renderer.touchHint(p,b.cx-slide*b.span*.315f,y,r*.5f,-.3f,.77f,t);
+        }
     }
     private static void slime(Painter p,DuelBoard b,DuelHand a,float t) {
         int tint=a.kind==SPLIT?0xFFB895FF:0xFF68E1AD;
@@ -147,9 +147,12 @@ final class DuelPrompts extends Draw {
                 arrow(p,x-r*.64f*i,y,i,0,r*.44f,fadeBy(GOLD,.55f));
             }
             if(a.kind==SPLIT) {
-                float hx=a.second<0?b.cx+i*b.span*(.098f+.127f*panelTravel(t%1.28f)):i<0?a.x:a.x2;
-                p.strokeCircle(hx,y,r*.56f,INK,r*.105f);
-                if(a.second<0)Renderer.touchHint(p,hx,y,r*.47f,-i*.45f,.86f,t);
+                float cycle=t==0?.45f:a.time%1.38f;
+                float fade=a.second>=0?1:panelTravel(cycle/.13f)*(1-panelTravel((cycle-1.12f)/.24f));
+                float hx=a.second<0?b.cx+i*b.span*(.098f+.127f*panelTravel((cycle-.2f)/.83f)):i<0?a.x:a.x2;
+                float hy=a.second<0?y:i<0?a.y:a.y2;
+                p.strokeCircle(hx,hy,r*.56f,fadeBy(INK,fade),r*.105f);
+                if(a.second<0)Renderer.touchHint(p,hx,hy,r*.47f,-i*.45f,.86f*fade,t);
             }
         }
         if(a.kind==SHAKE)pips(p,b,a);
@@ -195,11 +198,14 @@ final class DuelPrompts extends Draw {
     private static void pop(Painter p,Duel d,DuelHand a,float t) {
         DuelBoard b=d.board;
         float f=Math.max(0,a.transition-(d.phase==Duel.SETTLE?d.age:0))/POP,u=b.unit,x=b.cx,y=b.cy;
-        if(!a.missed && t>0) {
-            if(a.fx.tier>0)FastEnemies.rainbowBurst(p,x,y,u*.047f,a.number,1-f);
-            else FastEnemies.starBurst(p,x,y,u*.042f,color(a.side),a.number,1-f);
+        if(f<=0)return;
+        boolean tier=!a.missed && a.comboTier(d);
+        if(t>0) {
+            y-=u*.043f*(1-f);
+            if(tier)FastEnemies.rainbowBurst(p,x,y,u*.033f,a.number,1-f);
         }
         String msg=a.missed?"OOPS!":"+"+a.earned;
-        label(p,msg,x,y,u*(.067f+(t>0?.013f*f:0)),b.span*.76f,a.missed?ROSE:GOLD);
+        float size=u*(.068f+(t>0?.018f*f:0)+(tier?.01f:0));
+        callout(p,msg,x,y,size,b.span*.76f,a.missed?ROSE:GOLD);
     }
 }

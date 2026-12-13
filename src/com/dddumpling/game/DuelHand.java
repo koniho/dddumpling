@@ -21,7 +21,8 @@ final class DuelHand {
     int kind,step,goal,number,first,cutMask,direction;
     boolean ready,missed;
     float time,limit,transition,wrong,chord,hitFlash,parryFlash,selectPulse,pop;
-    float incoming,cooldown,slimed;
+    float incoming,cooldown,slimed,launchPoint;
+    private float returnPoint;
     private float rechargeCredit;
     boolean rebound,returned,guardReady,firing,returning;
     int buttonId=-1,button,drag=-1,second=-1,guard=-1;
@@ -59,12 +60,14 @@ final class DuelHand {
     float progress() {return Math.min(1,time/limit);}
     float wordY(DuelBoard b) {return b.h*(.452f+.14f*progress());}
     float shotTime() {return count==2?2.2f:count==6?1.25f:1.6f;}
+    float laneProgress() {return Math.max(0,1-incoming/shotTime());}
     float slimeTime() {return count==2?2.5f:4f;}
     boolean charged() {return cooldown<=0 && !firing;}
 
     void clearSplat() {
         guard=-1;
         incoming=cooldown=rechargeCredit=slimed=hitFlash=parryFlash=0;
+        launchPoint=returnPoint=1;
         returned=rebound=guardReady=firing=returning=false;
     }
 
@@ -136,8 +139,8 @@ final class DuelHand {
             else if(incoming==0) {
                 c.duel.hand[1-side].hits++;
                 slimed=slimeTime();hitFlash=.60f;fx.thump=1;
-                fx.spray(b,b.splatX(),b.splatY(),1,-.8f,true);
-                if(c.sound!=null)c.sound.slimeSquish(5);
+                fx.spray(b,b.splatX(),b.splatY(),1,.4f,false);
+                c.duel.splatSound(c,Duel.SPLASH);
                 c.duel.feedback=2;clearGuard();
             }
         }
@@ -151,12 +154,11 @@ final class DuelHand {
         }
         time+=dt;
         if(kind==DRAG || kind==SPLIT)slime.update(dt);
-        if(first>=0 && (chord-=dt)<=0) {
-            first=-1;step=0;miss(c);
-        }
         if(time>=limit) {
-            missed=true;transition=POP;combo=0;releaseDrag();
-            if(c.sound!=null && !c.duel.robot(side))c.sound.wrong();
+            missed=true;transition=POP;combo=0;first=-1;releaseDrag();
+            if(wrong<=0 && c.sound!=null && !c.duel.robot(side))c.sound.wrong();
+        } else if(first>=0 && (chord-=dt)<=0) {
+            first=-1;step=0;miss(c);
         }
     }
 
@@ -315,12 +317,10 @@ final class DuelHand {
         if(kind==DRAG || kind==SPLIT)fx.spray(b,b.cx,b.cy,kind==DRAG?x-b.cx:0,-.1f,true);
         else fx.burst(b,b.cx,b.cy,DuelScreen.color(side),10*Fx.CLEAR_INTENSITY);
         fx.scored(slimed>0?speed()*.35f:speed());
-        boolean tier=!d.lastPull && (combo==4 || combo==7);
-        if(tier)fx.tier=1;
         releaseDrag();
         if(c.sound!=null) {
             if(d.robot(side))c.sound.slimeDragBoip();
-            else if(tier)c.sound.achievement();
+            else if(comboTier(d))c.sound.achievement();
             else if(kind==DRAG || kind==SPLIT)c.sound.bossSplit();
             else if(kind==STEAM || kind==CATCH)c.sound.collect(1);
             else if(kind==CUT)c.sound.ninjaCombo();
@@ -329,6 +329,7 @@ final class DuelHand {
         d.tick(side);
     }
     int multiplier() {return 1+Math.min(2,(combo-1)/3);}
+    boolean comboTier(Duel d) {return !d.lastPull && (combo==4 || combo==7);}
     // Use the hand's own time budget so Little Hands gets the same chance at a quick clear.
     float speed() {return Math.min(1,Math.max(0,(.75f-progress())*2));}
 
@@ -340,7 +341,8 @@ final class DuelHand {
         DuelHand other=c.duel.hand[1-side];
         if(other.incoming>0)return;
         other.incoming=other.shotTime()+FLIGHT;other.rebound=returning;
-        if(!returning && c.sound!=null)c.sound.slimeVulnerable();
+        other.launchPoint=returning?returnPoint:1;
+        if(!returning)c.duel.splatSound(c,Duel.THROW);
         firing=returning=false;
     }
     private void clearGuard() {
@@ -353,12 +355,12 @@ final class DuelHand {
     private void block(GameCore c) {
         blocks++;parryFlash=.55f;
         returned=!rebound && incoming>shotTime()*(count==2?.30f:count==6?.64f:.48f);
-        if(returned)firing=returning=true;
-        fx.burst(c.duel.board,c.duel.board.splatX(),guardY,Draw.GOLD,26);
+        float contact=laneProgress();
+        if(returned) {firing=returning=true;returnPoint=contact;}
+        DuelBoard b=c.duel.board;
+        fx.burst(b,b.splatX(),b.laneY(contact),Draw.GOLD,16);
         clearGuard();
-        if(c.sound!=null) {
-            if(returned)c.sound.shieldBounce();else c.sound.gatorParry();
-        }
+        c.duel.splatSound(c,returned?Duel.BOUNCE:Duel.SAVE);
         c.duel.tick(side);
     }
 }

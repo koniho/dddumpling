@@ -40,7 +40,9 @@ final class Preview {
         shot(dir,"duel-splat",c,L,w,h,ss);
         DuelBoard field=d.board;
         a.down(c,4,field.w*.09f,field.h*.56f);a.up(4);
-        b.down(c,7,field.edge(-1),field.cy);b.move(c,7,field.edge(1),field.cy);
+        b.down(c,7,field.edge(-1),field.cy);b.move(c,7,field.cx,field.cy);
+        shot(dir,"duel-sliced",c,L,w,h,ss);
+        b.move(c,7,field.edge(1),field.cy);
         step(c,L,.145f);shot(dir,"duel-return",c,L,w,h,ss);
         a.level=b.level=DuelHand.STANDARD;
         d.start(c,L);step(c,L,3.7f);
@@ -56,6 +58,8 @@ final class Preview {
         a.down(c,3,field.splatX(),field.splatY());a.up(3);
         step(c,L,.16f);shot(dir,"duel-flight",c,L,w,h,ss);
         step(c,L,1f);shot(dir,"duel-warning",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=true;shot(dir,"duel-still-warning",c,L,w,h,ss);
+        c.cloudUi.reduceMotion=false;
         step(c,L,1f);shot(dir,"duel-slimed",c,L,w,h,ss);
         b.down(c,4,field.splatX(),field.splatY());b.up(4);
         step(c,L,2.23f);
@@ -77,7 +81,9 @@ final class Preview {
         for(int i=0;i<a.goal;i++)a.key(c,a.wanted());
         step(c,L,.2f);shot(dir,"duel-lid",c,L,w,h,ss);
         d.pause(c);shot(dir,"duel-pause",c,L,w,h,ss);
-        d.back(c);d.remaining=.025f;step(c,L,.84f);
+        d.back(c);d.remaining=.025f;step(c,L,.36f);
+        shot(dir,"duel-landing",c,L,w,h,ss);
+        step(c,L,.48f);
         shot(dir,"duel-result",c,L,w,h,ss);
         d.back(c);d.cpu=2;
         shot(dir,"duel-cpu",c,L,w,h,ss);

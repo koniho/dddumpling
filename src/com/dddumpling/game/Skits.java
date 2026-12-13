@@ -239,7 +239,7 @@ final class Skits {
     }
 
     /** Four-point twinkle. */
-    private static void spark(Painter p, float cx, float cy, float r, int tint, int a) {
+    static void spark(Painter p, float cx, float cy, float r, int tint, int a) {
         if (a <= 2 || r <= 0.2f) return;
         int col = Glyph.withAlpha(tint, a);
         p.fillPoly(new float[] {cx, cy - r, cx + r * 0.28f, cy, cx, cy + r, cx - r * 0.28f, cy},

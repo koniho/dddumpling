@@ -172,6 +172,10 @@ final class TestDuel extends Check {
         a.level=LITTLE;a.reset(45,b,false);
         a.deal(b,PAIR);c.tapKey(a.word[0],L);advance(c,L,1);c.tapKey(a.word[1],L);
         check("little hands can tap a pair sequentially",a.clears==1);
+        Ear ear=new Ear();c.sound=ear;
+        a.deal(b,PAIR);a.key(c,a.word[0]);
+        a.chord=.001f;a.time=a.limit-.001f;c.update(DT,L);
+        check("a pair timing out at the bell sounds one miss",a.missed && ear.wrongs==1);
     }
 
     private static void swipe(GameCore c,Layout L,int side,float x) {
@@ -235,14 +239,17 @@ final class TestDuel extends Check {
 
         c=play(L);d=c.duel;b=d.board;a=d.hand[0];r=d.hand[1];
         a.cooldown=r.cooldown=0;
+        Ear ear=new Ear();c.sound=ear;
         splat(c,L,1);splat(c,L,0);c.update(DT,L);
         check("simultaneous attacks cross regardless of input order",a.incoming>0 && a.incoming==r.incoming);
+        check("both throws share a single launch sound",ear.slimeVulnerables==1);
         float flight=a.incoming,charge=r.cooldown;
         d.pause(c);advance(c,L,1);
         check("pause freezes flight and charge",a.incoming==flight && r.cooldown==charge);
         d.back(c);advance(c,L,flight+.05f);
         check("hits coat both players without awarding points",a.hits==1 && r.hits==1 && a.hitFlash>0
                 && r.slimed>0 && a.score+r.score==0);
+        check("two incoming hits sound once",ear.slimeSquishCounts[5]==1);
         float start=a.cooldown,stick=a.slimed;
         advance(c,L,.5f);
         check("slimed hands recharge at double speed",Math.abs(start-a.cooldown-2*(stick-a.slimed))<.001f);
@@ -256,7 +263,9 @@ final class TestDuel extends Check {
         advance(c,L,COOLDOWN);
         check("the control recharges and stays ready until used",a.charged() && r.charged() && a.hits+r.hits==2);
         a.level=LITTLE;a.reset(60,b,false);a.incoming=1.4f;
+        float contact=a.laneProgress();
         splat(c,L,0);c.update(DT,L);
+        check("the returned glob launches from the point of contact",r.launchPoint==contact && contact>0 && contact<1);
         check("little hands can tap to return and take a shorter debuff",a.blocks==1 && a.returned
                 && r.rebound && a.slimeTime()<r.slimeTime());
         a.cooldown=0;splat(c,L,0);c.update(DT,L);

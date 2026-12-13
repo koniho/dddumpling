@@ -103,6 +103,7 @@ src/com/dddumpling/game/DuelBoard.java
 src/com/dddumpling/game/DuelHand.java
 src/com/dddumpling/game/DuelBot.java
 src/com/dddumpling/game/DuelScreen.java
+src/com/dddumpling/game/DuelSplat.java
 src/com/dddumpling/game/DuelRope.java
 src/com/dddumpling/game/DuelPrompts.java
 src/com/dddumpling/game/DuelEffects.java

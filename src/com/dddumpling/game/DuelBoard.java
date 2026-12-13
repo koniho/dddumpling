@@ -48,6 +48,7 @@ final class DuelBoard {
     float basketX(float offset) {return cx+span*.31f*offset;}
     float splatX() {return w*.093f;}
     float splatY() {return h*.565f;}
+    float laneY(float progress) {return h*.296f+(splatY()-h*.296f)*progress;}
     boolean inGuard(float x,float y) {return x>=0 && x<w*.18f && y>=h*.22f && y<h*.71f;}
 
     int button(Duel d,boolean paused,float x,float y) {
