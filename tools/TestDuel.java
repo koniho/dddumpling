@@ -198,6 +198,18 @@ final class TestDuel extends Check {
         tap(c,L,side,b.splatX(),b.splatY());
     }
     private static void splats(Layout L) {
+        for(float start:new float[]{0,.3f}) {
+            GameCore game=play(L);
+            DuelHand near=game.duel.hand[0],far=game.duel.hand[1];
+            near.cooldown=far.cooldown=start;
+            // The same frame delivers one throw before the two pulls and one after.
+            splat(game,L,0);match(game,L,0);match(game,L,1);splat(game,L,1);game.update(DT,L);
+            if(start==0)check("a simultaneous pull boosts both new cooldowns regardless of touch order",
+                    near.cooldown==far.cooldown && Math.abs(near.cooldown-(COOLDOWN-DT-.6f))<.001f);
+            else check("both players see the charge before a newly earned Splat can fire",
+                    near.charged() && far.charged() && near.incoming==0 && far.incoming==0);
+        }
+
         GameCore c=play(L);Duel d=c.duel;DuelBoard b=d.board;
         DuelHand a=d.hand[0],r=d.hand[1];
         splat(c,L,0);c.update(DT,L);

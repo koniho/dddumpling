@@ -22,6 +22,7 @@ final class DuelHand {
     boolean ready,missed;
     float time,limit,transition,wrong,chord,hitFlash,parryFlash,selectPulse,pop;
     float incoming,cooldown,slimed;
+    private float rechargeCredit;
     boolean rebound,returned,guardReady,firing,returning;
     int buttonId=-1,button,drag=-1,second=-1,guard=-1;
     float buttonX,buttonY,guardY,downX,downY,x,y,x2,y2,startDistance,basket;
@@ -63,7 +64,7 @@ final class DuelHand {
 
     void clearSplat() {
         guard=-1;
-        incoming=cooldown=slimed=hitFlash=parryFlash=0;
+        incoming=cooldown=rechargeCredit=slimed=hitFlash=parryFlash=0;
         returned=rebound=guardReady=firing=returning=false;
     }
 
@@ -309,8 +310,7 @@ final class DuelHand {
         int bonus=2*Math.round(5*speed())*multiplier();
         earned=d.lastPull?1:((kind==MATCH?20:30)+bonus)/(slimed>0?2:1);
         score+=earned;
-        DuelHand other=d.hand[1-side];
-        other.cooldown=Math.max(0,other.cooldown-earned*.02f);
+        d.hand[1-side].rechargeCredit+=earned*.02f;
         DuelBoard b=d.board;
         if(kind==DRAG || kind==SPLIT)fx.spray(b,b.cx,b.cy,kind==DRAG?x-b.cx:0,-.1f,true);
         else fx.burst(b,b.cx,b.cy,DuelScreen.color(side),10*Fx.CLEAR_INTENSITY);
@@ -332,8 +332,10 @@ final class DuelHand {
     // Use the hand's own time budget so Little Hands gets the same chance at a quick clear.
     float speed() {return Math.min(1,Math.max(0,(.75f-progress())*2));}
 
-    // Dispatch after both seats have acted so simultaneous taps and returns can cross.
-    void sendSplat(GameCore c) {
+    // Settle pulls and throws together so same-frame touch order can't change the recharge.
+    void resolveSplat(GameCore c) {
+        cooldown=Math.max(0,cooldown-rechargeCredit);
+        rechargeCredit=0;
         if(!firing)return;
         DuelHand other=c.duel.hand[1-side];
         if(other.incoming>0)return;

@@ -204,7 +204,7 @@ final class Duel {
             if(winner>=0)hand[winner].wins++;
             for(DuelHand p:hand) {p.ready=false;p.clearSplat();}
             if(c.sound!=null)c.sound.courseFinish();
-        } else if(!lastPull)for(DuelHand p:hand)p.sendSplat(c);
+        } else if(!lastPull)for(DuelHand p:hand)p.resolveSplat(c);
     }
 
     private void moveRope(float dt,boolean still) {
