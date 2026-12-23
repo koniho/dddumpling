@@ -68,6 +68,14 @@ def plan(paths, full=False, requested='auto'):
     return result
 
 
+def defer_simulator_tests(result):
+    """Keep the simulator compile but leave booted tests to a Mac or a manual run."""
+    if not result["tests"]:
+        return result
+    reason = "simulator tests deferred; run ios/scripts/local-simulator.py"
+    return dict(result, tests=[], reasons=[*result["reasons"], reason])
+
+
 def gate(needs):
     expected = {'changes', 'release_configuration', 'shared', 'simulator', 'archive'}
     if set(needs) != expected or needs['changes']['result'] != 'success':
@@ -89,6 +97,7 @@ def main():
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--suite', default='auto')
     parser.add_argument('--gate', action='store_true')
+    parser.add_argument('--defer-simulator-tests', action='store_true')
     args = parser.parse_args()
     if args.gate:
         if not gate(json.loads(os.environ['CI_NEEDS'])):
@@ -102,6 +111,8 @@ def main():
                                        args.base + '...' + args.head])
         paths = raw.decode().rstrip('\0').split('\0') if raw else []
     result = plan(paths, args.full, args.suite)
+    if args.defer_simulator_tests:
+        result = defer_simulator_tests(result)
     print(json.dumps(result, indent=2))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:

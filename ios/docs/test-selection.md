@@ -7,6 +7,11 @@ are changed automatically by this implementation.
 
 ## What runs
 
+**Temporary, since December 2026:** automatic runs compile the simulator app but skip the simulator
+tests listed below, because GitHub's `xcode-27` simulators are unusable. Run
+`ios/scripts/local-simulator.py` on a Mac instead; see [iOS CI](ci.md). Manual runs still use
+GitHub's simulators.
+
 | Change | PR checks beyond release configuration |
 | --- | --- |
 | Documentation/store copy | Selection/cache contract tests only; no macOS runner |
@@ -17,7 +22,7 @@ are changed automatically by this implementation.
 | Persistence | Shared checks and native storage tests |
 | Lifecycle, central GameCore, toolchain/workflows, unknown code | Shared checks and complete native/UI suite |
 | Push to main | Everything above plus an unsigned device archive |
-| Signed release | Complete native/UI suite before creating/uploading the signed archive |
+| Signed release | Native tests, three UI tests and any for changed features, before the signed archive |
 
 `ios/scripts/ci-plan.py` defines dependencies. Multiple categories combine their suites.
 PR diffs use the merge base, include deletions and both sides of renames, and never

@@ -40,9 +40,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           SUITE: ${{ inputs.suite || 'full' }}
         run: |
+          # GitHub's xcode-27 simulators are unusable (actions/runner-images#15553), so automatic
+          # runs only compile. Remove --defer-simulator-tests once a manual full run passes.
           case "$EVENT" in
-            pull_request) python3 ios/scripts/ci-plan.py --base "$BASE" ;;
-            push) python3 ios/scripts/ci-plan.py --full ;;
+            pull_request) python3 ios/scripts/ci-plan.py --base "$BASE" --defer-simulator-tests ;;
+            push) python3 ios/scripts/ci-plan.py --full --defer-simulator-tests ;;
             workflow_dispatch) python3 ios/scripts/ci-plan.py --suite "$SUITE" ;;
             *) exit 1 ;;
           esac

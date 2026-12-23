@@ -34,9 +34,19 @@ treat them as errors; application compiler settings are unchanged.
 
 If hosted simulators are unusable, as with the December 2026 `xcode-27` image
 ([runner-images#15553](https://github.com/actions/runner-images/issues/15553)), run
-`ios/scripts/test-simulator.sh --full` locally on the exact release code. After it passes,
-start **Build iOS release** with `skip_simulator_checks`. It is off by default, and the shared
-checks, signing and device-family check still run.
+`ios/scripts/local-simulator.py` on the pushed release commit. It tests a clean checkout of that
+commit on one simulator and records the result on GitHub as the `ios-simulator/local` commit status. Then start **Build iOS release** with
+`skip_simulator_checks`; it stops unless that exact commit has a recorded pass. A later commit
+needs its own run. The signing and device-family checks still run.
+
+Releases run all native tests plus three UI tests: launch and pause, main screens, and boss
+gestures. Keyboard, cloud-save and Head to Head UI tests are added only when their files changed
+since the previous release tag; changes under `ios/UITests/` run everything. The release build
+skips the shared Java checks when **Check iOS port** already passed them on the same commit.
+
+While that image is broken, automatic **Check iOS port** runs compile the simulator app but
+do not run simulator tests. To check whether GitHub's simulators work again, run the workflow
+manually with `suite=full`. Once it passes, remove `--defer-simulator-tests` from `ios.yml`.
 
 CI setup and `archive.sh` run `python3 ios/scripts/check-toolchain.py` before native
 build work. It records the selected developer directory, Xcode build, and device/simulator
