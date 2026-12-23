@@ -63,7 +63,8 @@ final class TutorialSpeech extends Draw {
         if(message==LINKED)return "Tap both matching keys together to split the pair!";
         if(message==SCORES)return "Tap your high score to see your runs.";
         if(message==SCORE_DETAILS)return "Tap a run to see its score and details.";
-        if(message==MODES)return "Swipe for more modes. Try Head to Head with a friend!";
+        if(message==MODES)return BuildFlags.DEVELOPER?"Swipe for more modes. Try Head to Head with a friend!"
+                :"Swipe for more modes. Beat your first boss to unlock them!";
         if(message==CAT_RUSH)return "Tap matching keys to stop his rushing stars.";
         if(message==CAT_TAPS)return "Tap Rainbow Cat twice, then trace the shape to catch him in a net. As the cat takes damage, the shape changes!";
         if(message==CAT_PROMPT)return "One key for each hand! Alternate left and right as fast as you can before the cat escapes!";

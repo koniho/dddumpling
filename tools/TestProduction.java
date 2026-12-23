@@ -12,13 +12,22 @@ final class TestProduction extends Check {
         TestReviewPrompt.run(L);
         GameCore table=TestModeSelector.title();
         TestModeSelector.tap(table,L,-1);
-        TestModeSelector.tap(table,L,0);
-        check("production title offers Head to Head",table.duel!=null && table.duel.phase==Duel.SETUP);
-        if(table.duel!=null) {
-            table.duel.cpu=2;table.duel.start(table,L);
-            advance(table,L,TimeAttackVersus.DURATION+6);
-            check("production CPU plays the shared board",table.duel.hand[1].clears>0);
-        }
+        check("production wraps left past the developer duel",table.modes.selected==ModeSelector.TIME_ATTACK);
+        TestModeSelector.tap(table,L,1);
+        check("production wraps right to Adventure",table.modes.adventure());
+        Mem dueling=new Mem();dueling.collected=1L|(1L<<Collect.BOSS_FIRST);
+        dueling.playerSettings=PlayerSettings.DEFAULT|ModeSelector.HEAD_TO_HEAD<<17;
+        GameCore saved=new GameCore(dueling,148);
+        check("a saved duel choice opens on Adventure",saved.modes.adventure() && saved.modes.playable(saved));
+        table.modes.restore(ModeSelector.HEAD_TO_HEAD);
+        check("production cannot restore the developer duel",table.modes.adventure());
+        Duel.open(table);
+        check("production cannot open a duel",table.duel==null && table.state==GameCore.TITLE);
+        check("production mode lesson leaves out the duel",
+                !TutorialSpeech.spoken(TutorialSpeech.MODES).contains("Head to Head"));
+        boolean advertised=false;
+        for(int icon:ReleaseContent.ICONS)advertised |= icon==ReleaseChange.DUEL;
+        check("release notes leave out the duel",!advertised);
         GameCore preview=new GameCore(new Mem(),237L);
         preview.leaderboardNotice.test(preview);
         check("production cannot create notification preview",!preview.leaderboardNotice.preview && preview.leaderboardNotice.board<0);

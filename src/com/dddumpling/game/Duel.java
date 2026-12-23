@@ -19,7 +19,7 @@ final class Duel {
     float clock,age,remaining,tug,tugVelocity,swish;
 
     static void open(GameCore c) {
-        if(!c.modes.visible(c) || c.updatePrompt.open || c.wardrobe.screen.open
+        if(!BuildFlags.DEVELOPER || !c.modes.visible(c) || c.updatePrompt.open || c.wardrobe.screen.open
                 || c.onboarding.titleGuide || c.cloudUi.open || c.landTravelFrom>=0)return;
         Pause.release(c);
         c.duel=new Duel();

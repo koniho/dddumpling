@@ -90,7 +90,7 @@ final class PlayerSettings extends Draw {
         kids = (bits & (1 << 16)) != 0;
         mode=(bits>>>17)&3;
         skin=Skins.valid((bits>>>19)&15);
-        if(mode>=ModeSelector.NAMES.length)mode=ModeSelector.ADVENTURE;
+        if(mode>=ModeSelector.COUNT)mode=ModeSelector.ADVENTURE;
         kidsToggleAt=-10f;
     }
     void save(GameCore c) {

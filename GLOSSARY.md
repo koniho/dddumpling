@@ -500,15 +500,16 @@ Stage 11 introduces mystery pickups with 15% longer travel/spawn intervals; stag
 
 ## Title modes
 
-The mode selector cycles through **Adventure**, **Survival**, **Boss Time Attack** and
-**Head to Head** with arrows or a horizontal swipe. Tap the name or press a player key to
+The mode selector cycles through **Adventure**, **Survival** and **Boss Time Attack**
+with arrows or a horizontal swipe. Developer builds add **Head to Head**. Tap the name or press a player key to
 start. Adventure is the default. Its first-play invitation reads **LET'S SQUISH!**.
 The display case and companion collection are shared. Lands and their discovery tutorial
 appear only in Adventure. The choice is saved
 on the device across runs and app opens. Back from another mode saves Adventure as the selection
 without changing its progress.
 
-**Head to Head** is one left arrow or rightward swipe from Adventure, even before the
+**Head to Head** appears only in developer builds for now. Public builds leave it out of
+the selector and open on Adventure if it was the saved mode. It is one left arrow or rightward swipe from Adventure, even before the
 first solo run. Put the phone flat in portrait and play from opposite ends, or tap
 **2 Players** to choose an Easy, Medium or Hard CPU.
 Both players see the same sequence of challenges from their own end. Each seat can
