@@ -641,6 +641,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"IN WHAT'S NEW","新着情報");
         Localization.add(Localization.JAPANESE,"IN YOUR COLLECTION","コレクション");
         Localization.add(Localization.JAPANESE,"IN YOUR DISPLAY CASE","コレクションケース");
+        Localization.add(Localization.JAPANESE,"IN YOUR FIRST STAGES","最初のステージで");
         Localization.add(Localization.JAPANESE,"IN YOUR HIGH SCORE LIST","ハイスコア一覧");
         Localization.add(Localization.JAPANESE,"IN YOUR HIGH-SCORE LISTS","ハイスコア一覧");
         Localization.add(Localization.JAPANESE,"INCOGNITO","かおかくし");
@@ -682,9 +683,9 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Kelp tucked you in. Bubble blanket!","海藻が寝かしつけてくれた。あわの毛布！");
         Localization.add(Localization.JAPANESE,"Keyboard shortcuts now follow","キーボードのショートカットが");
         Localization.add(Localization.JAPANESE,"Keyboard tutorial","キーボードの使い方");
-        Localization.add(Localization.JAPANESE,"Keyboard: SDF / JKL or SD / KL.","キーボード：SDF / JKL または SD / KL。");
     }
     private static void part8() {
+        Localization.add(Localization.JAPANESE,"Keyboard: SDF / JKL or SD / KL.","キーボード：SDF / JKL または SD / KL。");
         Localization.add(Localization.JAPANESE,"Keys now appear when play","ボタンはゲームが始まってから");
         Localization.add(Localization.JAPANESE,"Kids Mode before your next run","キッズモードをオンにすると、");
         Localization.add(Localization.JAPANESE,"LAND BONUS EVERY STAGE: ","毎ステージでエリアボーナス： ");
@@ -764,9 +765,9 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Match the squishy. Press its key.","同じ絵柄を見つけて、対応するボタンを押そう。");
         Localization.add(Localization.JAPANESE,"Matching prompts nearest the","危険ラインに近い、対応する絵柄を");
         Localization.add(Localization.JAPANESE,"Meet Gummy Gator! Parry claws","グミワニに会おう！ツメとしっぽを");
-        Localization.add(Localization.JAPANESE,"Meet Rainbow Cat! Tap twice,","にじいろネコに会おう！２回タップして、");
     }
     private static void part9() {
+        Localization.add(Localization.JAPANESE,"Meet Rainbow Cat! Tap twice,","にじいろネコに会おう！２回タップして、");
         Localization.add(Localization.JAPANESE,"Meet Super Slime! His first","スーパースライムに会おう！最初の");
         Localization.add(Localization.JAPANESE,"Monochrome hides colors. A fresh","モノクロは色を隠します。");
         Localization.add(Localization.JAPANESE,"More flowers will bloom as you visit.","遊びに来ると、もっと花が咲くよ。");
@@ -846,9 +847,9 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"ONE HALF WASHES HIS FAMILY CUPS.","半分は家族のカップを洗い、");
         Localization.add(Localization.JAPANESE,"ONE HUG EACH WAS ALL IT TOOK.","一回ずつぎゅっとしただけで、");
         Localization.add(Localization.JAPANESE,"ONE KEY, DOUBLE SPEED!","ボタン一つ、速さ二倍！");
-        Localization.add(Localization.JAPANESE,"ONE MORE PLATE WOULD BE NICE.","お皿がもう一枚あるといいね。");
     }
     private static void part10() {
+        Localization.add(Localization.JAPANESE,"ONE MORE PLATE WOULD BE NICE.","お皿がもう一枚あるといいね。");
         Localization.add(Localization.JAPANESE,"ONE MORE SQUISH!","もう一度、ぷちっ！");
         Localization.add(Localization.JAPANESE,"ONE MORE TAP!","あと１回タップ！");
         Localization.add(Localization.JAPANESE,"ONE OF THEIRS. NOBODY MINDS.","家族みんなのもの。みんな満足。");
@@ -921,16 +922,17 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Playing locally","端末内でプレイ中");
         Localization.add(Localization.JAPANESE,"Playthrough log saved","プレイログを保存しました");
         Localization.add(Localization.JAPANESE,"Pocket Magician","ポケットの魔法使い");
+        Localization.add(Localization.JAPANESE,"Power-ups wait while you learn","ボタンに慣れるまでパワーアップは");
         Localization.add(Localization.JAPANESE,"Practise ","練習： ");
         Localization.add(Localization.JAPANESE,"Preparing your save with Play Games.","Play Gamesでセーブを準備中です。");
         Localization.add(Localization.JAPANESE,"Press both pals together to pop","２つのお友だちのボタンを同時に押して、");
         Localization.add(Localization.JAPANESE,"Press the matching","同じ絵柄の");
         Localization.add(Localization.JAPANESE,"Privacy policy","プライバシーポリシー");
         Localization.add(Localization.JAPANESE,"Progress could not be saved. Check browser storage space and permissions.","進みぐあいを保存できませんでした。ブラウザーの空き容量と権限を確認してください。");
-        Localization.add(Localization.JAPANESE,"Progress save capacity reached","進みぐあいの保存上限に達しました");
-        Localization.add(Localization.JAPANESE,"Progress save is full","進みぐあいの保存領域がいっぱいです");
     }
     private static void part11() {
+        Localization.add(Localization.JAPANESE,"Progress save capacity reached","進みぐあいの保存上限に達しました");
+        Localization.add(Localization.JAPANESE,"Progress save is full","進みぐあいの保存領域がいっぱいです");
         Localization.add(Localization.JAPANESE,"Progress save is too large","進みぐあいのセーブが大きすぎます");
         Localization.add(Localization.JAPANESE,"Progress storage problem","進みぐあいの保存に問題が発生");
         Localization.add(Localization.JAPANESE,"Progress unavailable","進みぐあいを利用できません");
@@ -1009,10 +1011,10 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Return to your original accounts to sync.","同期するには元のアカウントに戻ってください。");
         Localization.add(Localization.JAPANESE,"Review prompt preview","評価案内のプレビュー");
         Localization.add(Localization.JAPANESE,"Rice Field Hat","田んぼの笠");
-        Localization.add(Localization.JAPANESE,"Rosy Outlook","ばら色の気分");
-        Localization.add(Localization.JAPANESE,"Run streams past twice as fast.","景色は２倍の速さで流れます。");
     }
     private static void part12() {
+        Localization.add(Localization.JAPANESE,"Rosy Outlook","ばら色の気分");
+        Localization.add(Localization.JAPANESE,"Run streams past twice as fast.","景色は２倍の速さで流れます。");
         Localization.add(Localization.JAPANESE,"SAFE","大切に保存");
         Localization.add(Localization.JAPANESE,"SAMPLE / ","サンプル／ ");
         Localization.add(Localization.JAPANESE,"SAVE AND CELEBRATE","保存して、お祝いしよう");
@@ -1091,10 +1093,10 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"SLIME BUD","スライムのこ");
         Localization.add(Localization.JAPANESE,"SLIME FIGHT","スライム合戦");
         Localization.add(Localization.JAPANESE,"SLIME FIGHT!","スライム合戦！");
-        Localization.add(Localization.JAPANESE,"SLIME HILLS","スライムの丘");
-        Localization.add(Localization.JAPANESE,"SLIMED!","ネバネバ！");
     }
     private static void part13() {
+        Localization.add(Localization.JAPANESE,"SLIME HILLS","スライムの丘");
+        Localization.add(Localization.JAPANESE,"SLIMED!","ネバネバ！");
         Localization.add(Localization.JAPANESE,"SLIPPERY DODGE +3","つるっと回避 ＋3");
         Localization.add(Localization.JAPANESE,"SMITTEN","うっとり");
         Localization.add(Localization.JAPANESE,"SNEAKY SLIME","いたずらスライム");
@@ -1173,10 +1175,10 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"SYNC PENDING","同期を待っています");
         Localization.add(Localization.JAPANESE,"SYSTEM LANGUAGE","端末の言語");
         Localization.add(Localization.JAPANESE,"Sailed away on a jellybean.","ジェリービーンズに乗って出航。");
-        Localization.add(Localization.JAPANESE,"Sample: ","サンプル： ");
-        Localization.add(Localization.JAPANESE,"Samurai","侍");
     }
     private static void part14() {
+        Localization.add(Localization.JAPANESE,"Sample: ","サンプル： ");
+        Localization.add(Localization.JAPANESE,"Samurai","侍");
         Localization.add(Localization.JAPANESE,"Scene ","シーン ");
         Localization.add(Localization.JAPANESE,"Scenery flows behind the key","ボタンの後ろにも景色が続きます。");
         Localization.add(Localization.JAPANESE,"Score reset could not be saved","スコアのリセットを保存できませんでした");
@@ -1231,6 +1233,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Steamer scenery stays visible,","せいろの背景が見えたままになり、");
         Localization.add(Localization.JAPANESE,"Store sharing and reviews are not available in this browser preview.","このブラウザープレビューではストアの共有や評価を利用できません。");
         Localization.add(Localization.JAPANESE,"Store.","開けます。");
+        Localization.add(Localization.JAPANESE,"Stuck on the first cube? Your","最初のキューブで困ったら、相棒が");
         Localization.add(Localization.JAPANESE,"Sunny Scout","おひさまスカウト");
         Localization.add(Localization.JAPANESE,"Super Slime","スーパースライム");
         Localization.add(Localization.JAPANESE,"Super Slime makes ripples and","スーパースライムは波紋を作り、");
@@ -1254,11 +1257,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Swipe up early to send it back!","早めに上にスワイプで打ち返そう！");
         Localization.add(Localization.JAPANESE,"Swipe up from the glowing bar to push squishies back. Once per stage.","光るバーから上にスワイプすると、絵柄の列を押し戻せるよ。各ステージで一回だけ。");
         Localization.add(Localization.JAPANESE,"Swiping back keeps your selected","スワイプで戻っても、選んだ");
+    }
+    private static void part15() {
         Localization.add(Localization.JAPANESE,"TANGERINE DUCK","みかんアヒル");
         Localization.add(Localization.JAPANESE,"TAP A FRIEND","ともだちをタップ");
         Localization.add(Localization.JAPANESE,"TAP A KEY TO VISIT","ボタンをタップして出発");
-    }
-    private static void part15() {
         Localization.add(Localization.JAPANESE,"TAP AGAIN TO EMPTY","もう一度タップで空にする");
         Localization.add(Localization.JAPANESE,"TAP AGAIN: START FRESH","もう一度タップ：最初から");
         Localization.add(Localization.JAPANESE,"TAP AN ENTRY.","記録を一つタップ。");
@@ -1336,11 +1339,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"THE JUICE CALLS IT A TIDAL WAVE.","ジュースは津波と呼ぶ。");
         Localization.add(Localization.JAPANESE,"THE LAST STAR BEFORE MORNING","朝が来る前の最後の星");
         Localization.add(Localization.JAPANESE,"THE LAST SUNNY SPOT ON THE POND","池に残った最後のひだまり");
+    }
+    private static void part16() {
         Localization.add(Localization.JAPANESE,"THE LAUNDRY SINK, DON'T ASK","洗濯用の流し、理由は聞かないで");
         Localization.add(Localization.JAPANESE,"THE LAVENDER LAKE AT BEDTIME","寝る時間のラベンダー湖");
         Localization.add(Localization.JAPANESE,"THE LILY-PAD PICNIC CLUB","スイレンの葉のピクニッククラブ");
-    }
-    private static void part16() {
         Localization.add(Localization.JAPANESE,"THE LITTLE DIPPER, LITERALLY","こぐま座のひしゃく、そのもの");
         Localization.add(Localization.JAPANESE,"THE LITTLEST ONE'S ALWAYS FLAT.","いちばん小さい子だけいつも低い。");
         Localization.add(Localization.JAPANESE,"THE MARKET CRATE, THIRD FROM LEFT","市場の木箱、左から三つ目");
@@ -1418,11 +1421,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"TIME ATTACK / ","タイムアタック／ ");
         Localization.add(Localization.JAPANESE,"TIME SURVIVED","生存時間");
         Localization.add(Localization.JAPANESE,"TIME!","時間切れ！");
+    }
+    private static void part17() {
         Localization.add(Localization.JAPANESE,"TITLE SCREEN AND DURING A RUN","タイトル画面とプレイ中");
         Localization.add(Localization.JAPANESE,"TO COUNT THE STARS ON HIS BACK.","背中の星を数えるんだ。");
         Localization.add(Localization.JAPANESE,"TO THE HIGH SHELF.","高い棚へたどりつく。");
-    }
-    private static void part17() {
         Localization.add(Localization.JAPANESE,"TOO EARLY!","まだ早い！");
         Localization.add(Localization.JAPANESE,"TOO LATE!","遅かった！");
         Localization.add(Localization.JAPANESE,"TOSS","ぽーん");
@@ -1500,11 +1503,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"UNDER THE BLANKET FORT","毛布のひみつ基地の下");
         Localization.add(Localization.JAPANESE,"UNDER THE DISCO LAMP, ALWAYS","いつでもディスコライトの下");
         Localization.add(Localization.JAPANESE,"UNDO","元に戻す");
+    }
+    private static void part18() {
         Localization.add(Localization.JAPANESE,"UNREAL!","信じられない！");
         Localization.add(Localization.JAPANESE,"UNTIL HER COUSINS COME RUNNING.","いとこたちが走ってくる。");
         Localization.add(Localization.JAPANESE,"UPDATE","アップデート");
-    }
-    private static void part18() {
         Localization.add(Localization.JAPANESE,"UPDATE AVAILABLE","アップデートがあります");
         Localization.add(Localization.JAPANESE,"Unavailable keys now look","使えないボタンのロック表示が");
         Localization.add(Localization.JAPANESE,"Unsupported progress save version","このセーブのバージョンには対応していません");
@@ -1582,11 +1585,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"YOUR SQUISHY SIDEKICK","スクイーズの相棒");
         Localization.add(Localization.JAPANESE,"YUM!","おいしい！");
         Localization.add(Localization.JAPANESE,"You earned a new accessory! Tap it to dress up your squishy.","新しいアクセサリーを手に入れたよ！タップしてスクイーズを着せかえよう。");
+    }
+    private static void part19() {
         Localization.add(Localization.JAPANESE,"You're on the leaderboard!","ランキング入りしたよ！");
         Localization.add(Localization.JAPANESE,"Your chosen flyer stays with","選んだ飛行役のお友だちが、");
         Localization.add(Localization.JAPANESE,"Your chosen title-screen friend","タイトル画面で選んだお友だちを");
-    }
-    private static void part19() {
         Localization.add(Localization.JAPANESE,"Your collected friends are safe.","集めたともだちはそのままだよ。");
         Localization.add(Localization.JAPANESE,"Your companion shows you scores","相棒がスコアとゲームモードを紹介。");
         Localization.add(Localization.JAPANESE,"Your companion teaches one","相棒が１つずつ教えてくれます。");
@@ -1664,11 +1667,11 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"colorful flashes and rings, then","光と輪に包まれて飛び立ち、");
         Localization.add(Localization.JAPANESE,"colorful reactions.","カラフルな反応も楽しめます。");
         Localization.add(Localization.JAPANESE,"companion catch this speedy new","すばしっこい新しい");
+    }
+    private static void part20() {
         Localization.add(Localization.JAPANESE,"could not finish after all 20","星の道が終わらないことがある");
         Localization.add(Localization.JAPANESE,"damage lands.","ぎりぎりの攻撃が間に合います。");
         Localization.add(Localization.JAPANESE,"damage line take priority; no","優先して狙います。対応する絵柄が");
-    }
-    private static void part20() {
         Localization.add(Localization.JAPANESE,"dance and a playful sound. Find","楽しい音が飛び出します。");
         Localization.add(Localization.JAPANESE,"deck. Smoother swamp grass on","iPhoneの沼地の草はなめらかに動き、");
         Localization.add(Localization.JAPANESE,"demos, a few new tricks!","小さなデモで、新しい遊び方を紹介！");
@@ -1717,6 +1720,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"independently, with separate","それぞれに音量と");
         Localization.add(Localization.JAPANESE,"intercept them! They appear 35%","迎え撃とう！パワーアップ中は");
         Localization.add(Localization.JAPANESE,"is ready. Glowing prompts make","指で教えてくれます。光る絵柄で、");
+        Localization.add(Localization.JAPANESE,"it apart.","くれるよ。");
         Localization.add(Localization.JAPANESE,"it.","いつもの長さになります。");
         Localization.add(Localization.JAPANESE,"its damage reaction before the","ダメージの反応が終わってから");
         Localization.add(Localization.JAPANESE,"joins every part of your run,","プレイのどの場面にもついてきます。");
@@ -1745,12 +1749,12 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"minigames. Browse updates with","ページの点を目印に更新内容をめくり、");
         Localization.add(Localization.JAPANESE,"minutes for a special friend.","特別なお友だちがやってきます。");
         Localization.add(Localization.JAPANESE,"most six presses, and bonus","必要なタップは最大６回で、ボーナスの");
+    }
+    private static void part21() {
         Localization.add(Localization.JAPANESE,"movement help you find your","慣れるまでをお手伝い。");
         Localization.add(Localization.JAPANESE,"much grabbing time. The window","いつもの２倍。慣れていくにつれ、");
         Localization.add(Localization.JAPANESE,"music. All-boss runs show the","音楽を追加。全ボス戦では");
         Localization.add(Localization.JAPANESE,"names with translated subtitles.","選んだ言語の訳名を添えて表示します。");
-    }
-    private static void part21() {
         Localization.add(Localization.JAPANESE,"nearest enemy.","敵に向かいます。");
         Localization.add(Localization.JAPANESE,"new players; locks explain your","初めての人をお迎え。ロック表示で");
         Localization.add(Localization.JAPANESE,"next goal.","次の目標が分かります。");
@@ -1822,17 +1826,19 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"squishy","スクイーズ");
         Localization.add(Localization.JAPANESE,"squishy earn.","コレクションケースで見られます。");
         Localization.add(Localization.JAPANESE,"squishy in place.","スクイーズはそのままです。");
+        Localization.add(Localization.JAPANESE,"squishy shows you how to stretch","広げて分ける方法を教えて");
         Localization.add(Localization.JAPANESE,"stage of each land. Tap for 100","隠れた訪問者がいます。タップで100点、");
         Localization.add(Localization.JAPANESE,"stage.","迎えてくれます。");
         Localization.add(Localization.JAPANESE,"stars were collected.","問題を修正しました。");
         Localization.add(Localization.JAPANESE,"starting another instance.","今のプレイを再開します。");
+    }
+    private static void part22() {
         Localization.add(Localization.JAPANESE,"starts, leaving more room to","出るので、遊び方を選ぶ画面が");
         Localization.add(Localization.JAPANESE,"stats.","記録を確認しよう。");
+        Localization.add(Localization.JAPANESE,"stay simple.","遊べるよ。");
         Localization.add(Localization.JAPANESE,"stay visible after a miss, so","間違えても隠れないので、");
         Localization.add(Localization.JAPANESE,"stays selected.","そのまま選択しておきます。");
         Localization.add(Localization.JAPANESE,"still in 0.1.36.","0.1.36で引き続き読めます。");
-    }
-    private static void part22() {
         Localization.add(Localization.JAPANESE,"stops.","分かりやすくなりました。");
         Localization.add(Localization.JAPANESE,"strawberry","いちご");
         Localization.add(Localization.JAPANESE,"summaries. Reset scores in","結果で確認。設定からスコアを");
@@ -1842,6 +1848,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"takes off.","何が出たか確かめよう。");
         Localization.add(Localization.JAPANESE,"ten and your latest run. Open a","直前のプレイを確認。１行を開くと、");
         Localization.add(Localization.JAPANESE,"the end of each shuffle clearer.","ボタン選びの終わりも分かりやすく。");
+        Localization.add(Localization.JAPANESE,"the keys, so your first matches","お休み。最初はシンプルに");
         Localization.add(Localization.JAPANESE,"the pair. A little teamwork for","ペアをぷちっと消そう。");
         Localization.add(Localization.JAPANESE,"the path.","道といっしょに進みます。");
         Localization.add(Localization.JAPANESE,"the screen you are using, so","今の画面に合わせて切り替わります。");

@@ -1,3 +1,3 @@
 # Unreleased
 
-No pending player-facing changes. Localization and run-summary improvements are included in [0.1.45](0.1.45.md).
+No pending player-facing changes. The latest improvements are included in [0.1.47](0.1.47.md).

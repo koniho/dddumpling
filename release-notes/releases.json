@@ -1,6 +1,26 @@
 {
   "releases": [
     {
+      "version": "0.1.47",
+      "changes": [
+        {
+          "icon": "misc",
+          "title": "Little improvements",
+          "autoReset": false,
+          "improvements": [
+            {
+              "where": "In your first stages",
+              "why": "Power-ups wait while you learn the keys, so your first matches stay simple."
+            },
+            {
+              "where": "Facing Dark Divide",
+              "why": "Stuck on the first cube? Your squishy shows you how to stretch it apart."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.1.46",
       "changes": [
         {
