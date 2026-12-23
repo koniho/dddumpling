@@ -32,6 +32,12 @@ The pinned J2ObjC 3.1 runtime still calls `method_getDescription`, deprecated in
 Xcode 27 SDK headers. Its build keeps deprecation diagnostics visible but does not
 treat them as errors; application compiler settings are unchanged.
 
+If hosted simulators are unusable, as with the December 2026 `xcode-27` image
+([runner-images#15553](https://github.com/actions/runner-images/issues/15553)), run
+`ios/scripts/test-simulator.sh --full` locally on the exact release code. After it passes,
+start **Build iOS release** with `skip_simulator_checks`. It is off by default, and the shared
+checks, signing and device-family check still run.
+
 CI setup and `archive.sh` run `python3 ios/scripts/check-toolchain.py` before native
 build work. It records the selected developer directory, Xcode build, and device/simulator
 SDK versions, and rejects Xcode or iOS SDKs below 27. This addresses Apple notice

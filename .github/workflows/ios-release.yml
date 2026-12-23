@@ -7,6 +7,10 @@ on:
         description: Upload the signed build to TestFlight (no external tester distribution)
         type: boolean
         default: false
+      skip_simulator_checks:
+        description: Skip simulator tests only after the full suite passed elsewhere on this code
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,7 +74,7 @@ jobs:
           done
       - uses: ./.github/actions/setup-ios
         with:
-          boot-simulator: 'true'
+          boot-simulator: ${{ !inputs.skip_simulator_checks }}
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
@@ -81,6 +85,7 @@ jobs:
           ./check.sh -q --production
           ./ios/scripts/test-input.sh
       - name: Run full native and UI release checks
+        if: inputs.skip_simulator_checks != true
         run: ./ios/scripts/test-simulator.sh --full
       - name: Build signed archive and IPA
         env:
