@@ -16,7 +16,7 @@ final class Onboarding extends Draw {
     boolean ownsTouch, lid, briefing, continueArmed, keyLesson;
     static final float SCENE_REVEAL=.8f, BUBBLE_OPEN=.14f, SLIME_HINT_DELAY=1.5f;
     float age, success, startY, globAge, companionTravel, sceneWait, bubbleAge, speechX, speechY;
-    float slimeHintAge;
+    float slimeHintAge, divideStretchHintAge;
 
     // Preserve the original ten lesson bits; successful actions have independent durable bits.
     private static boolean extraMessage(int message) {
@@ -119,6 +119,20 @@ final class Onboarding extends Draw {
         introduced|=1L<<message;speech=message;bossGuide=briefing=true;hintKind=0;age=0;
         Pause.release(c);narrate(c);
     }
+    private void divideStretchHint(GameCore c,float elapsed) {
+        int message=TutorialSpeech.PINCH, bossBit=1<<Boss.SPLITTER;
+        if(c.state!=GameCore.PLAY || c.lives<=0 || !c.boss.fighting() || c.boss.kind!=Boss.SPLITTER
+                || c.boss.divideSplits!=0 || !c.boss.nodeActive(0) || c.boss.pieceHits[0]<Boss.DIVIDE_HITS
+                || learned(message) || (bossHelpUsed&bossBit)!=0) {
+            divideStretchHintAge=0;return;
+        }
+        if(briefing || practice!=null || powerGuide || rescueGuide)return;
+        divideStretchHintAge+=elapsed;
+        if(divideStretchHintAge<5f)return;
+        bossHelpUsed|=bossBit;introduced|=1L<<message;
+        speech=message;bossGuide=briefing=true;hintKind=0;age=0;
+        Pause.release(c);narrate(c);
+    }
     void narrate(GameCore c) {
         speechPage=0;speakPage(c);
     }
@@ -205,7 +219,7 @@ final class Onboarding extends Draw {
         if(narrator!=null && narrator.sound!=null)narrator.sound.hush();
         narrator=null;
         cancelTouch();practice=null;word=enemyLesson=keyWord=null;lesson=step=speech=speechPage=hintKind=0;introduced=0;
-        keyLesson=false;success=sceneWait=bubbleAge=slimeHintAge=0;briefing=bossHelp=bossGuide=powerGuide=starGuide=titleGuide=rescueGuide=false;
+        keyLesson=false;success=sceneWait=bubbleAge=slimeHintAge=divideStretchHintAge=0;briefing=bossHelp=bossGuide=powerGuide=starGuide=titleGuide=rescueGuide=false;
     }
     void cancelTouch() {
         feedback=0;pointer=-1;ownsTouch=lid=false;
@@ -423,6 +437,7 @@ final class Onboarding extends Draw {
                 || speech==TutorialSpeech.GLOB && !c.boss.hasGlob()))bossGuide=false;
         slimeGlobHint(c,elapsed);
         divideHint(c);
+        divideStretchHint(c,elapsed);
         moveCompanion(c,elapsed);
         if(briefing || rescueGuide) {
             if(practice!=null) {

@@ -1312,6 +1312,9 @@ final class GameCore {
         // actually threatening you; FLURRY, the fourth, wildcards every key and would hand over
         // every boss window for free. One set piece at a time is both the simpler rule and the
         // better one, and it keeps the frenzy taper's arithmetic about what a stage asks intact.
+        // Keep the opening stage and unfinished basic key lessons free of pickup distractions.
+        if (stage == 1 || stage <= 4 && (onboarding.eligible(Onboarding.WORD_HINT) || onboarding.keyLesson)
+                && !onboarding.learned(TutorialSpeech.WORD)) return;
         if (powerActive() || debuffLeft > 0f || boss.active() || stageGap > 0
                 || !survival.active && spawnedThisStage >= stageQuota()) {
             return;

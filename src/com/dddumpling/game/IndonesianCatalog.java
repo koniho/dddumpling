@@ -641,6 +641,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"IN WHAT'S NEW","DI APA YANG BARU");
         Localization.add(Localization.INDONESIAN,"IN YOUR COLLECTION","DI KOLEKSIMU");
         Localization.add(Localization.INDONESIAN,"IN YOUR DISPLAY CASE","DI LEMARI KOLEKSIMU");
+        Localization.add(Localization.INDONESIAN,"IN YOUR FIRST STAGES","DI TAHAP-TAHAP AWAL");
         Localization.add(Localization.INDONESIAN,"IN YOUR HIGH SCORE LIST","DI DAFTAR SKOR TERTINGGIMU");
         Localization.add(Localization.INDONESIAN,"IN YOUR HIGH-SCORE LISTS","DI DAFTAR SKOR TERTINGGIMU");
         Localization.add(Localization.INDONESIAN,"INCOGNITO","SAMARAN");
@@ -682,9 +683,9 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Kelp tucked you in. Bubble blanket!","Rumput laut menyelimutimu. Selimut gelembung!");
         Localization.add(Localization.INDONESIAN,"Keyboard shortcuts now follow","Pintasan papan ketik kini mengikuti");
         Localization.add(Localization.INDONESIAN,"Keyboard tutorial","Tutorial papan ketik");
-        Localization.add(Localization.INDONESIAN,"Keyboard: SDF / JKL or SD / KL.","Papan ketik: SDF / JKL atau SD / KL.");
     }
     private static void part8() {
+        Localization.add(Localization.INDONESIAN,"Keyboard: SDF / JKL or SD / KL.","Papan ketik: SDF / JKL atau SD / KL.");
         Localization.add(Localization.INDONESIAN,"Keys now appear when play","Tombol muncul saat main.");
         Localization.add(Localization.INDONESIAN,"Kids Mode before your next run","Mode Anak sebelum permainan berikutnya");
         Localization.add(Localization.INDONESIAN,"LAND BONUS EVERY STAGE: ","BONUS WILAYAH TIAP TAHAP: ");
@@ -764,9 +765,9 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Match the squishy. Press its key.","Cocokkan gambar. Tekan tombolnya.");
         Localization.add(Localization.INDONESIAN,"Matching prompts nearest the","Petunjuk yang cocok paling dekat");
         Localization.add(Localization.INDONESIAN,"Meet Gummy Gator! Parry claws","Kenali Buaya Jeli! Tangkis cakar");
-        Localization.add(Localization.INDONESIAN,"Meet Rainbow Cat! Tap twice,","Kenali Kucing Pelangi! Ketuk dua kali,");
     }
     private static void part9() {
+        Localization.add(Localization.INDONESIAN,"Meet Rainbow Cat! Tap twice,","Kenali Kucing Pelangi! Ketuk dua kali,");
         Localization.add(Localization.INDONESIAN,"Meet Super Slime! His first","Kenali Slime Super! Petunjuk pertamanya");
         Localization.add(Localization.INDONESIAN,"Monochrome hides colors. A fresh","Monokrom menyembunyikan warna. Tantangan");
         Localization.add(Localization.INDONESIAN,"More flowers will bloom as you visit.","Lebih banyak bunga mekar saat kamu berkunjung.");
@@ -846,9 +847,9 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"ONE HALF WASHES HIS FAMILY CUPS.","SEPARUH MENCUCI CANGKIR KELUARGA.");
         Localization.add(Localization.INDONESIAN,"ONE HUG EACH WAS ALL IT TOOK.","SATU PELUKAN PER ORANG SUDAH CUKUP.");
         Localization.add(Localization.INDONESIAN,"ONE KEY, DOUBLE SPEED!","SATU TOMBOL, DUA KALI LEBIH CEPAT!");
-        Localization.add(Localization.INDONESIAN,"ONE MORE PLATE WOULD BE NICE.","SATU PIRING LAGI AKAN BAGUS.");
     }
     private static void part10() {
+        Localization.add(Localization.INDONESIAN,"ONE MORE PLATE WOULD BE NICE.","SATU PIRING LAGI AKAN BAGUS.");
         Localization.add(Localization.INDONESIAN,"ONE MORE SQUISH!","PECAHKAN SEKALI LAGI!");
         Localization.add(Localization.INDONESIAN,"ONE MORE TAP!","SATU KETUKAN LAGI!");
         Localization.add(Localization.INDONESIAN,"ONE OF THEIRS. NOBODY MINDS.","MILIK SATU ORANG. SEMUA SETUJU.");
@@ -921,16 +922,17 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Playing locally","Bermain secara lokal");
         Localization.add(Localization.INDONESIAN,"Playthrough log saved","Log permainan tersimpan");
         Localization.add(Localization.INDONESIAN,"Pocket Magician","Pesulap Saku");
+        Localization.add(Localization.INDONESIAN,"Power-ups wait while you learn","Kekuatan muncul setelah kamu");
         Localization.add(Localization.INDONESIAN,"Practise ","Latih ");
         Localization.add(Localization.INDONESIAN,"Preparing your save with Play Games.","Menyiapkan simpananmu dengan Play Games.");
         Localization.add(Localization.INDONESIAN,"Press both pals together to pop","Tekan kedua teman bersamaan untuk memecahkan");
         Localization.add(Localization.INDONESIAN,"Press the matching","Tekan tombol");
         Localization.add(Localization.INDONESIAN,"Privacy policy","Kebijakan Privasi");
         Localization.add(Localization.INDONESIAN,"Progress could not be saved. Check browser storage space and permissions.","Kemajuan gagal disimpan. Periksa ruang penyimpanan dan izin browser.");
-        Localization.add(Localization.INDONESIAN,"Progress save capacity reached","Kapasitas simpanan kemajuan tercapai");
-        Localization.add(Localization.INDONESIAN,"Progress save is full","Simpanan kemajuan penuh");
     }
     private static void part11() {
+        Localization.add(Localization.INDONESIAN,"Progress save capacity reached","Kapasitas simpanan kemajuan tercapai");
+        Localization.add(Localization.INDONESIAN,"Progress save is full","Simpanan kemajuan penuh");
         Localization.add(Localization.INDONESIAN,"Progress save is too large","Simpanan kemajuan terlalu besar");
         Localization.add(Localization.INDONESIAN,"Progress storage problem","Masalah penyimpanan kemajuan");
         Localization.add(Localization.INDONESIAN,"Progress unavailable","Kemajuan tidak tersedia");
@@ -990,7 +992,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Rainbow surf, noodle steering.","Berselancar pelangi, kemudi mi.");
         Localization.add(Localization.INDONESIAN,"Rainbow tide stole your floaties.","Pasang pelangi mencuri pelampungmu.");
         Localization.add(Localization.INDONESIAN,"Rainbow wave ordered takeout.","Ombak pelangi memesan makanan bungkus.");
-        Localization.add(Localization.INDONESIAN,"Rate your app","Beri nilai aplikasi");
+        Localization.add(Localization.INDONESIAN,"Rate the app","Beri nilai aplikasi");
         Localization.add(Localization.INDONESIAN,"Reach stage 10","Capai tahap 10");
         Localization.add(Localization.INDONESIAN,"Reach stage 20","Capai tahap 20");
         Localization.add(Localization.INDONESIAN,"Reach stage 30","Capai tahap 30");
@@ -1009,10 +1011,10 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Return to your original accounts to sync.","Kembali ke akun aslimu untuk sinkronisasi.");
         Localization.add(Localization.INDONESIAN,"Review prompt preview","Pratinjau permintaan ulasan");
         Localization.add(Localization.INDONESIAN,"Rice Field Hat","Caping Sawah");
-        Localization.add(Localization.INDONESIAN,"Rosy Outlook","Pandangan Merona");
-        Localization.add(Localization.INDONESIAN,"Run streams past twice as fast.","Pelangi mengalir dua kali lebih cepat.");
     }
     private static void part12() {
+        Localization.add(Localization.INDONESIAN,"Rosy Outlook","Pandangan Merona");
+        Localization.add(Localization.INDONESIAN,"Run streams past twice as fast.","Pelangi mengalir dua kali lebih cepat.");
         Localization.add(Localization.INDONESIAN,"SAFE","AMAN");
         Localization.add(Localization.INDONESIAN,"SAMPLE / ","CONTOH / ");
         Localization.add(Localization.INDONESIAN,"SAVE AND CELEBRATE","SIMPAN DAN RAYAKAN");
@@ -1091,10 +1093,10 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"SLIME BUD","SOBAT SLIME");
         Localization.add(Localization.INDONESIAN,"SLIME FIGHT","PERANG SLIME");
         Localization.add(Localization.INDONESIAN,"SLIME FIGHT!","PERANG SLIME!");
-        Localization.add(Localization.INDONESIAN,"SLIME HILLS","BUKIT SLIME");
-        Localization.add(Localization.INDONESIAN,"SLIMED!","LENGKET!");
     }
     private static void part13() {
+        Localization.add(Localization.INDONESIAN,"SLIME HILLS","BUKIT SLIME");
+        Localization.add(Localization.INDONESIAN,"SLIMED!","LENGKET!");
         Localization.add(Localization.INDONESIAN,"SLIPPERY DODGE +3","HINDARAN LICIN +3");
         Localization.add(Localization.INDONESIAN,"SMITTEN","TERPESONA");
         Localization.add(Localization.INDONESIAN,"SNEAKY SLIME","SLIME LICIK");
@@ -1173,10 +1175,10 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"SYNC PENDING","SINKRONISASI MENUNGGU");
         Localization.add(Localization.INDONESIAN,"SYSTEM LANGUAGE","BAHASA SISTEM");
         Localization.add(Localization.INDONESIAN,"Sailed away on a jellybean.","Berlayar di atas permen jeli.");
-        Localization.add(Localization.INDONESIAN,"Sample: ","Contoh: ");
-        Localization.add(Localization.INDONESIAN,"Samurai","Samurai");
     }
     private static void part14() {
+        Localization.add(Localization.INDONESIAN,"Sample: ","Contoh: ");
+        Localization.add(Localization.INDONESIAN,"Samurai","Samurai");
         Localization.add(Localization.INDONESIAN,"Scene ","Adegan ");
         Localization.add(Localization.INDONESIAN,"Scenery flows behind the key","Pemandangan mengalir di belakang");
         Localization.add(Localization.INDONESIAN,"Score reset could not be saved","Pengaturan ulang skor gagal disimpan");
@@ -1231,6 +1233,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Steamer scenery stays visible,","Pemandangan kukusan tetap terlihat,");
         Localization.add(Localization.INDONESIAN,"Store sharing and reviews are not available in this browser preview.","Berbagi toko dan ulasan tidak tersedia di pratinjau browser ini.");
         Localization.add(Localization.INDONESIAN,"Store.","Store.");
+        Localization.add(Localization.INDONESIAN,"Stuck on the first cube? Your","Bingung di kubus pertama? Teman");
         Localization.add(Localization.INDONESIAN,"Sunny Scout","Penjelajah Cerah");
         Localization.add(Localization.INDONESIAN,"Super Slime","SLIME SUPER");
         Localization.add(Localization.INDONESIAN,"Super Slime makes ripples and","Slime Super membuat riak dan");
@@ -1246,6 +1249,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Swept away in full technicolor.","Tersapu dalam segala warna.");
         Localization.add(Localization.INDONESIAN,"Swept away, waving politely.","Terhanyut sambil melambai sopan.");
         Localization.add(Localization.INDONESIAN,"Swept off to cloud daycare.","Tersapu ke penitipan awan.");
+        Localization.add(Localization.INDONESIAN,"Swipe for more modes. Beat your first boss to unlock them!","Usap untuk melihat mode lain. Kalahkan bos pertamamu untuk membukanya!");
         Localization.add(Localization.INDONESIAN,"Swipe for more modes. Try Head to Head with a friend!","Usap untuk melihat mode lain. Coba Duel bersama teman!");
         Localization.add(Localization.INDONESIAN,"Swipe modes and tap a title or","Usap mode dan ketuk judul atau");
         Localization.add(Localization.INDONESIAN,"Swipe the Kids Mode slider;","Geser pengatur Mode Anak;");
@@ -1253,12 +1257,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Swipe up early to send it back!","Usap ke atas lebih awal untuk membalas!");
         Localization.add(Localization.INDONESIAN,"Swipe up from the glowing bar to push squishies back. Once per stage.","Usap ke atas dari bilah bercahaya untuk mendorong urutan gambar kembali. Sekali tiap tahap.");
         Localization.add(Localization.INDONESIAN,"Swiping back keeps your selected","Mengusap kembali menjaga teman");
+    }
+    private static void part15() {
         Localization.add(Localization.INDONESIAN,"TANGERINE DUCK","BEBEK JERUK KEPROK");
         Localization.add(Localization.INDONESIAN,"TAP A FRIEND","KETUK TEMAN");
         Localization.add(Localization.INDONESIAN,"TAP A KEY TO VISIT","KETUK TOMBOL UNTUK BERKUNJUNG");
         Localization.add(Localization.INDONESIAN,"TAP AGAIN TO EMPTY","KETUK LAGI UNTUK MENGOSONGKAN");
-    }
-    private static void part15() {
         Localization.add(Localization.INDONESIAN,"TAP AGAIN: START FRESH","KETUK LAGI: MULAI BARU");
         Localization.add(Localization.INDONESIAN,"TAP AN ENTRY.","KETUK SALAH SATU CATATAN.");
         Localization.add(Localization.INDONESIAN,"TAP AWAY!","TERUS KETUK!");
@@ -1335,12 +1339,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"THE JUICE CALLS IT A TIDAL WAVE.","SI JUS MENYEBUTNYA GELOMBANG PASANG.");
         Localization.add(Localization.INDONESIAN,"THE LAST STAR BEFORE MORNING","BINTANG TERAKHIR SEBELUM PAGI");
         Localization.add(Localization.INDONESIAN,"THE LAST SUNNY SPOT ON THE POND","TITIK CERAH TERAKHIR DI KOLAM");
+    }
+    private static void part16() {
         Localization.add(Localization.INDONESIAN,"THE LAUNDRY SINK, DON'T ASK","BAK CUCI, JANGAN TANYA");
         Localization.add(Localization.INDONESIAN,"THE LAVENDER LAKE AT BEDTIME","DANAU LAVENDER SAAT WAKTU TIDUR");
         Localization.add(Localization.INDONESIAN,"THE LILY-PAD PICNIC CLUB","KLUB PIKNIK DAUN TERATAI");
         Localization.add(Localization.INDONESIAN,"THE LITTLE DIPPER, LITERALLY","BIDUK KECIL, SUNGGUH KECIL");
-    }
-    private static void part16() {
         Localization.add(Localization.INDONESIAN,"THE LITTLEST ONE'S ALWAYS FLAT.","SI BUNGSU SELALU FALS.");
         Localization.add(Localization.INDONESIAN,"THE MARKET CRATE, THIRD FROM LEFT","PETI PASAR, KETIGA DARI KIRI");
         Localization.add(Localization.INDONESIAN,"THE MINTY BEND IN THE RIVER","TIKUNGAN SUNGAI BERAROMA MINT");
@@ -1417,12 +1421,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"TIME ATTACK / ","ADU WAKTU / ");
         Localization.add(Localization.INDONESIAN,"TIME SURVIVED","WAKTU BERTAHAN");
         Localization.add(Localization.INDONESIAN,"TIME!","WAKTU HABIS!");
+    }
+    private static void part17() {
         Localization.add(Localization.INDONESIAN,"TITLE SCREEN AND DURING A RUN","LAYAR JUDUL DAN SAAT BERMAIN");
         Localization.add(Localization.INDONESIAN,"TO COUNT THE STARS ON HIS BACK.","UNTUK MENGHITUNG BINTANG DI PUNGGUNGNYA.");
         Localization.add(Localization.INDONESIAN,"TO THE HIGH SHELF.","MENCAPAI RAK TINGGI.");
         Localization.add(Localization.INDONESIAN,"TOO EARLY!","TERLALU CEPAT!");
-    }
-    private static void part17() {
         Localization.add(Localization.INDONESIAN,"TOO LATE!","TERLAMBAT!");
         Localization.add(Localization.INDONESIAN,"TOSS","LEMPAR");
         Localization.add(Localization.INDONESIAN,"TOWER","MENARA");
@@ -1499,12 +1503,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"UNDER THE BLANKET FORT","DI BAWAH BENTENG SELIMUT");
         Localization.add(Localization.INDONESIAN,"UNDER THE DISCO LAMP, ALWAYS","SELALU DI BAWAH LAMPU DISKO");
         Localization.add(Localization.INDONESIAN,"UNDO","URUNGKAN");
+    }
+    private static void part18() {
         Localization.add(Localization.INDONESIAN,"UNREAL!","TAK MASUK AKAL!");
         Localization.add(Localization.INDONESIAN,"UNTIL HER COUSINS COME RUNNING.","SAMPAI SEPUPUNYA DATANG BERLARI.");
         Localization.add(Localization.INDONESIAN,"UPDATE","PERBARUI");
         Localization.add(Localization.INDONESIAN,"UPDATE AVAILABLE","PEMBARUAN TERSEDIA");
-    }
-    private static void part18() {
         Localization.add(Localization.INDONESIAN,"Unavailable keys now look","Tombol yang tak tersedia kini");
         Localization.add(Localization.INDONESIAN,"Unsupported progress save version","Versi simpanan kemajuan tidak didukung");
         Localization.add(Localization.INDONESIAN,"Use the same profile on your devices.","Gunakan profil yang sama di semua perangkat.");
@@ -1581,12 +1585,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"YOUR SQUISHY SIDEKICK","TEMAN KENYAL PENDAMPINGMU");
         Localization.add(Localization.INDONESIAN,"YUM!","ENAK!");
         Localization.add(Localization.INDONESIAN,"You earned a new accessory! Tap it to dress up your squishy.","Kamu mendapat aksesori baru! Ketuk untuk mendandani teman kenyalmu.");
+    }
+    private static void part19() {
         Localization.add(Localization.INDONESIAN,"You're on the leaderboard!","Kamu masuk papan peringkat!");
         Localization.add(Localization.INDONESIAN,"Your chosen flyer stays with","Penerbang pilihanmu tetap");
         Localization.add(Localization.INDONESIAN,"Your chosen title-screen friend","Teman pilihanmu di layar judul");
         Localization.add(Localization.INDONESIAN,"Your collected friends are safe.","Teman koleksimu tetap aman.");
-    }
-    private static void part19() {
         Localization.add(Localization.INDONESIAN,"Your companion shows you scores","Pendampingmu mengenalkan skor");
         Localization.add(Localization.INDONESIAN,"Your companion teaches one","Pendampingmu mengajarkan satu");
         Localization.add(Localization.INDONESIAN,"Your confirmed global rank after a new best score","Peringkat global terkonfirmasi setelah skor terbaik baru");
@@ -1663,12 +1667,12 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"colorful flashes and rings, then","kilatan dan lingkaran warna-warni, lalu");
         Localization.add(Localization.INDONESIAN,"colorful reactions.","reaksi warna-warni.");
         Localization.add(Localization.INDONESIAN,"companion catch this speedy new","pendampingmu menangkap teman baru");
+    }
+    private static void part20() {
         Localization.add(Localization.INDONESIAN,"could not finish after all 20","yang tak bisa selesai setelah semua 20");
         Localization.add(Localization.INDONESIAN,"damage lands.","sampai serangan mengenainya.");
         Localization.add(Localization.INDONESIAN,"damage line take priority; no","garis bahaya didahulukan; jika tak ada");
         Localization.add(Localization.INDONESIAN,"dance and a playful sound. Find","ceria, dan suara jenaka. Temukan");
-    }
-    private static void part20() {
         Localization.add(Localization.INDONESIAN,"deck. Smoother swamp grass on","barisan tombol. Rumput rawa lebih mulus di");
         Localization.add(Localization.INDONESIAN,"demos, a few new tricks!","kecil, beberapa trik baru!");
         Localization.add(Localization.INDONESIAN,"display case after your second","lemari koleksi setelah mendapat");
@@ -1716,6 +1720,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"independently, with separate","secara terpisah, dengan kontrol");
         Localization.add(Localization.INDONESIAN,"intercept them! They appear 35%","mencegatnya! Mereka muncul 35%");
         Localization.add(Localization.INDONESIAN,"is ready. Glowing prompts make","siap. Petunjuk bercahaya membuat");
+        Localization.add(Localization.INDONESIAN,"it apart.","membelah.");
         Localization.add(Localization.INDONESIAN,"it.","menguasainya.");
         Localization.add(Localization.INDONESIAN,"its damage reaction before the","reaksi saat terkena serangan sebelum");
         Localization.add(Localization.INDONESIAN,"joins every part of your run,","menemani setiap bagian permainan,");
@@ -1744,13 +1749,13 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"minigames. Browse updates with","tahap. Jelajahi pembaruan dengan");
         Localization.add(Localization.INDONESIAN,"minutes for a special friend.","menit untuk teman istimewa.");
         Localization.add(Localization.INDONESIAN,"most six presses, and bonus","maksimal enam ketukan, dan tantangan");
+    }
+    private static void part21() {
         Localization.add(Localization.INDONESIAN,"movement help you find your","lebih lembut membantumu");
         Localization.add(Localization.INDONESIAN,"much grabbing time. The window","waktu untuk dipegang. Waktunya");
         Localization.add(Localization.INDONESIAN,"music. All-boss runs show the","baru. Permainan Semua Bos menunjukkan");
         Localization.add(Localization.INDONESIAN,"names with translated subtitles.","dengan terjemahan di bawahnya.");
         Localization.add(Localization.INDONESIAN,"nearest enemy.","musuh terdekat.");
-    }
-    private static void part21() {
         Localization.add(Localization.INDONESIAN,"new players; locks explain your","pemain baru; gembok menjelaskan");
         Localization.add(Localization.INDONESIAN,"next goal.","tujuan berikutnya.");
         Localization.add(Localization.INDONESIAN,"next scene.","adegan berikutnya.");
@@ -1821,18 +1826,20 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"squishy","teman kenyal");
         Localization.add(Localization.INDONESIAN,"squishy earn."," teman kenyal kedua.");
         Localization.add(Localization.INDONESIAN,"squishy in place.","kenyal pilihanmu tetap di tempat.");
+        Localization.add(Localization.INDONESIAN,"squishy shows you how to stretch","kenyalmu memberi contoh cara");
         Localization.add(Localization.INDONESIAN,"stage of each land. Tap for 100","tahap setiap wilayah. Ketuk untuk 100");
         Localization.add(Localization.INDONESIAN,"stage.","tahap.");
         Localization.add(Localization.INDONESIAN,"stars were collected.","bintang diambil.");
         Localization.add(Localization.INDONESIAN,"starting another instance.","membuka sesi baru.");
+    }
+    private static void part22() {
         Localization.add(Localization.INDONESIAN,"starts, leaving more room to","Kini lebih leluasa saat");
         Localization.add(Localization.INDONESIAN,"stats.","pertarungan.");
+        Localization.add(Localization.INDONESIAN,"stay simple.","lebih mudah.");
         Localization.add(Localization.INDONESIAN,"stay visible after a miss, so","tetap terlihat setelah salah ketuk,");
         Localization.add(Localization.INDONESIAN,"stays selected."," tetap terpilih.");
         Localization.add(Localization.INDONESIAN,"still in 0.1.36.","masih ada di 0.1.36.");
         Localization.add(Localization.INDONESIAN,"stops.","perhentian.");
-    }
-    private static void part22() {
         Localization.add(Localization.INDONESIAN,"strawberry","stroberi");
         Localization.add(Localization.INDONESIAN,"summaries. Reset scores in","yang lebih kaya. Atur ulang skor di");
         Localization.add(Localization.INDONESIAN,"sunbeams. Little critters","matahari hangat. Hewan kecil");
@@ -1841,6 +1848,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"takes off.","terbang pergi.");
         Localization.add(Localization.INDONESIAN,"ten and your latest run. Open a","besar dan permainan terakhir. Buka satu");
         Localization.add(Localization.INDONESIAN,"the end of each shuffle clearer.","akhir setiap pengacakan lebih jelas.");
+        Localization.add(Localization.INDONESIAN,"the keys, so your first matches","kenal tombol, jadi awalnya");
         Localization.add(Localization.INDONESIAN,"the pair. A little teamwork for","pasangannya. Sedikit kerja sama untuk");
         Localization.add(Localization.INDONESIAN,"the path.","mengikuti jalur.");
         Localization.add(Localization.INDONESIAN,"the screen you are using, so","layar yang sedang dipakai, sehingga");

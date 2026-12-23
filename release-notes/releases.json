@@ -1,15 +1,28 @@
 {
   "releases": [
     {
-      "version": "0.1.46",
+      "version": "0.1.47",
       "changes": [
         {
-          "icon": "duel",
-          "title": "Head to Head",
+          "icon": "misc",
+          "title": "Little improvements",
           "autoReset": false,
-          "where": "On the title screen",
-          "why": "Face a friend across one phone or play the CPU. Race for points, sling slime or tug a bao! Try Little Hands for two big keys and hints."
-        },
+          "improvements": [
+            {
+              "where": "In your first stages",
+              "why": "Power-ups wait while you learn the keys, so your first matches stay simple."
+            },
+            {
+              "where": "Facing Dark Divide",
+              "why": "Stuck on the first cube? Your squishy shows you how to stretch it apart."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.1.46",
+      "changes": [
         {
           "icon": "misc",
           "title": "Little improvements",

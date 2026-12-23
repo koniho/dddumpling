@@ -25,6 +25,7 @@ final class TestPower extends Check {
                 Math.abs(c.powerTimer - 12f) < 1e-4f);
         check("none at the start", c.power == null);
         check("no mode at the start", !c.powerActive() && c.mode == -1);
+        c.stage=2; // Stage one deliberately has no random pickups.
 
         // It appears on its own eventually, and crosses horizontally.
         int frames = 0;
@@ -350,6 +351,7 @@ final class TestPower extends Check {
         full.collected = Collect.MASK;
         GameCore c = new GameCore(full, 4243L);
         c.startGame();
+        c.stage=2;
         int[] seen = new int[Power.COUNT];
         int last = -1;
         for (int i = 0; i < 60 * 900; i++) {
@@ -379,6 +381,7 @@ final class TestPower extends Check {
         // And with an empty case, TEAM SQUISH must never be offered — it has nobody to field.
         GameCore e = new GameCore(new Mem(), 4245L);
         e.startGame();
+        e.stage=2;
         boolean offered = false;
         for (int i = 0; i < 60 * 900; i++) {
             e.enemies.clear();

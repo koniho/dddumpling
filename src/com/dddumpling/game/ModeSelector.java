@@ -4,6 +4,8 @@ package com.dddumpling.game;
 final class ModeSelector extends Draw {
     static final int ADVENTURE=0, SURVIVAL=1, TIME_ATTACK=2, HEAD_TO_HEAD=3;
     static final String[] NAMES={"ADVENTURE","SURVIVAL","BOSS TIME ATTACK","HEAD TO HEAD"};
+    /** Head to Head stays last so public builds can leave it out of every mode list. */
+    static final int COUNT=BuildFlags.DEVELOPER?NAMES.length:HEAD_TO_HEAD;
     static final float CHANGE=.32f;
     private static final int SCENE=8;
     static final float SWIPE_DISTANCE=.18f, SWIPE_RETURN=.22f;
@@ -17,7 +19,7 @@ final class ModeSelector extends Draw {
     private float downX,downY;
     private boolean moved,dragged;
 
-    static boolean implemented(int mode) { return mode>=ADVENTURE && mode<NAMES.length; }
+    static boolean implemented(int mode) { return mode>=ADVENTURE && mode<COUNT; }
     static boolean unlocked(GameCore c,int mode) {
         return mode==ADVENTURE || mode==HEAD_TO_HEAD || mode==SURVIVAL && bossUnlocked(c,Boss.SLIME)
                 || mode==TIME_ATTACK && anyBoss(c);
@@ -38,7 +40,7 @@ final class ModeSelector extends Draw {
     boolean adventure() { return selected==ADVENTURE; }
     boolean headToHead() { return selected==HEAD_TO_HEAD; }
     void restore(int mode) {
-        selected=previous=mode>=0 && mode<NAMES.length?mode:ADVENTURE;
+        selected=previous=mode>=0 && mode<COUNT?mode:ADVENTURE;
         transition=1;adventureFade=adventure()?1:0;
         swipeOffset=returnTime=transitionFrom=0;
     }
@@ -53,7 +55,7 @@ final class ModeSelector extends Draw {
     static float y(GameCore c,Layout L) { return Starter.hideCase(c)?TitleStart.y(L):y(L); }
     float titleTop(Layout L) {
         boolean peeking=swipeOffset!=0;
-        int next=peeking?(selected+(swipeOffset<0?1:-1)+NAMES.length)%NAMES.length:selected;
+        int next=peeking?(selected+(swipeOffset<0?1:-1)+COUNT)%COUNT:selected;
         int from=peeking?selected:previous;
         float t=peeking?Math.abs(swipeOffset):transitionFrom+(1-transitionFrom)*panelTravel(transition);
         float boss=(from==TIME_ATTACK?1f-t:0)+(next==TIME_ATTACK?t:0);
@@ -70,7 +72,7 @@ final class ModeSelector extends Draw {
         return 0;
     }
     void select(GameCore c,int next,int direction) {
-        if(!visible(c) || c.landTravelFrom>=0 || next<0 || next>=NAMES.length || next==selected)return;
+        if(!visible(c) || c.landTravelFrom>=0 || next<0 || next>=COUNT || next==selected)return;
         change(c,next,direction);
     }
     private void change(GameCore c,int next,int direction) {
@@ -148,7 +150,7 @@ final class ModeSelector extends Draw {
                         && Math.abs(dx)>Math.abs(dy)*1.25f && c.landTravelFrom<0) {
                     int direction=dx<0?1:-1;
                     float from=Math.abs(swipeOffset);
-                    change(c,(selected+direction+NAMES.length)%NAMES.length,direction);
+                    change(c,(selected+direction+COUNT)%COUNT,direction);
                     transitionFrom=from;moved=true;
                 }
             }
@@ -159,7 +161,7 @@ final class ModeSelector extends Draw {
             if(tap && target!=0) {
                 if(target==4 || target==6)c.timeAttack.choose(c,target==4?-1:1);
                 else if(target==2 || target==5 || target==TimeAttack.SCENE || target==SCENE)start(c);
-                else {int direction=target==1?-1:1;select(c,(selected+direction+NAMES.length)%NAMES.length,direction);}
+                else {int direction=target==1?-1:1;select(c,(selected+direction+COUNT)%COUNT,direction);}
             }
         }
         return true;
@@ -207,7 +209,7 @@ final class ModeSelector extends Draw {
         if(!visible(c))return;
         boolean peeking=swipeOffset!=0;
         int slideDirection=peeking?(swipeOffset<0?1:-1):direction;
-        int arriving=peeking?(selected+slideDirection+NAMES.length)%NAMES.length:selected;
+        int arriving=peeking?(selected+slideDirection+COUNT)%COUNT:selected;
         int departing=peeking?selected:previous;
         float s=L.unit,y=y(c,L),t=peeking?Math.abs(swipeOffset):transitionFrom+(1-transitionFrom)*panelTravel(transition);
         float bump=1f+.09f*(float)Math.sin(Math.PI*confirmation);

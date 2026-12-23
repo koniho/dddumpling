@@ -169,6 +169,7 @@
   "Tap both matching keys together to split the pair!": "同じ絵柄のボタンを二つ同時にタップして、ペアを分けよう！",
   "Tap your high score to see your runs.": "ハイスコアをタップすると、プレイ記録が見られるよ。",
   "Tap a run to see its score and details.": "記録をタップして、スコアやくわしい内容を見よう。",
+  "Swipe for more modes. Beat your first boss to unlock them!": "スワイプするとほかのモードも見られるよ。最初のボスを倒して解放しよう！",
   "Swipe for more modes. Try Head to Head with a friend!": "スワイプするとほかのモードも見られるよ。友だちと対面バトルで遊んでみよう！",
   "Tap matching keys to stop his rushing stars.": "同じボタンをタップして、突進する星を止めよう。",
   "Tap Rainbow Cat twice, then trace the shape to catch him in a net. As the cat takes damage, the shape changes!": "にじいろネコを二回タップしてから形をなぞると、あみでつかまえられるよ。ダメージを与えると形が変わるよ！",
@@ -1609,7 +1610,7 @@
   "Try store flow": "ストアの動作を試す",
   "Share DDDUMPLING": "DDDUMPLINGを共有",
   "Share App": "アプリを共有",
-  "Rate your app": "アプリを評価",
+  "Rate the app": "アプリを評価",
   "Playthrough log saved": "プレイログを保存しました",
   "Could not export the log. The local copy is still available.": "ログを書き出せませんでした。端末のコピーは残っています。",
   "The store could not be opened. Please try again later.": "ストアを開けませんでした。しばらくしてからもう一度お試しください。",
@@ -1805,5 +1806,12 @@
   "BEFORE YOU PLAY": "プレイの前に",
   "Keys now appear when play": "ボタンはゲームが始まってから",
   "starts, leaving more room to": "出るので、遊び方を選ぶ画面が",
-  "pick a game.": "すっきりしたよ。"
+  "pick a game.": "すっきりしたよ。",
+  "IN YOUR FIRST STAGES": "最初のステージで",
+  "Power-ups wait while you learn": "ボタンに慣れるまでパワーアップは",
+  "the keys, so your first matches": "お休み。最初はシンプルに",
+  "stay simple.": "遊べるよ。",
+  "Stuck on the first cube? Your": "最初のキューブで困ったら、相棒が",
+  "squishy shows you how to stretch": "広げて分ける方法を教えて",
+  "it apart.": "くれるよ。"
 }

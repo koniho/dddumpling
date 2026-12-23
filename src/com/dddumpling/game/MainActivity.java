@@ -183,7 +183,7 @@ public class MainActivity extends Activity implements GameCore.Store {
         } else intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url));
         try { startActivityForResult(intent,APP_ACTION_REQUEST); }
         catch(android.content.ActivityNotFoundException | SecurityException unavailable) {
-            new android.app.AlertDialog.Builder(this).setTitle(action==PlayerSettings.SHARE?Localization.text("Share App"):Localization.text("Rate your app"))
+            new android.app.AlertDialog.Builder(this).setTitle(action==PlayerSettings.SHARE?Localization.text("Share App"):Localization.text("Rate the app"))
                     .setMessage(action==PlayerSettings.SHARE?PlayerSettings.invitation(url):url)
                     .setPositiveButton(Localization.text("OK"),null)
                     .setOnDismissListener(dialog -> game.core().preferences.externalFinished(game.core())).show();

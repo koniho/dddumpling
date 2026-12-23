@@ -90,7 +90,7 @@ final class PlayerSettings extends Draw {
         kids = (bits & (1 << 16)) != 0;
         mode=(bits>>>17)&3;
         skin=Skins.valid((bits>>>19)&15);
-        if(mode>=ModeSelector.NAMES.length)mode=ModeSelector.ADVENTURE;
+        if(mode>=ModeSelector.COUNT)mode=ModeSelector.ADVENTURE;
         kidsToggleAt=-10f;
     }
     void save(GameCore c) {
@@ -267,7 +267,7 @@ final class PlayerSettings extends Draw {
                 Trinket.draw(p,Collect.STAR_FIRST,sx,sy,radius,c.clock,true,1f);
             }
         }
-        String label=Localization.text(share?"Share App":"Rate your app");
+        String label=Localization.text(share?"Share App":"Rate the app");
         p.literalText(label,x,y+s*1.65f,Localization.fit(label,type(s*.47f),right-l-s),INK,Painter.CENTER,true);
     }
 

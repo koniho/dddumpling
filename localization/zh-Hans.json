@@ -169,6 +169,7 @@
   "Tap both matching keys together to split the pair!": "同时点击两个对应的按键，就能拆开这对伙伴！",
   "Tap your high score to see your runs.": "点击最高分，查看游玩记录。",
   "Tap a run to see its score and details.": "点击一条记录，查看分数和详情。",
+  "Swipe for more modes. Beat your first boss to unlock them!": "滑动查看更多模式。击败第一位首领即可解锁！",
   "Swipe for more modes. Try Head to Head with a friend!": "滑动查看更多模式。和朋友试试面对面对战吧！",
   "Tap matching keys to stop his rushing stars.": "点击对应的按键，挡住他冲过来的星星。",
   "Tap Rainbow Cat twice, then trace the shape to catch him in a net. As the cat takes damage, the shape changes!": "点击彩虹猫两次，再沿形状描画，用网兜抓住他。猫咪受伤后，形状也会改变！",
@@ -1609,7 +1610,7 @@
   "Try store flow": "尝试商店流程",
   "Share DDDUMPLING": "分享 DDDUMPLING",
   "Share App": "分享应用",
-  "Rate your app": "评价应用",
+  "Rate the app": "评价应用",
   "Playthrough log saved": "游玩日志已保存",
   "Could not export the log. The local copy is still available.": "无法导出日志。本地副本仍然可用。",
   "The store could not be opened. Please try again later.": "无法打开商店，请稍后重试。",
@@ -1805,5 +1806,12 @@
   "BEFORE YOU PLAY": "开始游戏前",
   "Keys now appear when play": "现在游戏开始后才显示按键，",
   "starts, leaving more room to": "让你有更多空间",
-  "pick a game.": "选择玩法。"
+  "pick a game.": "选择玩法。",
+  "IN YOUR FIRST STAGES": "最初几关",
+  "Power-ups wait while you learn": "熟悉按键之前，",
+  "the keys, so your first matches": "强化道具会先等一等，",
+  "stay simple.": "让你轻松上手。",
+  "Stuck on the first cube? Your": "卡在第一个方块了？",
+  "squishy shows you how to stretch": "你的软萌伙伴会教你",
+  "it apart.": "怎样把它拉开。"
 }
