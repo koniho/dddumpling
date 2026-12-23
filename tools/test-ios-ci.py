@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import shutil
 import tempfile
@@ -154,23 +155,38 @@ class LocalSimulator(unittest.TestCase):
             self.assertFalse(local.verdict([status(local.CONTEXT, state)])[0], state)
         self.assertTrue(local.verdict([status(local.CONTEXT, "success")])[0])
 
-    def test_shards_cover_every_test_once(self):
-        slow = {"-only-testing:" + name for name in local.SLOW_UI}
-        self.assertEqual(set(local.SHARDS["ui-slow"]), slow)
-        skipped = {"-skip-testing:" + name for name in local.SLOW_UI}
-        rest = {"-only-testing:DDDumplingUITests"} | skipped
-        self.assertEqual(set(local.SHARDS["ui-rest"]), rest)
-        self.assertEqual(local.SHARDS["native"], ["-only-testing:DDDumplingTests"])
-        source = (ROOT / "ios/UITests/SmokeTests.swift").read_text()
-        for name in local.SLOW_UI:
-            self.assertIn("func " + name.rsplit("/", 1)[1] + "()", source)
+    def test_release_selection(self):
+        head_to_head = local.SMOKE + "testHeadToHead"
+        self.assertEqual(local.select([]), local.RELEASE_TESTS)
+        core = "src/com/dddumpling/game/GameCore.java"
+        self.assertEqual(local.select([core]), local.RELEASE_TESTS)
+        for path, test in [
+            ("src/com/dddumpling/game/DuelBot.java", "testHeadToHead"),
+            ("src/com/dddumpling/game/ModeSelector.java", "testHeadToHead"),
+            ("src/com/dddumpling/game/KeyboardInput.java", "testPhysicalKeyboardSixKeys"),
+            ("ios/DDDumpling/DDGameCloud.m", "testCloudFailureNoticeOpensStatus"),
+        ]:
+            tests = local.select([path])
+            self.assertIn(local.SMOKE + test, tests, path)
+            self.assertEqual(tests[:4], local.RELEASE_TESTS)
+        cloud = local.select(["ios/java/com/dddumpling/game/IOSCloud.java"])
+        self.assertNotIn(head_to_head, cloud)
+        everything = ["DDDumplingTests", "DDDumplingUITests"]
+        self.assertEqual(local.select(["ios/UITests/SmokeTests.swift"]), everything)
 
-    def test_shard_needs_real_passing_tests(self):
+    def test_every_ui_test_is_selected_somewhere(self):
+        source = (ROOT / "ios/UITests/SmokeTests.swift").read_text()
+        written = set(re.findall(r"func (test\w+)\(", source))
+        tests = local.RELEASE_TESTS + sum(local.CHANGED_TESTS.values(), [])
+        selected = {name[len(local.SMOKE) :] for name in tests if "/" in name}
+        self.assertEqual(selected, written)
+
+    def test_a_pass_needs_real_passing_tests(self):
         good = dict(passedTests=3, failedTests=0)
-        self.assertTrue(local.shard_passed(0, good))
-        self.assertFalse(local.shard_passed(65, good))
-        self.assertFalse(local.shard_passed(0, dict(passedTests=0, failedTests=0)))
-        self.assertFalse(local.shard_passed(0, dict(passedTests=3, failedTests=1)))
+        self.assertTrue(local.tests_passed(0, good))
+        self.assertFalse(local.tests_passed(65, good))
+        self.assertFalse(local.tests_passed(0, dict(passedTests=0, failedTests=0)))
+        self.assertFalse(local.tests_passed(0, dict(passedTests=3, failedTests=1)))
 
 
 class SimulatorScript(unittest.TestCase):

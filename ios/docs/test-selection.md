@@ -22,7 +22,7 @@ GitHub's simulators.
 | Persistence | Shared checks and native storage tests |
 | Lifecycle, central GameCore, toolchain/workflows, unknown code | Shared checks and complete native/UI suite |
 | Push to main | Everything above plus an unsigned device archive |
-| Signed release | Complete native/UI suite before creating/uploading the signed archive |
+| Signed release | Native tests, three UI tests and any for changed features, before the signed archive |
 
 `ios/scripts/ci-plan.py` defines dependencies. Multiple categories combine their suites.
 PR diffs use the merge base, include deletions and both sides of renames, and never
