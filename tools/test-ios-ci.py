@@ -24,6 +24,7 @@ ci = module('ci-plan')
 cache = module('translate-cache')
 runtime = module('runtime-cache')
 toolchain = module('check-toolchain')
+local = module('local-simulator')
 
 
 class Toolchain(unittest.TestCase):
@@ -122,6 +123,56 @@ class Selection(unittest.TestCase):
             self.assertEqual(json.loads(result)['tests'], sorted(ci.SUITES['audio']))
 
 
+class LocalSimulator(unittest.TestCase):
+    def test_deferral_only_removes_booted_tests(self):
+        full = ci.plan([], full=True)
+        deferred = ci.defer_simulator_tests(full)
+        self.assertEqual(deferred["tests"], [])
+        for job in ("shared", "simulator", "archive"):
+            self.assertEqual(deferred[job], full[job], job)
+        self.assertIn("deferred", deferred["reasons"][-1])
+        docs = ci.plan(["README.md"])
+        self.assertEqual(ci.defer_simulator_tests(docs), docs)
+
+    def test_only_automatic_workflow_runs_defer(self):
+        lines = (ROOT / ".github/workflows/ios.yml").read_text().splitlines()
+        for event, defers in [
+            ("pull_request)", True),
+            ("push)", True),
+            ("workflow_dispatch)", False),
+        ]:
+            (line,) = [line for line in lines if line.strip().startswith(event)]
+            self.assertEqual("--defer-simulator-tests" in line, defers, event)
+
+    def test_verdict_needs_a_success_for_this_context(self):
+        def status(context, state):
+            return dict(context=context, state=state, description="77 passed")
+
+        self.assertFalse(local.verdict([])[0])
+        self.assertFalse(local.verdict([status("other", "success")])[0])
+        for state in ("failure", "error", "pending"):
+            self.assertFalse(local.verdict([status(local.CONTEXT, state)])[0], state)
+        self.assertTrue(local.verdict([status(local.CONTEXT, "success")])[0])
+
+    def test_shards_cover_every_test_once(self):
+        slow = {"-only-testing:" + name for name in local.SLOW_UI}
+        self.assertEqual(set(local.SHARDS["ui-slow"]), slow)
+        skipped = {"-skip-testing:" + name for name in local.SLOW_UI}
+        rest = {"-only-testing:DDDumplingUITests"} | skipped
+        self.assertEqual(set(local.SHARDS["ui-rest"]), rest)
+        self.assertEqual(local.SHARDS["native"], ["-only-testing:DDDumplingTests"])
+        source = (ROOT / "ios/UITests/SmokeTests.swift").read_text()
+        for name in local.SLOW_UI:
+            self.assertIn("func " + name.rsplit("/", 1)[1] + "()", source)
+
+    def test_shard_needs_real_passing_tests(self):
+        good = dict(passedTests=3, failedTests=0)
+        self.assertTrue(local.shard_passed(0, good))
+        self.assertFalse(local.shard_passed(65, good))
+        self.assertFalse(local.shard_passed(0, dict(passedTests=0, failedTests=0)))
+        self.assertFalse(local.shard_passed(0, dict(passedTests=3, failedTests=1)))
+
+
 class SimulatorScript(unittest.TestCase):
     def test_compile_only_focused_and_full_execution(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -147,6 +198,17 @@ class SimulatorScript(unittest.TestCase):
             self.assertTrue(any('build' in call and 'generic/platform=iOS Simulator' in call
                                 and 'ONLY_ACTIVE_ARCH=YES' in call
                                 and any(arg.startswith('ARCHS=') for arg in call) for call in calls))
+            log.write_text("")
+            subprocess.run(
+                command + ["--build-tests"],
+                env=env,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            calls = [json.loads(line) for line in log.read_text().splitlines()]
+            self.assertFalse(any(Path(call[0]).name == "xcrun" for call in calls))
+            self.assertEqual(sum("build-for-testing" in call for call in calls), 1)
+            self.assertFalse(any("test-without-building" in call for call in calls))
             log.write_text('')
             (build / 'simulator-id').write_text('test-device')
             env['IOS_TEST_TARGETS'] = '["DDDumplingTests/DDAudioTests"]'

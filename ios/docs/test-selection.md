@@ -7,6 +7,11 @@ are changed automatically by this implementation.
 
 ## What runs
 
+**Temporary, since December 2026:** automatic runs compile the simulator app but skip the simulator
+tests listed below, because GitHub's `xcode-27` simulators are unusable. Run
+`ios/scripts/local-simulator.py` on a Mac instead; see [iOS CI](ci.md). Manual runs still use
+GitHub's simulators.
+
 | Change | PR checks beyond release configuration |
 | --- | --- |
 | Documentation/store copy | Selection/cache contract tests only; no macOS runner |

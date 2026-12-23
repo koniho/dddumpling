@@ -4,10 +4,10 @@ source "$(dirname "$0")/env.sh"
 case "${DDDUMPLING_GAME_CENTER:-}" in ''|0|1) ;; *) echo 'DDDUMPLING_GAME_CENTER must be 0 or 1' >&2; exit 2 ;; esac
 mode="${1:---full}"
 case "$mode" in
-  --full|--selected|--build-only) [ "$#" -eq 0 ] || shift ;;
+  --full|--selected|--build-only|--build-tests) [ "$#" -eq 0 ] || shift ;;
   *) mode=--full ;; # Retain callers passing xcodebuild flags directly.
 esac
-if [ "$mode" != --build-only ] && [ ! -f "$IOS_ROOT/build/simulator-id" ]; then
+if [[ "$mode" != --build-* ]] && [ ! -f "$IOS_ROOT/build/simulator-id" ]; then
     bash "$IOS_ROOT/scripts/boot-simulator.sh"
 fi
 # Test artifacts are not distributed; reuse their identity across repeat translations/runs.
@@ -20,9 +20,11 @@ args=(-project "$IOS_ROOT/DDDumpling.xcodeproj" -scheme DDDumpling -configuratio
 if [ -n "${DDDUMPLING_GAME_CENTER:-}" ]; then
     args+=("DDDUMPLING_GAME_CENTER=$DDDUMPLING_GAME_CENTER")
 fi
-if [ "$mode" = --build-only ]; then
+if [[ "$mode" = --build-* ]]; then
+    action=build
+    [ "$mode" = --build-only ] || action=build-for-testing
     xcodebuild "${args[@]}" -destination 'generic/platform=iOS Simulator' \
-        "ARCHS=$(uname -m)" ONLY_ACTIVE_ARCH=YES build "$@"
+        "ARCHS=$(uname -m)" ONLY_ACTIVE_ARCH=YES "$action" "$@"
     echo "Simulator compile: $((SECONDS-started)) seconds"
     exit
 fi
