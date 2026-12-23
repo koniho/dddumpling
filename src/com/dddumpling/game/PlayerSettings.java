@@ -267,7 +267,7 @@ final class PlayerSettings extends Draw {
                 Trinket.draw(p,Collect.STAR_FIRST,sx,sy,radius,c.clock,true,1f);
             }
         }
-        String label=Localization.text(share?"Share App":"Rate your app");
+        String label=Localization.text(share?"Share App":"Rate the app");
         p.literalText(label,x,y+s*1.65f,Localization.fit(label,type(s*.47f),right-l-s),INK,Painter.CENTER,true);
     }
 

@@ -990,7 +990,7 @@ final class JapaneseCatalog {
         Localization.add(Localization.JAPANESE,"Rainbow surf, noodle steering.","虹の波乗り、めんみたいなハンドル。");
         Localization.add(Localization.JAPANESE,"Rainbow tide stole your floaties.","虹の潮に浮き輪を取られちゃった。");
         Localization.add(Localization.JAPANESE,"Rainbow wave ordered takeout.","虹の波がテイクアウトを注文。");
-        Localization.add(Localization.JAPANESE,"Rate your app","アプリを評価");
+        Localization.add(Localization.JAPANESE,"Rate the app","アプリを評価");
         Localization.add(Localization.JAPANESE,"Reach stage 10","ステージ10に到達");
         Localization.add(Localization.JAPANESE,"Reach stage 20","ステージ20に到達");
         Localization.add(Localization.JAPANESE,"Reach stage 30","ステージ30に到達");

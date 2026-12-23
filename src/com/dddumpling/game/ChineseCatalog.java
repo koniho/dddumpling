@@ -990,7 +990,7 @@ final class ChineseCatalog {
         Localization.add(Localization.CHINESE,"Rainbow surf, noodle steering.","彩虹冲浪，面条掌舵。");
         Localization.add(Localization.CHINESE,"Rainbow tide stole your floaties.","彩虹潮水偷走了你的游泳圈。");
         Localization.add(Localization.CHINESE,"Rainbow wave ordered takeout.","彩虹浪花点了份外卖。");
-        Localization.add(Localization.CHINESE,"Rate your app","评价应用");
+        Localization.add(Localization.CHINESE,"Rate the app","评价应用");
         Localization.add(Localization.CHINESE,"Reach stage 10","到达第10关");
         Localization.add(Localization.CHINESE,"Reach stage 20","到达第20关");
         Localization.add(Localization.CHINESE,"Reach stage 30","到达第30关");

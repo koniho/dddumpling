@@ -615,7 +615,7 @@ final class TestSettings extends Check {
         c.progress.timeAttackBossWon(Boss.SLIME);byte[] progress=c.progress.snapshot();
         PlayerSettings.open(c);c.preferences.panelEntrance=1;
         NamePainter p=new NamePainter(Skins.DEFAULT);PlayerSettings.draw(p,c,L);
-        check("embedded player settings omit links",!p.labels.contains("Share App") && !p.labels.contains("Rate your app") && !p.labels.contains("PRIVACY POLICY"));
+        check("embedded player settings omit links",!p.labels.contains("Share App") && !p.labels.contains("Rate the app") && !p.labels.contains("PRIVACY POLICY"));
         check("embedded player settings retain audio and skins",p.labels.contains("MUSIC") && p.labels.contains("SKINS"));
         for(int action:new int[]{PlayerSettings.SHARE,PlayerSettings.RATE,PlayerSettings.PRIVACY,PlayerSettings.CLOUD,PlayerSettings.ACHIEVEMENTS}) {
             boolean external=SettingsInput.action(c,L,1000+action);

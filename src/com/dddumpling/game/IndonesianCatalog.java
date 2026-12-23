@@ -990,7 +990,7 @@ final class IndonesianCatalog {
         Localization.add(Localization.INDONESIAN,"Rainbow surf, noodle steering.","Berselancar pelangi, kemudi mi.");
         Localization.add(Localization.INDONESIAN,"Rainbow tide stole your floaties.","Pasang pelangi mencuri pelampungmu.");
         Localization.add(Localization.INDONESIAN,"Rainbow wave ordered takeout.","Ombak pelangi memesan makanan bungkus.");
-        Localization.add(Localization.INDONESIAN,"Rate your app","Beri nilai aplikasi");
+        Localization.add(Localization.INDONESIAN,"Rate the app","Beri nilai aplikasi");
         Localization.add(Localization.INDONESIAN,"Reach stage 10","Capai tahap 10");
         Localization.add(Localization.INDONESIAN,"Reach stage 20","Capai tahap 20");
         Localization.add(Localization.INDONESIAN,"Reach stage 30","Capai tahap 30");

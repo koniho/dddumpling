@@ -256,6 +256,47 @@ final class TestOnboarding extends Check {
         c.update(Starter.EXIT,L);
         check("launch handoff neither repeats nor stops unrelated speech",ear.explanations==2 && ear.hushes==hushes+1);
     }
+    private static void divideStretchHint(Layout L) {
+        group("first vulnerable Divide stretch lesson");
+        GameCore c=TestBoss.enterBoss(L,Boss.SPLITTER,269);
+        c.update(.1f,L);
+        check("Divide timer waits for vulnerability",c.onboarding.divideStretchHintAge==0);
+        c.boss.pieceHits[0]=Boss.DIVIDE_HITS;
+        for(int i=0;i<49;i++) {c.boss.clearBolts();c.update(.1f,L);}
+        check("Divide allows five seconds to discover stretching",!c.onboarding.briefing
+                && c.onboarding.divideStretchHintAge>4.8f);
+        float timer=c.onboarding.divideStretchHintAge;
+        c.settingsOpen=true;c.update(10,L);c.settingsOpen=false;
+        Pause.open(c);c.update(10,L);Pause.resume(c);
+        check("menus and pause do not spend stretch discovery time",c.onboarding.divideStretchHintAge==timer);
+        c.boss.clearBolts();c.update(.11f,L);
+        check("five vulnerable seconds open existing stretch tutorial",c.onboarding.briefing
+                && c.onboarding.speech==TutorialSpeech.PINCH && c.onboarding.bossGuide);
+        float age=c.boss.age;c.update(1,L);
+        check("stretch explanation freezes the vulnerable fight",c.boss.age==age);
+        acknowledge(c,L);
+        for(int i=0;i<60;i++) {c.boss.clearBolts();c.update(.1f,L);}
+        check("acknowledged stretch explanation does not repeat",!c.onboarding.briefing);
+        c.onboarding.reset(c);c.boss.pieceHits[0]=Boss.DIVIDE_HITS;
+        c.update(.2f,L);c.boss.pieceHits[0]=0;c.update(.1f,L);
+        check("lost vulnerability clears discovery timer",c.onboarding.divideStretchHintAge==0);
+        c.boss.pieceHits[0]=Boss.DIVIDE_HITS;c.update(.2f,L);
+        c.toTitle();check("leaving fight clears discovery timer",c.onboarding.divideStretchHintAge==0);
+        c=TestBoss.enterBoss(L,Boss.SPLITTER,270);c.boss.pieceHits[0]=Boss.DIVIDE_HITS;
+        check("player can discover the stretch before help",c.boss.beginPinch(100f)
+                && c.pinchBoss(100f*Boss.DIVIDE_SCALE+1f,L));
+        GameCore loaded=new GameCore(c.store,271);
+        check("successful stretch permanently learns the tutorial",loaded.onboarding.learned(TutorialSpeech.PINCH));
+        loaded.startGame();loaded.boss.begin(Boss.SPLITTER,5,loaded.rnd);loaded.boss.intro=0;
+        loaded.boss.pieceHits[0]=Boss.DIVIDE_HITS;
+        for(int i=0;i<60;i++) {loaded.boss.clearBolts();loaded.update(.1f,L);}
+        check("learned stretch does not auto-prompt on later fights",!loaded.onboarding.briefing
+                && loaded.onboarding.divideStretchHintAge==0);
+        loaded.onboarding.reset(loaded);loaded.onboarding.speech=TutorialSpeech.PINCH;
+        loaded.onboarding.bossGuide=true;loaded.onboarding.skip(loaded);
+        check("skipping stretch persists",new GameCore(loaded.store,272).onboarding.learned(TutorialSpeech.PINCH));
+    }
+
     private static void divideDamageHint(Layout L) {
         GameCore c=TestBoss.enterBoss(L,Boss.SPLITTER,267);c.onboarding.savedPowers&=~(1<<22);
         c.tapKey(5,L);c.update(DT,L);
@@ -283,8 +324,32 @@ final class TestOnboarding extends Check {
         check("tutorial reset restores Divide strategy",!loaded.onboarding.learned(TutorialSpeech.DIVIDE_TAPS)
                 && (loaded.onboarding.savedPowers&Onboarding.DIVIDE_PENDING)==0);
     }
+    private static void basicLessonPickups(Layout L) {
+        group("basic lesson pickup suppression");
+        GameCore c=new GameCore(new Mem(),114);c.startGame();
+        c.spawnTimer=9999;c.stageGap=0;c.powerTimer=0;
+        c.update(DT,L);
+        check("stage one never offers a random pickup even with tutorials learned",c.power==null && c.powerTimer==0);
+        c.stage=2;c.update(DT,L);
+        check("learned players receive pickups after stage one",c.power!=null);
+        c.power=null;c.onboarding.reset(c);c.powerTimer=0;
+        c.update(DT,L);
+        check("reset basic lessons suppress pickups on a later opening stage",c.power==null && c.powerTimer==0);
+        c.onboarding.learn(c,TutorialSpeech.MATCH);c.update(DT,L);
+        check("learning one key still leaves sequence practice free of pickups",c.power==null && c.powerTimer==0);
+        c.onboarding.learn(c,TutorialSpeech.WORD);c.update(DT,L);
+        check("finishing basic lessons restores normal pickups",c.power!=null);
+        c.power=null;c.onboarding.reset(c);c.powerTimer=0;
+        c.onboarding.speech=TutorialSpeech.MATCH;c.onboarding.skip(c);c.update(DT,L);
+        check("skipping basic lessons restores pickups after stage one",c.power!=null);
+        c.power=null;c.onboarding.reset(c);c.stage=6;c.powerTimer=0;c.update(DT,L);
+        check("unseen opening lessons do not suppress later-stage pickups",c.power!=null);
+    }
+
     static void all(Layout L) {
+        basicLessonPickups(L);
         divideDamageHint(L);
+        divideStretchHint(L);
         titleKeyHint(L);
         starter(L);
         starterPreview(L);

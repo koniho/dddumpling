@@ -61,7 +61,7 @@ final class DuelHand {
     float wordY(DuelBoard b) {return b.h*(.452f+.14f*progress());}
     float shotTime() {return count==2?2.2f:count==6?1.25f:1.6f;}
     float laneProgress() {return Math.max(0,1-incoming/shotTime());}
-    float slimeTime() {return count==2?2.5f:4f;}
+    float slimeTime() {return count==2?1.5f:2f;}
     boolean charged() {return cooldown<=0 && !firing;}
 
     void clearSplat() {

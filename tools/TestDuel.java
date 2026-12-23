@@ -202,6 +202,17 @@ final class TestDuel extends Check {
         tap(c,L,side,b.splatX(),b.splatY());
     }
     private static void splats(Layout L) {
+        for(int level:new int[]{STANDARD,LITTLE,SPICY}) {
+            GameCore game=play(L);
+            DuelHand hand=game.duel.hand[0];
+            hand.level=level;hand.reset(60,game.duel.board,false);
+            hand.incoming=DT;game.update(DT,L);
+            float duration=level==LITTLE?1.5f:2f;
+            advance(game,L,duration-.05f);
+            boolean coated=hand.slimed>0;
+            advance(game,L,.1f);
+            check("slime wears off after "+duration+" seconds on "+LEVELS[level],coated && hand.slimed==0);
+        }
         for(float start:new float[]{0,.3f}) {
             GameCore game=play(L);
             DuelHand near=game.duel.hand[0],far=game.duel.hand[1];

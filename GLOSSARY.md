@@ -528,7 +528,7 @@ Tap the charged **Splat** on the left to throw slime. Swipe up there to block an
 incoming glob, or tap with Little Hands. An early block returns it once for free.
 The first Splat charges in four seconds and later ones take eleven. Each opposing
 pull shaves time off your wait. Getting **slimed** halves your pulls but doubles
-your recharge speed for four seconds (2.5 with Little Hands). Keep playing as the
+your recharge speed for two seconds (1.5 with Little Hands). Keep playing as the
 slime drips off your keys.
 
 A scoring tie at the bell starts a six-second tap race with the slime cleared.
@@ -864,6 +864,9 @@ dumpling. It explains the actual course, then resumes its normal ready sequence 
 There is no separate practice round or restart after learning to steer: stars, sounds and rewards
 belong to that real attempt. The companion returns to its flyer position when reading ends;
 the first star caught after steering learns the step, and a completed course pays out only once.
+Random power-up pickups do not appear during stage one. On stages two through four,
+they also wait until the basic matching and sequence lessons are completed or skipped;
+Reset Tutorials restores this protection. The pickup countdown pauses while suppressed.
 A first-pickup lesson pauses once a glowing powerup is fully onscreen and demonstrates tapping
 the icon directly, not a matching key. Acknowledgement resumes play with a pointing hand;
 successful collection permanently learns this step, independently of the granted power.
@@ -899,6 +902,10 @@ wrong keys or hidden faces, and the red-area goal. Its red-area drag is a separa
 step: pause and explain it when the red patch appears, not during initial help. Matching visible faces makes Super Slime vulnerable; dragging the
 red area to either side damages it. Successful dragging permanently skips this step; skipping the Slime tutorial set
 also dismisses it.
+Dark Divide automatically offers its stretch explanation after its first unsplit cube
+has remained vulnerable for five seconds of active play. Pauses, settings, and other
+lessons do not spend this time. The explanation appears once per run until
+stretching is learned or skipped; Reset Tutorials makes it eligible again.
 `Onboarding` owns lesson state and `TutorialSpeech` owns bubbles and demonstrations.
 **Skip** dismisses only the active tutorial set across restarts: each minigame, each boss,
 collection/story guidance, the scores/modes tour, or the current standalone lesson. Skipping
