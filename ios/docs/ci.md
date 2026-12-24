@@ -81,7 +81,7 @@ PRs without adding a corresponding always-running status job.
 
 Use an activated Apple Developer membership and register the production bundle ID
 `com.dddumpling.game.ios`. Create its App Store Connect app record before uploading.
-The existing `Gemfile`/`Gemfile.lock` pin fastlane 2.239.0 and Bundler 4.0.16 for both
+The existing `Gemfile`/`Gemfile.lock` pin fastlane 2.240.0 and Bundler 4.0.16 for both
 Android and iOS; CI selects Ruby 3.3.
 
 On a trusted Mac, initialize **match** with an App Store distribution certificate,

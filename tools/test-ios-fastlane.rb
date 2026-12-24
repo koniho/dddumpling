@@ -172,4 +172,15 @@ assert_supported_options(Fastlane::Actions::UploadToTestflightAction, %i[api_key
 assert_supported_options(Fastlane::Actions::UploadToTestflightAction, upload_options.keys)
 assert_supported_options(Fastlane::Actions::UploadToTestflightAction, external_options.keys)
 
+# Xcode 27.2's altool can print an ERROR line about a missing resume file and still upload the build.
+def altool_upload_passes?(output, status)
+  command = "printf '%s\\n' #{output.map(&:shellescape).join(' ')}; exit #{status}"
+  FastlaneCore::AltoolTransporterExecutor.new.execute(command, false)
+end
+
+resume_error = "ERROR: [ContentDelivery.Uploader] Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn't exist."
+assert(altool_upload_passes?([resume_error, "UPLOAD SUCCEEDED with no errors"], 0), "a stray altool ERROR line does not fail a successful upload")
+assert(!altool_upload_passes?([resume_error], 0), "an altool ERROR without a confirmed upload still fails")
+assert(!altool_upload_passes?(["ERROR: Validation failed", "UPLOAD FAILED with 1 error"], 1), "a rejected upload still fails")
+
 puts "iOS Fastlane configuration checks passed"
