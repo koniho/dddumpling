@@ -17,12 +17,12 @@ test('saved language wins and runtime switching restores original copy',()=>{
  assert.equal(env('en-US','2').document.documentElement.lang,'zh-Hans');
 });
 test('Chinese script takes precedence over region',()=>{
- assert.equal(env('zh-TW-u-nu-hanidec',null).document.documentElement.lang,'en');
- assert.equal(env('zh-Hant-CN',null).document.documentElement.lang,'en');assert.equal(env('zh-Hans-HK',null).document.documentElement.lang,'zh-Hans');
+ assert.equal(env('zh-TW-u-nu-hanidec',null).document.documentElement.lang,'zh-Hant');
+ assert.equal(env('zh-Hant-CN',null).document.documentElement.lang,'zh-Hant');assert.equal(env('zh-Hans-HK',null).document.documentElement.lang,'zh-Hans');
 });
 
 test('Japanese and Indonesian honor system preferences, saved choices and live switching',()=>{
- for(const [tag,choice,locale] of [['ja-JP','3','ja'],['id-ID','4','id'],['in-ID','4','id']]){
+ for(const [tag,choice,locale] of [['ja-JP','3','ja'],['id-ID','4','id'],['in-ID','4','id'],['zh-TW','5','zh-Hant'],['zh-HK','5','zh-Hant']]){
   const e=env(tag,null);assert.equal(e.document.documentElement.lang,locale);
   assert.notEqual(e.nodes[0].nodeValue,'Warming up the squishies…');
   assert.equal(env('en-US',choice).document.documentElement.lang,locale);

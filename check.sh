@@ -50,6 +50,7 @@ PURE="src/com/dddumpling/game/Localization.java
 src/com/dddumpling/game/ChineseCatalog.java
 src/com/dddumpling/game/JapaneseCatalog.java
 src/com/dddumpling/game/IndonesianCatalog.java
+src/com/dddumpling/game/TraditionalChineseCatalog.java
 src/com/dddumpling/game/AchievementRewards.java
 src/com/dddumpling/game/PlaythroughLog.java
 src/com/dddumpling/game/TraceGesture.java

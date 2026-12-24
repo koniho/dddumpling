@@ -7,6 +7,7 @@
     for(const tag of tags.split(',')){
       const value=tag.trim().replaceAll('_','-'),base=value.split('-')[0].toLowerCase();
       if(simplified(value))return 'zh-Hans';
+      if(base==='zh')return 'zh-Hant';
       if(base==='ja')return 'ja';
       if(base==='id'||base==='in')return 'id';
       if(base==='en')return 'en';
@@ -14,7 +15,7 @@
     return 'en';
   }
   let locale=resolve((navigator.languages||[navigator.language||'en']).join(','));
-  try {const choice=Number(localStorage.getItem('dddumpling.web.v1.Language'));if(Number.isInteger(choice)&&choice>0&&choice<5)locale=['','en','zh-Hans','ja','id'][choice];}catch{}
+  try {const choice=Number(localStorage.getItem('dddumpling.web.v1.Language'));if(Number.isInteger(choice)&&choice>0&&choice<6)locale=['','en','zh-Hans','ja','id','zh-Hant'][choice];}catch{}
   const text=value=>catalogues[locale]?.[value]??value;
   function refresh(root=document.body) {
     const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);

@@ -2,7 +2,8 @@
 """Generate the shared, offline locale catalogues. Run with --check in verification."""
 import argparse,json,pathlib,re
 root=pathlib.Path(__file__).resolve().parents[1]
-LOCALES=(('zh-Hans','ChineseCatalog','CHINESE'),('ja','JapaneseCatalog','JAPANESE'),('id','IndonesianCatalog','INDONESIAN'))
+LOCALES=(('zh-Hans','ChineseCatalog','CHINESE'),('ja','JapaneseCatalog','JAPANESE'),('id','IndonesianCatalog','INDONESIAN'),
+         ('zh-Hant','TraditionalChineseCatalog','TRADITIONAL'))
 def read_catalogue(tag):
     return json.loads((root/('localization/'+tag+'.json')).read_text())
 def generate(tag,classname,locale):
