@@ -2143,7 +2143,7 @@ final class GameCore {
         state = PLAY;
         kidsRun = preferences.kids;
         steamer.kids = kidsRun;
-        stars.difficultyCap = kidsRun ? StarPath.KIDS_DIFFICULTY : StarPath.MAX_DIFFICULTY;
+        stars.kids = kidsRun;
         runFullRoster = !kidsRun && fullRoster;
         runDifficultyTier=difficultyTier;
         leaderboards.begin(this);
@@ -3350,7 +3350,6 @@ final class GameCore {
             boolean priorSlimeOpening=boss.slimeOpening();
             float beforeDeath = boss.beaten ? boss.leaveProgress() * Boss.LEAVE : -1f;
             boolean beforeSupernova = boss.kind == Boss.SPLITTER && boss.beaten && !DivideDeath.bursting(boss);
-            if(boss.kind==Boss.RAINBOW_CAT)boss.cat.kids=kidsRun;
             if(boss.kind==Boss.ALLIGATOR)boss.alligator.target(this,L);
             int bossHits = boss.update(dt, L, rnd);
             waterRipples.caveCurrent.update(this,L);
@@ -3801,7 +3800,7 @@ final class GameCore {
         // Every fifth stage is a boss instead of a wave. Started here rather than on the first frame
         // of play so its arrival card runs over the stage breather it already had.
         int bk = Boss.kindFor(stage);
-        if (bk >= 0) boss.begin(bk, stage, rnd, playRosterFull());
+        if (bk >= 0) boss.begin(bk, stage, rnd, playRosterFull(), kidsRun, bossRetry.losses(stage));
         else boss.leave();
         bossRetry.checkpoint(this);
         if (sound != null && hadBoss != (bk >= 0)) sound.bossMusic(bk >= 0);

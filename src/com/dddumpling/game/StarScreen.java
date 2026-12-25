@@ -159,6 +159,7 @@ final class StarScreen extends Draw {
             return;
         }
 
+        if (q.kids && (q.ready() || q.flying())) kidsGuide(p, q, L, c.clock, fade);
         float lean = q.lessonLean(c.clock);
         float x = q.flyerX(L) + lean * L.w, y = q.flyerY(L);
         if (q.ready()) {
@@ -198,6 +199,24 @@ final class StarScreen extends Draw {
         } else if (q.reporting()) {
             p.text(q.won ? "ALL STARS!" : count + " STARS", L.w / 2f, L.h * 0.38f,
                     type(s * 1.15f), fadeBy(q.won ? GOLD : INK, fade), Painter.CENTER, true);
+        }
+    }
+
+    /** Kids Mode: rings the next star and walks beads from the flyer over to it. */
+    private static void kidsGuide(Painter p, StarPath q, Layout L, float clock, float fade) {
+        int next = q.nextStar();
+        if (next < 0) return;
+        float x = q.starX(next, L), y = q.starY(next, L), s = L.unit;
+        if (y < L.playTop) return;
+        float beat = .5f + .5f * (float) Math.sin(clock * 5f);
+        float ring = StarPath.starOuter(L) * (1.35f + .22f * beat);
+        p.strokeCircle(x, y, ring, fadeBy(Glyph.withAlpha(0xFFFFFFFF, 235), fade), s * .20f);
+        p.strokeCircle(x, y, ring + s * .28f, fadeBy(Glyph.withAlpha(GOLD, 170), fade), s * .14f);
+        float fromX = q.flyerX(L), fromY = q.flyerY(L);
+        for (int i = 0; i < 4; i++) {
+            float t = (i + clock * 1.3f % 1f) / 4f;
+            p.fillCircle(fromX + (x - fromX) * t, fromY + (y - fromY) * t, s * (.16f + .10f * t),
+                    fadeBy(Glyph.withAlpha(0xFFFFFFFF, (int) (70 + 160 * t)), fade));
         }
     }
 

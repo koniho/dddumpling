@@ -40,7 +40,7 @@ final class RainbowCat {
     boolean circling;
     boolean placed,kids,escaping;
     void reset() {
-        tauntMesh=null;shotWind=shotReach=shotRecovery=0;
+        kids=false;tauntMesh=null;shotWind=shotReach=shotRecovery=0;
         rocket.reset();flurryNotes=0;java.util.Arrays.fill(flurrySlots,-1);
         phase=CHASE;pointer=-1;taps=trailCount=captures=cue=windowHits=0;promptKey=leftKey=rightKey=-1;damageFloor=keyFlash=0;hitColor=0;fullRoster=false;placed=escaping=escapeSequence=flurryFromLeft=doubleFlurry=false;flurryCount=0;turn=1;
         java.util.Arrays.fill(hitConeLife,0);nextHitCone=0;
@@ -49,7 +49,14 @@ final class RainbowCat {
         traceLost=lostStart=lostTravel=traceBeat=traceProgress=voiceLeft=0;traceHaptic=0;nextMeow=1;
         traceClock=traceX=traceY=shapeBurst=escapeLeft=escapeX=escapeY=escapeAge=0;burstShape=burstWork=null;
     }
-    private void endStroke() {pointer=-1;circling=false;circleSweep=0;gesture.clear();}
+    private void endStroke() {
+        pointer=-1;circling=false;circleSweep=0;
+        // A lifted finger keeps the traced part in Kids Mode.
+        if(kids)gesture.active=false;else gesture.clear();
+    }
+    private int bands() {return kids?KidsBoss.CAT_BANDS:TraceGesture.SHAPE_COUNT;}
+    private int hitsPerBand(Boss b) {return kids?KidsBoss.catHits(b.assist):HITS_PER_BAND;}
+    private int maxShots() {return kids?1:3;}
     void release() {endStroke();traceLost=traceBeat=traceProgress=0;traceHaptic=0;}
     int takeTraceHaptic() {int h=traceHaptic;traceHaptic=0;return h;}
     private void loseTrace(GameCore c,float start,float travel) {
@@ -123,7 +130,7 @@ final class RainbowCat {
             wind=.13f;
             for(int slot:flurrySlots)if(slot>=0 && b.blive[slot] && b.bt[slot]<0)
                 until=Math.min(until,-b.bt[slot]*PROJECTILE_TIME-dt);
-        } else if(b.boltCount()<3 && !(phase==DASH && taps==2))until=launchLeft-dt;
+        } else if(b.boltCount()<maxShots() && !(phase==DASH && taps==2))until=launchLeft-dt;
         if(until>=0 && until<wind) {
             float u=1-until/wind;
             // Tuck first, then spring forward; the star leaves at full extension.
@@ -162,7 +169,7 @@ final class RainbowCat {
             if(distance>bestDistance) {targetX=tx;targetY=ty;bestDistance=distance;}
             if(distance>=minimum) {targetX=tx;targetY=ty;break;}
         }
-        float speed=L.w*(kids?.82f:1.2f)*(.75f+rnd.nextFloat()*.80f);
+        float speed=L.w*(kids?KidsBoss.CAT_SPEED:1.2f)*(.75f+rnd.nextFloat()*.80f);
         float duration=dash?DASH_TIME*(.82f+rnd.nextFloat()*.30f)
                 :Math.max(.26f+rnd.nextFloat()*.16f,distance(x,y,targetX,targetY)/speed);
         routeTo(targetX,targetY,duration,rnd);
@@ -214,17 +221,17 @@ final class RainbowCat {
         float remaining=phase==CIRCLE?0:dt;
         while(remaining>0) {
             if(routeDuration==0 || routeTime>=routeDuration) {
-                if(phase==DASH && taps==2) {if(reactionReady()) {phase=CIRCLE;captures=damagePhase(b);traceClock=0;gesture.setShape(TraceGesture.shape(captures),starShape());}vx=vy=0;break;}
+                if(phase==DASH && taps==2) {if(reactionReady()) {phase=CIRCLE;captures=damagePhase(b);traceClock=0;gesture.setShape(TraceGesture.shape(captures),starShape());gesture.forgiving=kids;}vx=vy=0;break;}
                 phase=CHASE;chooseRoute(L,rnd,false);
             }
             float step=Math.min(remaining,routeDuration-routeTime);
             advance(step);remaining-=step;
         }
         pose(0);
-        if(phase==DASH && taps==2)return 0;
+        if(phase==DASH && taps==2 || kids && phase==CIRCLE)return 0;
         launchLeft-=dt;
         if(launchLeft<=0) {
-            if(b.boltCount()<3) {int slot=b.tailBolt(rnd,shotX(),shotY());if(slot>=0) {b.bfast[slot]=true;firePose();}}
+            if(b.boltCount()<maxShots()) {int slot=b.tailBolt(rnd,shotX(),shotY());if(slot>=0) {b.bfast[slot]=true;firePose();}}
             launchLeft=attackInterval();
         }
         return 0;
@@ -233,30 +240,31 @@ final class RainbowCat {
         flurryNotes=0;java.util.Arrays.fill(flurrySlots,-1);
         boolean fromLeft=rnd.nextBoolean();int keys=Roster.count(b.rosterFull);
         // The window floor identifies the phase even after its final hit changes the health band.
-        doubleFlurry=damageFloor<=b.hpMax/TraceGesture.SHAPE_COUNT+.0001f;
+        doubleFlurry=!kids && damageFloor<=b.hpMax/TraceGesture.SHAPE_COUNT+.0001f;
         int repeats=doubleFlurry?2:1;
-        flurryFromLeft=fromLeft;flurryCount=keys*repeats;
+        flurryFromLeft=fromLeft;flurryCount=kids?KidsBoss.CAT_FLURRY:keys*repeats;
         // Keep close pairs, with a little breathing room when switching keys.
         float lead=(ESCAPE_TIME+SWEEP_SETUP+SWEEP_LEAD)/PROJECTILE_TIME;
         for(int i=0;i<flurryCount;i++) {
-            int key=i/repeats,slot=b.tailBolt(rnd,x,y+r*.45f);
+            int key=kids?i*(keys-1):i/repeats,slot=b.tailBolt(rnd,x,y+r*.45f);
             flurrySlots[i]=slot;
             if(slot>=0) {b.bglyph[slot]=Roster.at(b.rosterFull,fromLeft?key:keys-1-key);b.bfast[slot]=true;b.bt[slot]=-lead-flurryDelay(i)/PROJECTILE_TIME;}
         }
         cue=2;
     }
-    float attackInterval() {return kids?2.3f:1.6f;}
+    float attackInterval() {return kids?KidsBoss.CAT_ATTACK:1.6f;}
     static float trailFade(float progress) {return clamp((1-progress)*4,0,1);}
-    float promptTime() {return (fullRoster?6f:4.8f)*(kids?1.4f:1);}
+    float promptTime() {return (fullRoster?6f:4.8f)*(kids?KidsBoss.CAT_PROMPT:1);}
     private void open(Boss b) {
         phase=OPEN;vx=vy=0;timer=promptTime();cue=1;flash=1;
-        captures=damagePhase(b);damageFloor=b.hpMax*(TraceGesture.SHAPE_COUNT-captures-1)/TraceGesture.SHAPE_COUNT;
+        captures=damagePhase(b);damageFloor=b.hpMax*(bands()-captures-1)/bands();
     }
     private void resume(Layout L,java.util.Random rnd) {
         netReturn=NET_RETURN;windUp=tapFlash=scared=scaredAge=0;release();taps=0;promptKey=leftKey=rightKey=-1;phase=DASH;chooseRoute(L,rnd,true);launchLeft=attackInterval();
     }
     static int damagePhase(Boss b) {
-        return Math.min(TraceGesture.SHAPE_COUNT,Math.max(0,(int)Math.floor((b.hpMax-b.hp)/b.hpMax*TraceGesture.SHAPE_COUNT+.0001f)));
+        int bands=b.cat.bands();
+        return Math.min(bands,Math.max(0,(int)Math.floor((b.hpMax-b.hp)/b.hpMax*bands+.0001f)));
     }
     private void choosePair(java.util.Random rnd) {
         int n=Roster.count(fullRoster),half=n/2;
@@ -274,7 +282,7 @@ final class RainbowCat {
         hitConeLife[cone]=HIT_CONE_TIME;hitConeKey[cone]=glyph;
         hitConeX[cone]=promptX(L,glyph);hitConeY[cone]=promptY();
         keyFlash=.22f;hitColor=Glyph.COLOR[glyph];flash=1;windowHits++;
-        float remaining=Math.max(0,b.hp-damageFloor),step=b.hpMax/TraceGesture.SHAPE_COUNT/HITS_PER_BAND;
+        float remaining=Math.max(0,b.hp-damageFloor),step=b.hpMax/bands()/hitsPerBand(b);
         float amount=remaining<=step+.0001f?remaining:step;
         int result=b.damage(amount);captures=damagePhase(b);
         if(b.beaten)rocket.begin(this,b);
@@ -290,7 +298,9 @@ final class RainbowCat {
     }
     float struggleX() {return ((float)Math.sin(clock*25)*.17f+(float)Math.sin(clock*39)*.05f)*r*caughtStrength();}
     float struggleY() {return (float)Math.sin(clock*31)*r*.075f*caughtStrength();}
-    float flurryDelay(int shot) {return shot*SWEEP_STEP+(doubleFlurry?(shot/2)*DOUBLE_PAIR_GAP:0);}
+    float flurryDelay(int shot) {
+        if(kids)return shot*KidsBoss.CAT_FLURRY_GAP;
+        return shot*SWEEP_STEP+(doubleFlurry?(shot/2)*DOUBLE_PAIR_GAP:0);}
     float sweepDuration() {return SWEEP_LEAD*2+flurryDelay(Math.max(0,flurryCount-1));}
     float angry() {
         if(!escapeSequence)return 0;
@@ -336,7 +346,7 @@ final class RainbowCat {
     }
     boolean hit(float px,float py) {
         // Expand both targets by 15% without enlarging the artwork or changing movement.
-        float touchRadius=r*1.15f;
+        float touchRadius=r*(kids?KidsBoss.CAT_TOUCH:1.15f);
         float dx=(px-x)/(touchRadius*1.28f),dy=(py-y)/(touchRadius*1.16f);
         return dx*dx+dy*dy<=1 || distance(px,py,head.centreX(),head.centreY())<touchRadius*.84f;
     }
@@ -360,7 +370,7 @@ final class RainbowCat {
     private void circlePoint(GameCore c,Layout L,float px,float py) {
         if(!circling)return;
         float start=gesture.start,travel=gesture.travel;
-        if(py<L.playTop || py>=L.deckTop) {loseTrace(c,start,travel);return;}
+        if(!kids && (py<L.playTop || py>=L.deckTop)) {loseTrace(c,start,travel);return;}
         boolean complete=gesture.move((px-circleX())/circleRadius(),(py-circleY())/circleRadius());
         if(!gesture.active) {loseTrace(c,start,travel);return;}
         circling=gesture.active;circleSweep=gesture.travel/gesture.length*Softbody.TAU;
@@ -385,13 +395,13 @@ final class RainbowCat {
         if(action==3){boolean owned=pointer>=0;release();return owned;}
         if(b.kind!=Boss.RAINBOW_CAT || !b.fighting() || c.state!=GameCore.PLAY || c.dying()
                 || c.paused || c.settingsOpen || c.onboarding.briefing) {release();return false;}
-        place(L);kids=c.kidsRun;
+        place(L);
         if(action==1 || action==6) {
             boolean owned=id==pointer;
             if(owned) {
                 if(phase==CIRCLE) {
                     circlePoint(c,L,px,py);
-                    if(phase==CIRCLE && circling)loseTrace(c,gesture.start,gesture.travel);
+                    if(phase==CIRCLE && circling && !kids)loseTrace(c,gesture.start,gesture.travel);
                 }
                 endStroke();
             }
@@ -408,7 +418,7 @@ final class RainbowCat {
             } else if(phase==CIRCLE) {
                 circling=gesture.begin((px-circleX())/circleRadius(),(py-circleY())/circleRadius());
                 if(circling) {traceLost=traceProgress=0;traceBeat=.09f;traceHaptic=1;}
-                else loseTrace(c,0,0);
+                else if(!kids)loseTrace(c,0,0);
                 if(circling && windUp<.01f) {netAimX=gesture.lastX;netAimY=gesture.lastY;}
                 circleSweep=0;catchX=x;catchY=y;
             }

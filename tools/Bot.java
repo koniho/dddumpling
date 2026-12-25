@@ -322,7 +322,7 @@ final class Bot {
             presses++;
             think = reaction;
             c.beginBossPinch(100f);
-            c.pinchBoss(100f * (Boss.DIVIDE_SCALE + 0.01f), L);
+            c.pinchBoss(100f * (c.boss.divideScale() + 0.01f), L);
             return;
         }
 

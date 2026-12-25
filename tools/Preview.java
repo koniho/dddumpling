@@ -3526,7 +3526,16 @@ final class Preview {
         shot(dir,"33h-kids-steamer-ready",kids,L,w,h,ss);
         kids.stars.wins=StarPath.MAX_DIFFICULTY;kids.starNext=true;Interlude.enterBonus(kids,L);
         step(kids,L,StarPath.READY+.3f);
-        shot(dir,"33i-kids-star-cap",kids,L,w,h,ss);
+        shot(dir,"33i-kids-star-guide",kids,L,w,h,ss);
+        for(int i=0;i<60*20 && kids.stars.waiting<.5f;i++) {
+            // Take the opening stars, then leave the next one for the course to wait at.
+            int next=kids.stars.nextStar();
+            if(next<3)kids.stars.x=kids.stars.starX(next,L);
+            else if(kids.stars.starY(next,L)<kids.stars.characterY(L))
+                kids.stars.x=L.w-kids.stars.starX(next,L);
+            step(kids,L,DT);
+        }
+        shot(dir,"33i-kids-star-waiting",kids,L,w,h,ss);
 
         // Settings panel, opened mid-game.
         GameCore c6 = new GameCore(store, 29L);
@@ -4083,6 +4092,13 @@ final class Preview {
             for (int i = 0; i < 24; i++) pulsePain.update(DT, L);
             shot(dir, "76n-octopulse-pain-wave-" + frame, pulsePain, L, w, h, ss);
         }
+
+        GameCore kidsGrab = TestOctoThrow.kidsEncounter(L);
+        for (int i = 0; i < 360 && kidsGrab.boss.octoReach < 0; i++)
+            kidsGrab.boss.update(DT, L, kidsGrab.rnd);
+        kidsGrab.boss.press(kidsGrab.boss.octoTarget, kidsGrab.rnd, L);
+        for (int i = 0; i < 180; i++) kidsGrab.update(DT, L);
+        shot(dir, "76t-octopulse-kids-grab-window", kidsGrab, L, w, h, ss);
 
         GameCore throwing = TestOctoThrow.tear(L, 7);
         throwing.stageBanner = throwing.rosterSceneT = 0f;

@@ -8,14 +8,25 @@ final class StarPath {
     static final int COUNT = 20;
     static final int MAX_DIFFICULTY = 10;
     static final int MAX_COUNT = COUNT + MAX_DIFFICULTY;
-    static final int KIDS_DIFFICULTY = MAX_DIFFICULTY * 3 / 10;
+    /**
+     * Kids Mode flies its own course instead of a rung of the ladder: few stars, one gentle bend,
+     * a slow scroll, and no way to miss. The scroll waits at each star until it is taken, so
+     * there is no deadline and no restart. After {@link #KIDS_PATIENCE} idle seconds at a waiting
+     * star the flyer drifts over by itself.
+     */
+    static final int KIDS_COUNT = 10;
+    static final float KIDS_BENDS = .5f, KIDS_SWEEP = .30f, KIDS_PACE = .40f, KIDS_SCREENS = 3.2f,
+            KIDS_CATCH = 1.8f, KIDS_PATIENCE = 3f, KIDS_DRIFT = .22f;
     static final int WIN_STEP = 1;
     // Continue the same +0.6 bend rate per level through ten successful courses.
     /** Saved difficulty level; keeps the historical wins storage key. */
     int wins;
-    int difficultyCap = MAX_DIFFICULTY;
+    boolean kids;
+    /** Seconds a Kids course has been waiting at the next star without steering. */
+    float waiting;
+    private float dragX;
 
-    float bendRate() { return 1f + 0.6f * Math.max(0, Math.min(difficultyCap, wins)); }
+    float bendRate() { return kids ? KIDS_BENDS : 1f + 0.6f * Math.max(0, Math.min(MAX_DIFFICULTY, wins)); }
 
     void recordWin() { wins = Math.min(MAX_DIFFICULTY, Math.max(0, wins) + WIN_STEP); }
 
@@ -171,6 +182,8 @@ final class StarPath {
      * own. The soak bot found that, having no way to steer at all.
      */
     static float pickupR(Layout L) { return flyerR(L) + starOuter(L) * HEART; }
+    /** Half-width of the catch on this course. */
+    float catchR(Layout L) { return pickupR(L) * (kids ? KIDS_CATCH : 1f); }
 
     /**
      * How late, in seconds, a flyer may still be and take the checkpoint. The catch is an ellipse
@@ -198,7 +211,7 @@ final class StarPath {
      * level for the best part of a second anyway — still has a sensible shape.
      */
     float pickupY(Layout L) {
-        return Math.max(pickupR(L) * 0.5f, closingSpeed(L) * GRACE);
+        return Math.max(catchR(L) * 0.5f, closingSpeed(L) * GRACE);
     }
 
     /**
@@ -282,7 +295,7 @@ final class StarPath {
         // seeded harness the same way — the game shares one long-lived generator and would never
         // have shown it.
         float bends = bendRate();
-        courseCount = COUNT + Math.max(0, Math.min(difficultyCap, wins));
+        courseCount = kids ? KIDS_COUNT : COUNT + Math.max(0, Math.min(MAX_DIFFICULTY, wins));
         float period = SWEEP_TIME * (1f + 0.20f * rnd.nextFloat()) / bends;
         float dir = rnd.nextFloat() < 0.5f ? 1f : -1f;
         float ripplePhase = rnd.nextFloat() * TAU;
@@ -291,7 +304,7 @@ final class StarPath {
             // No sweep phase: every course leaves from the middle, which is where the flyer starts.
             // A random phase put the first star out at an edge and opened with a dash nobody could
             // have known was coming.
-            float at = 0.5f + dir * SWEEP * (float) Math.sin(TAU * t / period)
+            float at = 0.5f + dir * (kids ? KIDS_SWEEP : SWEEP) * (float) Math.sin(TAU * t / period)
                     + RIPPLE * (float) Math.sin(ripplePhase + TAU * t * bends / RIPPLE_TIME);
             if (at < EDGE) at = EDGE;
             if (at > 1f - EDGE) at = 1f - EDGE;
@@ -325,7 +338,7 @@ final class StarPath {
         courseCount = COUNT;
         collected = 0;
         who = -1;
-        timer = x = vx = 0f;
+        timer = x = vx = waiting = 0f;
         left = right = won = dragging = steered = false;
         winT = 0f;
         winStar = -1;
@@ -407,7 +420,7 @@ final class StarPath {
         who = entry;
         timer = READY + FLY + EXIT + REPORT;
         x = L.w * 0.5f;
-        vx = 0f;
+        vx = waiting = 0f;
         left = right = won = dragging = steered = false;
         launched = reported = false;
         winT = 0f;
@@ -494,12 +507,48 @@ final class StarPath {
     /** Places the flyer under a dragging finger while leaving the key steering available. */
     void dragTo(float targetX, Layout L) {
         if ((!ready() && !flying()) || winning()) return;
+        // A finger resting off the star must not hold back the idle help.
+        if (kids && waiting >= KIDS_PATIENCE && Math.abs(targetX - dragX) < L.w * .025f) return;
+        if (Math.abs(targetX - dragX) >= L.w * .025f) waiting = 0f;
+        dragX = targetX;
         if(Math.abs(targetX-x)>L.w*.025f)steered=true;
         float r = flyerR(L);
         x = Math.max(L.playLeft + r, Math.min(L.playRight - r, targetX));
         // Direct manipulation owns the position for this frame. Without clearing this, momentum
         // from a key pressed before the grab makes the flyer slide out from under the finger.
         vx = 0f;
+    }
+
+    /** The lowest star still to take, or -1. */
+    int nextStar() {
+        for (int i = 0; i < courseCount; i++) if ((collected & (1 << i)) == 0) return i;
+        return -1;
+    }
+
+    /** Whether a touch may steer: the flyer or slider normally, anywhere at all for Kids Mode. */
+    boolean grabs(float touchX, float touchY, Layout L) {
+        return (ready() || flying())
+                && (kids || onFlyer(touchX, touchY, L) || StarScreen.inSlider(L, touchX, touchY));
+    }
+
+    boolean onFlyer(float touchX, float touchY, Layout L) {
+        float dx = touchX - x, dy = touchY - characterY(L), grab = flyerR(L) * 1.45f;
+        return dx * dx + dy * dy <= grab * grab;
+    }
+
+    /** Kids Mode: holds the scroll while the next star is level, and helps an idle player over. */
+    private boolean waitForStar(float dt, Layout L) {
+        int next = nextStar();
+        if (!kids || !flying() || next < 0 || starY(next, L) < characterY(L)) {
+            waiting = 0f;
+            return false;
+        }
+        waiting += dt;
+        if (waiting >= KIDS_PATIENCE) {
+            float gap = starX(next, L) - x, step = L.w * KIDS_DRIFT * dt;
+            x += Math.max(-step, Math.min(step, gap));
+        }
+        return true;
     }
 
     private void clearBursts() {
@@ -527,7 +576,8 @@ final class StarPath {
         // a caller comparing predicates itself would be comparing them one frame late. Cleared by
         // the caller like {@link #grabbed}, and for the same reason.
         boolean wasReady = ready(), wasReporting = reporting();
-        timer -= dt;
+        // Slowing the course clock slows scroll, climb and launch together.
+        if (!waitForStar(dt, L)) timer -= kids && flying() ? dt * KIDS_PACE : dt;
         launched = wasReady && !ready();
         // Not on a won course: that ends on the tableau's fanfare, and the tally is the sound of
         // a number arriving without a prize behind it.
@@ -547,7 +597,7 @@ final class StarPath {
         if (x > L.playRight - r) { x = L.playRight - r; vx = Math.min(0, vx); }
 
         float cx = flyerX(L), cy = flyerY(L);
-        float rx = pickupR(L), ry = pickupY(L);
+        float rx = catchR(L), ry = pickupY(L);
         for (int i = 0; i < courseCount; i++) {
             if ((collected & (1 << i)) != 0) continue;
             float dx = (cx - starX(i, L)) / rx, dy = (cy - starY(i, L)) / ry;
@@ -628,7 +678,7 @@ final class StarPath {
     float starY(int i, Layout L) {
         float span = L.dangerY - L.playTop;
         float course = (i + 0.5f) / courseCount;
-        return L.dangerY - (course - traversalProgress()) * span * COURSE_SCREENS;
+        return L.dangerY - (course - traversalProgress()) * span * (kids ? KIDS_SCREENS : COURSE_SCREENS);
     }
 
     void finishAttempt() { left = right = false; }

@@ -968,8 +968,8 @@ final class BossScreen extends Draw {
             }
             float pipY = meterY + meterH + L.unit * 0.38f;
             float gap = L.unit * 0.46f;
-            float first = L.w * 0.5f - gap * (Boss.MUSHROOM_SHAKES - 1) * 0.5f;
-            for (int i = 0; i < Boss.MUSHROOM_SHAKES; i++) {
+            float first = L.w * 0.5f - gap * (b.mushroomShakesNeeded() - 1) * 0.5f;
+            for (int i = 0; i < b.mushroomShakesNeeded(); i++) {
                 float pipR = L.unit * (i < b.mushroomShakes ? 0.155f : 0.112f);
                 p.fillCircle(first + i * gap, pipY, pipR,
                         Glyph.withAlpha(i < b.mushroomShakes ? 0xFFFFFFFF : 0xFF76596D,
@@ -1050,7 +1050,7 @@ final class BossScreen extends Draw {
         }
         p.polyline(smile, ink, rx * 0.055f);
         if (!b.beaten && b.octoVulnerableArm >= 0) {
-            float urgency = Math.min(1f, b.octoDragTime / b.octoDragDuration());
+            float urgency = b.octoDragProgress();
             float wince = 0.5f + 0.5f * (float) Math.sin(
                     c.clock * (8f + urgency * 20f));
             // Squeezed brows, flushed cheeks and a trembling frown during the whole catch window.
@@ -1199,8 +1199,8 @@ final class BossScreen extends Draw {
                         && (b.octoSweep < 1f || b.octoCharge < 1f);
                 boolean vulnerable = !victory && !b.beaten && a == b.octoVulnerableArm;
                 boolean escaping = !victory && !b.beaten && a == b.octoEscapeArm && b.octoEscape > 0f;
-                float tug = vulnerable ? Math.min(1f, b.octoDragTime / b.octoDragDuration()) : 0f;
-                // The warning heartbeat accelerates continuously toward escape.
+                float tug = vulnerable ? b.octoDragProgress() : 0f;
+                // The warning heartbeat follows the current profile's escape deadline.
                 float pulse = 0.5f + 0.5f * (float) Math.sin(c.clock * (8f + 24f * tug));
                 int armCol = dying
                         ? Glyph.mix(col, death < 0.38f ? 0xFFFFFF8A : 0xFFFF6A86,
@@ -1373,7 +1373,7 @@ final class BossScreen extends Draw {
     }
 
     static boolean divideVulnerable(Boss b, int piece) {
-        return b.pieceCharge(piece) >= Boss.DIVIDE_HITS;
+        return b.pieceCharge(piece) >= b.divideHitsNeeded();
     }
 
     private static void drawDividePieces(Painter p, GameCore c, Layout L, Boss b, float fade) {
@@ -1445,7 +1445,7 @@ final class BossScreen extends Draw {
     /** Damage cracks the intact Divide inward; a full charge turns that crack into a pull seam. */
     private static void divideSkin(Painter p, GameCore c, Layout L, Boss b, int piece, Softbody body,
             float cx, float cy, float rx, float ry, int bodyCol, float fade) {
-        float charge = Math.min(1f, b.pieceCharge(piece) / (float) Boss.DIVIDE_HITS);
+        float charge = Math.min(1f, b.pieceCharge(piece) / (float) b.divideHitsNeeded());
         if (charge <= 0f) return;
         float pulse = 0.72f + 0.28f * (float) Math.sin(c.clock * (7f + 5f * charge));
         int seam = charge >= 1f ? GOLD : Glyph.mix(INK, GOLD, charge * 0.65f);
@@ -1534,10 +1534,10 @@ final class BossScreen extends Draw {
             for (int i = 0; i < b.pieceCount(); i++) {
                 float x = b.pieceX(i, L), y = b.pieceY(i, L), pr = b.pieceR(i, L);
                 int charge = b.pieceCharge(i);
-                if (charge < Boss.DIVIDE_HITS) {
+                if (charge < b.divideHitsNeeded()) {
                     letterBadge(p, c, L, b.pieceWant(i), x, y - pr * 1.35f,
                             standardBoltR(L, 1f), fade, true);
-                } else if (b.pieceDepth(i) < Boss.DIVIDE_LEVELS) {
+                } else if (b.pieceDepth(i) < b.divideLevels()) {
                     float spread = pr * (0.75f + 0.08f * (float) Math.sin(c.clock * 6f));
                     p.line(x - pr * 0.18f, y, x - spread, y,
                             Glyph.withAlpha(GOLD, (int) (235 * fade)), L.unit * 0.10f);

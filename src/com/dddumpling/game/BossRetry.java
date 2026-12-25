@@ -3,8 +3,10 @@ package com.dddumpling.game;
 /** An Adventure loss can continue the same run before its result is committed. */
 final class BossRetry extends Draw {
     boolean pending;
-    private int stage=-1,score;
-    void clear() {pending=false;stage=-1;score=0;}
+    private int stage=-1,score,losses,lossStage=-1;
+    void clear() {pending=false;stage=lossStage=-1;score=losses=0;}
+    /** Lost attempts at this boss during the current run. */
+    int losses(int at) {return at==lossStage?losses:0;}
     void checkpoint(GameCore c) {
         stage=!c.survival.active && !c.timeAttack.active && c.boss.active()?c.stage:-1;
         score=c.score;
@@ -40,6 +42,7 @@ final class BossRetry extends Draw {
         c.shake=c.flash=c.skyGlow=0;c.bossDeathHaptic=0;
         c.missesThisStage=c.hurtThisStage=0;c.earnedMash=GameCore.MASH_HURT;
         c.companion.begin(c.runWho);
+        losses=losses(stage)+1;lossStage=stage;
         c.enterStage(stage);
         if(c.sound!=null){c.sound.uiBloop();c.sound.frenzy(false);}
     }

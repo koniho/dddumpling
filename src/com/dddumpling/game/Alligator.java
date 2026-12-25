@@ -34,6 +34,7 @@ final class Alligator {
             break;
         }
     }
+    boolean kids;
     boolean placed, blocked, dazeCue, hitPlayer, longWindow, windowHit, windowDamaged;
     float closing,vulnerablePose;
     Softbody tummy;
@@ -72,7 +73,7 @@ final class Alligator {
         return reach*reach;
     }
     boolean damageThreshold(Boss b,float before) {
-        if(b.hp<=0)return false;
+        if(kids || b.hp<=0)return false;
         int count=before>=b.hpMax*.25f && b.hp<b.hpMax*.25f?3
                 :before>=b.hpMax*.5f && b.hp<b.hpMax*.5f?2:0;
         if(count==0 || (shownCombos&(1<<count))!=0)return false;
@@ -147,7 +148,7 @@ final class Alligator {
     }
 
     void reset() {
-        clearCombo();showoffCount=shownCombos=0;showoffBeat=showoffImpact=growlBeat=-1;showoffAge=pendingShake=0;pendingGrowls=0;
+        kids=false;clearCombo();showoffCount=shownCombos=0;showoffBeat=showoffImpact=growlBeat=-1;showoffAge=pendingShake=0;pendingGrowls=0;
         guard.reset();eyes.reset();wriggle=retaliation=taunt=0;retaliationShots=pendingShots=0;shotDelay=counterCooldown=0;
         limb=pointer=next=lastLimb=-1;roundStreak=dazes=0;
         timer=GAP;attack=daze=recoil=flash=strokeFade=windowDamage=0;tempo=1;motionClock=0;tailPosition=1;
@@ -181,16 +182,20 @@ final class Alligator {
     }
     // Reach the fastest pace at 75% health; later difficulty comes from limb combos.
     static float speed(Boss b) {
+        if(b.kids)return KidsBoss.gatorSpeed(b.assist);
         float health=b.hpMax<=0?1:Math.max(.75f,Math.min(1,b.hp/b.hpMax));
         return 1+.85f*(1-health*health*health);
     }
+    private float gap(Boss b) {return kids?KidsBoss.GATOR_GAP:GAP/speed(b);}
+    int roundsForDaze() {return kids?KidsBoss.GATOR_ROUNDS:ROUNDS_FOR_DAZE;}
     void endDaze(Boss b) {
         if(longWindow)roundStreak=0;
-        timer=(longWindow?.7f:GAP)/speed(b);
+        timer=longWindow?.7f/speed(b):gap(b);
         daze=windowDamage=0;longWindow=windowHit=windowDamaged=false;closing=.35f;
     }
     void playerDamaged() {
-        roundStreak=0;if(daze>0)windowDamaged=true;
+        if(!kids)roundStreak=0;
+        if(daze>0)windowDamaged=!kids;
         guard.returnHome();
         taunt=TAUNT_TIME;jolt(.20f);
     }
@@ -446,7 +451,7 @@ final class Alligator {
     int advanceStrike(Boss b,float dt,Layout L) {
         if(blocked) {
             recoil=Math.max(0,recoil-dt);pose(L);
-            if(recoil==0) {retireLimb();timer=GAP/speed(b);}
+            if(recoil==0) {retireLimb();timer=gap(b);}
             return 0;
         }
         previousX=tipX;previousY=tipY;attack+=dt;pose(L);
@@ -515,7 +520,7 @@ final class Alligator {
                 next=lastLimb>=0 && pick>=lastLimb?pick+1:pick;
             }
             timer-=dt;
-            if(timer<=0) {beginStrike(b,L,next);next=-1;if(b.hp<b.hpMax*.5f)beginCombo(b,rnd);}
+            if(timer<=0) {beginStrike(b,L,next);next=-1;if(!kids && b.hp<b.hpMax*.5f)beginCombo(b,rnd);}
             return 0;
         }
         return advanceStrike(b,dt,L);
@@ -542,10 +547,10 @@ final class Alligator {
     }
     boolean parry(Boss b,Layout L,float x0,float y0,float x1,float y1) {
         if(limb<0 || blocked || attack<.12f)return false;
-        if(distance(tipX,tipY,x0,y0,x1,y1)>tipRadius(L)+L.w*.07f)return false;
+        if(distance(tipX,tipY,x0,y0,x1,y1)>tipRadius(L)+L.w*(kids?KidsBoss.GATOR_REACH:.07f))return false;
         blocked=true;recoil=RETURN/tempo;pointer=-1;
         if(!comboActive || ++comboParried==comboCount) {
-            daze=dazes==0?INTRO_OPEN:OPEN;longWindow=windowHit=windowDamaged=false;windowDamage=closing=0;dazeCue=true;
+            daze=kids?KidsBoss.GATOR_OPEN:dazes==0?INTRO_OPEN:OPEN;longWindow=windowHit=windowDamaged=false;windowDamage=closing=0;dazeCue=true;
         }
         strokeX=x0;strokeY=y0;strokeEndX=x1;strokeEndY=y1;strokeFade=.3f;
         return true;
@@ -553,7 +558,8 @@ final class Alligator {
     int press(Boss b,Layout L) {
         if(showoff())return Boss.REBUFF;
         if(daze<=0) {
-            if(retaliation==0 && counterCooldown<=0) {
+            // Early taps bounce off in Kids Mode without provoking a shot.
+            if(!kids && retaliation==0 && counterCooldown<=0) {
                 retaliation=.001f;retaliationShots=0;shotDelay=COUNTER_WINDUP;pointer=-1;jolt(.18f);
                 pendingShots=1;counterCooldown=COUNTER_COOLDOWN;
             }
@@ -569,8 +575,8 @@ final class Alligator {
         if(!windowHit && !longWindow && !b.beaten) {
             windowHit=true;
             if(!windowDamaged)roundStreak++;
-            if(roundStreak>=ROUNDS_FOR_DAZE) {
-                longWindow=true;daze=DAZE;windowDamage=damage;dazes++;dazeCue=true;jolt(.8f);staggerCombo();
+            if(roundStreak>=roundsForDaze()) {
+                longWindow=true;daze=kids?KidsBoss.GATOR_DAZE:DAZE;windowDamage=damage;dazes++;dazeCue=true;jolt(.8f);staggerCombo();
                 guard.dazeBurst();pendingShake=Math.max(pendingShake,.85f);
             }
         }
@@ -590,7 +596,8 @@ final class Alligator {
         if(action==2 || action==1 || action==6) {
             guard.track(x,y);
             float dx=x-anchorX,dy=y-anchorY;
-            if(dx*dx+dy*dy>=L.w*L.w*.0064f) {
+            float least=L.w*KidsBoss.GATOR_SWIPE;
+            if(dx*dx+dy*dy>=(kids?least*least:L.w*L.w*.0064f)) {
                 boolean defended=swipe(c.boss,L,anchorX,anchorY,x,y);
                 guard.emit(c,L,anchorX,anchorY,x,y,defended);
                 if(defended) {

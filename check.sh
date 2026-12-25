@@ -119,6 +119,7 @@ src/com/dddumpling/game/LeaderboardSubmissions.java
 src/com/dddumpling/game/LeaderboardCatalog.java
 src/com/dddumpling/game/HighScores.java
 src/com/dddumpling/game/BossRetry.java
+src/com/dddumpling/game/KidsBoss.java
 src/com/dddumpling/game/HighScoreScreen.java
 src/com/dddumpling/game/LeaderboardNotice.java
 src/com/dddumpling/game/LeaderboardUi.java
