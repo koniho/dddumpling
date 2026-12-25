@@ -152,6 +152,11 @@ final class Boss {
     /** -1 when there is no boss. Also the index into every table above. */
     int kind = -1;
     boolean rosterFull = true;
+    boolean kids;
+    /** Kids Mode only: extra help earned by lost attempts, 0..{@link KidsBoss#MAX_ASSIST}. */
+    int assist;
+    /** Where the current glob or arm drag was picked up. */
+    private float pullX, pullY;
     float hp, hpMax;
     /** Seconds the fight has been running, and of the arrival card and the exit. */
     float age, intro, leaveT;
@@ -299,6 +304,7 @@ final class Boss {
 
     float promptDelay() {
         if (kind != SLIME) return PROMPT_MAX;
+        if (kids) return KidsBoss.SLIME_PROMPT;
         return PROMPT_MIN + (PROMPT_MAX - PROMPT_MIN) * health();
     }
 
@@ -307,7 +313,24 @@ final class Boss {
         return kind != SLIME || d <= 0f ? 0f : Math.max(0f, Math.min(1f, 1f - promptT / d));
     }
 
+    int splitHits() { return kids ? KidsBoss.SLIME_HITS : SPLIT_HITS; }
+    int divideHitsNeeded() { return kids ? KidsBoss.divideHits(assist) : DIVIDE_HITS; }
+    int divideLevels() { return kids ? KidsBoss.DIVIDE_LEVELS : DIVIDE_LEVELS; }
+    float divideScale() { return kids ? KidsBoss.DIVIDE_SCALE : DIVIDE_SCALE; }
+    int mushroomShakesNeeded() { return kids ? KidsBoss.MUSHROOM_SHAKES : MUSHROOM_SHAKES; }
+    private float mushroomGap() { return kids ? KidsBoss.MUSHROOM_GAP : MUSHROOM_ATTACK_GAP; }
+    /**
+     * A clear tug away from the pickup point, for hands that cannot reach a wall. A short one is
+     * enough at an edge, even for a glob or arm that was already beside it.
+     */
+    private boolean kidsPull(float x, float y, Layout L, boolean atEdge) {
+        float dx = x - pullX, dy = y - pullY;
+        float need = L.w * (atEdge ? KidsBoss.EDGE_PULL : KidsBoss.PULL);
+        return kids && dx * dx + dy * dy >= need * need;
+    }
+
     int boltHits() {
+        if (kids) return 1;
         int n = 1 + (int) ((1f - health()) * 3f);
         return n > 3 ? 3 : n;
     }
@@ -320,7 +343,7 @@ final class Boss {
 
     /** 0..1 of the visual enrage warning after this fight's time allowance. */
     float enrage() {
-        if (!fighting() || age <= enrageAt(kind)) return 0f;
+        if (kids || !fighting() || age <= enrageAt(kind)) return 0f;
         float t = (age - enrageAt(kind)) / ENRAGE_RAMP;
         return t > 1f ? 1f : t;
     }
@@ -352,12 +375,24 @@ final class Boss {
     void begin(int which, int stage, Random rnd) { begin(which, stage, rnd, true); }
 
     void begin(int which, int stage, Random rnd, boolean fullRoster) {
+        begin(which, stage, rnd, fullRoster, false);
+    }
+
+    void begin(int which, int stage, Random rnd, boolean fullRoster, boolean kidsMode) {
+        begin(which, stage, rnd, fullRoster, kidsMode, 0);
+    }
+
+    void begin(int which, int stage, Random rnd, boolean fullRoster, boolean kidsMode, int losses) {
         rosterFull = fullRoster;
+        kids = kidsMode;
+        assist = kids ? KidsBoss.assist(losses) : 0;
         alligator.reset();
         cat.reset();
+        alligator.kids = cat.kids = kids;
         kind = which;
         int visit = Math.max(0, Math.min(TOUGH_MAX, stage / EVERY - 1));
         hpMax = HP[which] + (which == OCTOPUS || which == ALLIGATOR || which == RAINBOW_CAT ? 0f : TOUGH * visit);
+        if (kids) hpMax = KidsBoss.health(which, assist);
         hp = hpMax;
         age = 0f;
         intro = introDuration();
@@ -384,7 +419,7 @@ final class Boss {
         mushroomDustNext = 0;
         mushroomDustTravel = 0f;
         java.util.Arrays.fill(mushroomDustLife, 0f);
-        mushroomAttackT = MUSHROOM_ATTACK_GAP;
+        mushroomAttackT = mushroomGap();
         mushroomReaction = mushroomShakeCue = mushroomSporeCue = false;
 
         held = -1;
@@ -447,6 +482,8 @@ final class Boss {
      * Every field a boss writes is reset here, not just the ones that happen to be drawn today.
      */
     void leave() {
+        kids = false;
+        assist = 0;
         alligator.reset();
         cat.reset();
         kind = -1;
@@ -758,7 +795,9 @@ final class Boss {
         return kind==SLIME && age<SLIME_OPENING_RELEASE+SLIME_PROMPT_TRANSITION;
     }
 
-    boolean slimePromptVisible() {return !slimeOpening() || open();}
+    boolean slimePromptVisible() {return (!slimeOpening() || open()) && !globFirst();}
+    /** Kids Mode asks for one thing at a time: no key prompt while a glob waits to be pulled. */
+    private boolean globFirst() {return kids && hasGlob();}
 
     /** The same curve runs backward on release; hit eligibility starts at open(), not its end. */
     float slimePromptCover() {
@@ -814,12 +853,13 @@ final class Boss {
     /** The next letter of {@link #SLIME}'s chain. */
     int chainLetter() {
         if (kind != SLIME) return -1;
+        if (kids) return chain[0];
         return chain[((chainAt % chain.length) + chain.length) % chain.length];
     }
 
     /** 0..1 of the way to working the next glob loose off {@link #SLIME}. */
     float splitProgress() {
-        return kind != SLIME ? 0f : (float) split / SPLIT_HITS;
+        return kind != SLIME ? 0f : (float) split / splitHits();
     }
 
     /** True when a shove would land right now, for the renderer's hint and the view's gesture. */
@@ -834,7 +874,7 @@ final class Boss {
         switch (kind) {
             case RAINBOW_CAT: return cat.phase==RainbowCat.OPEN && cat.promptKey>=0 && cat.promptKey==g;
             case ALLIGATOR: return Roster.active(rosterFull,g);
-            case SLIME: return g == chainLetter();
+            case SLIME: return !globFirst() && g == chainLetter();
             case OCTOPUS: return octoReach >= 0f && g == octoTarget;
 
             case SPLITTER:
@@ -862,7 +902,7 @@ final class Boss {
     int pieceNodeIndex(int ordinal) { return pieceNode(ordinal); }
     int vulnerablePiece() {
         for (int i = 0; i < pieceCount(); i++)
-            if (pieceCharge(i) >= DIVIDE_HITS) return i;
+            if (pieceCharge(i) >= divideHitsNeeded()) return i;
         return -1;
     }
     float pieceHurt(int ordinal) { int n = pieceNode(ordinal); return n < 0 ? 0f : halfHurt[n]; }
@@ -886,7 +926,7 @@ final class Boss {
     private int dividePieceFor(int g) {
         int best = -1;
         for (int n = 0; n < DIVIDE_NODES; n++) {
-            if (nodeActive(n) && pieceHits[n] < DIVIDE_HITS
+            if (nodeActive(n) && pieceHits[n] < divideHitsNeeded()
                     && halfWant[n] == g
                     && (best < 0 || halfIdle[n] > halfIdle[best])) best = n;
         }
@@ -942,7 +982,7 @@ final class Boss {
         if (kind == RAINBOW_CAT) return cat.press(this,g,L,rnd);
         if (kind == ALLIGATOR) return alligator.press(this,L);
         if (kind == SLIME && (!open() || !asksFor(g))) {
-            slimeKeyLock = 1f;
+            slimeKeyLock = kids ? KidsBoss.SLIME_LOCK : 1f;
             rage = 1f;
             if (body != null) {
                 hitX = body.centreX();
@@ -954,6 +994,12 @@ final class Boss {
         if (kind == OCTOPUS && octoTarget >= 0 && octoReach >= 0f && g != octoTarget) {
             int arm = octoAttackArm;
             if (arm < 0) return NONE;
+            if (kids) {
+                // Say so, but leave the reach running so the right key still works.
+                octoFeedback = OCTO_WRONG;
+                octoTaunt = 1f;
+                return REBUFF;
+            }
             hitX = octoX[arm][OCTO_NODES - 1];
             hitY = octoY[arm][OCTO_NODES - 1];
             octoLashX = Roster.keyX(L, g, rosterFull ? 1f : 0f);
@@ -1020,7 +1066,7 @@ final class Boss {
                 promptNode=-1;
                 promptT = promptDelay();
                 if(body!=null)hitY=body.centreY()-body.radiusY()*.6f;
-                if (split < SPLIT_HITS) return PART;
+                if (split < splitHits()) return PART;
                 split = 0;
                 promptNode=shedGlob(rnd);
                 return SPLIT;
@@ -1033,10 +1079,10 @@ final class Boss {
                 hitY = divideY[part];
                 halfIdle[part] = 0f;
                 promptNode=part;
-                pieceHits[part] = Math.min(DIVIDE_HITS, pieceHits[part] + 1);
+                pieceHits[part] = Math.min(divideHitsNeeded(), pieceHits[part] + 1);
                 divideHits = pieceHits[part];
-                if (pieceHits[part] < DIVIDE_HITS) {
-                    rerollPiece(part, rnd);
+                if (pieceHits[part] < divideHitsNeeded()) {
+                    if (!kids) rerollPiece(part, rnd);
                     return PART;
                 }
                 return PART;
@@ -1055,7 +1101,7 @@ final class Boss {
             float dx = x - ex[i], dy = y - ey[i];
             float d = dx * dx + dy * dy;
             // Generous, like the key hit-test: these are small targets on a moving field.
-            float r = er[i] * (etype[i] == E_GLOB ? GLOB_TOUCH : 1.35f);
+            float r = er[i] * (etype[i] == E_GLOB ? GLOB_TOUCH * (kids ? KidsBoss.TOUCH : 1f) : 1.35f);
             if (d <= r * r && d < bestD) {
                 bestD = d;
                 best = i;
@@ -1074,6 +1120,8 @@ final class Boss {
     boolean grab(int i) {
         if (!fighting() || !draggable(i)) return false;
         held = i;
+        pullX = ex[i];
+        pullY = ey[i];
         globDragStarted = globDragCanDamage = false;
         return true;
     }
@@ -1085,10 +1133,11 @@ final class Boss {
             int tip = OCTO_NODES - 1;
             float dx = x - octoX[octoVulnerableArm][tip];
             float dy = y - octoY[octoVulnerableArm][tip];
-            if (dx * dx + dy * dy > body.rest * body.rest * 0.82f) return false;
+            if (dx * dx + dy * dy > body.rest * body.rest * 0.82f
+                    * (kids ? KidsBoss.TOUCH * KidsBoss.TOUCH : 1f)) return false;
             held = -3;
-            octoDragX = x;
-            octoDragY = y;
+            octoDragX = pullX = x;
+            octoDragY = pullY = y;
             octoDragStarted = octoDragCanDamage = false;
             return true;
         }
@@ -1107,10 +1156,11 @@ final class Boss {
         float localY = -(x - capX) * sa + (y - capY) * ca;
         float dx = localX / Math.max(1f, body.radiusX() * sx * 1.90f);
         float dy = localY / Math.max(1f, body.radiusY() * sy * (localY < 0f ? 2.35f : 0.58f));
-        if (dx * dx + dy * dy > 1f) return false;
+        if (dx * dx + dy * dy > (kids ? KidsBoss.TOUCH : 1f)) return false;
         held = -2;
         mushroomLastX = x;
-        mushroomDirection = mushroomShakes = 0;
+        mushroomDirection = 0;
+        if (!kids) mushroomShakes = 0;
         mushroomGuideX = 0f;
         mushroomPlayerX = 0f;
         mushroomGuideTarget = 1;
@@ -1143,8 +1193,9 @@ final class Boss {
             int arm = octoVulnerableArm;
             hitX = octoX[arm][OCTO_NODES - 1];
             hitY = octoY[arm][OCTO_NODES - 1];
-            boolean torn = octoTearZone(x, y, L, edge);
-            if (!octoDragCanDamage) {
+            boolean pulled = kidsPull(x, y, L, octoTearZone(x, y, L, edge));
+            boolean torn = pulled || octoTearZone(x, y, L, edge);
+            if (!octoDragCanDamage && !pulled) {
                 if (!torn) octoDragCanDamage = true;
                 return PART;
             }
@@ -1180,7 +1231,12 @@ final class Boss {
             float dx = x - mushroomLastX;
             if (Math.abs(dx) > L.w * 0.015f) mushroomMeterAlpha = Math.max(mushroomMeterAlpha, 0.01f);
             // A twitch is not a shake: every accepted pass must cover 35% of the physical screen.
-            float threshold = L.w * MUSHROOM_SHAKE_WIDTH;
+            float threshold = L.w * (kids ? KidsBoss.MUSHROOM_WIDTH : MUSHROOM_SHAKE_WIDTH);
+            // Measure a reversal from where the hand actually turned.
+            if (kids && dx * mushroomDirection > 0f) {
+                mushroomLastX = x;
+                dx = 0f;
+            }
             float playerScale = mushroomDirection == 0 ? 1f : 2f;
             mushroomPlayerX = Math.max(-1f, Math.min(1f,
                     mushroomDirection + dx / threshold * playerScale));
@@ -1189,14 +1245,14 @@ final class Boss {
             }
             int direction = dx < 0f ? -1 : 1;
             boolean guideReady = Math.abs(mushroomGuideX - mushroomGuideTarget) < MUSHROOM_GUIDE_WINDOW;
-            if (mushroomDirection != 0 && (!guideReady || direction != mushroomGuideTarget)) {
+            if (!kids && mushroomDirection != 0 && (!guideReady || direction != mushroomGuideTarget)) {
                 escapeMushroomGrab(L);
                 return PART;
             }
             mushroomLastX = x;
             mushroomSweepFlash = 0.28f;
             mushroomShakeCue = true;
-            if (mushroomDirection != 0 && direction != mushroomDirection) mushroomShakes++;
+            if (kids || mushroomDirection != 0 && direction != mushroomDirection) mushroomShakes++;
             // The opening guide is mirrored; continue from the endpoint the player chose.
             if (mushroomDirection == 0) mushroomGuideX *= direction;
             mushroomDirection = direction;
@@ -1209,16 +1265,17 @@ final class Boss {
                         body.centreY(), 0.44f);
                 body.squash(-0.28f);
             }
-            if (mushroomShakes < MUSHROOM_SHAKES) return PART;
+            if (mushroomShakes < mushroomShakesNeeded()) return PART;
             hitX = body == null ? x : body.centreX();
             hitY = body == null ? y : body.centreY();
             held = -1;
+            if (kids) mushroomShakes = 0;
             int result = damage(1f);
             if (!beaten) {
                 mushroomAngry = MUSHROOM_ANGER_TIME;
                 mushroomReaction = true;
                 mushroomCharge = 0f;
-                mushroomAttackT = MUSHROOM_ATTACK_GAP;
+                mushroomAttackT = mushroomGap();
                 body.squash(-0.72f);
                 if (mushroomStem != null) mushroomStem.squash(0.55f);
                 shedMushroomDust(L.w * 0.3f, L);
@@ -1242,8 +1299,9 @@ final class Boss {
             // the drag kept ending in a lifted finger instead of a landed hit, and it read as only
             // counting on release. There are two glob radii of slack now, and the glob is
             // visibly against the wall when it lands.
-            boolean inDamageZone = globDamageZone(x, y, held, L);
-            if (!globDragCanDamage) {
+            boolean pulled = kidsPull(x, y, L, globDamageZone(x, y, held, L));
+            boolean inDamageZone = pulled || globDamageZone(x, y, held, L);
+            if (!globDragCanDamage && !pulled) {
                 if (!inDamageZone) globDragCanDamage = true;
                 return PART;
             }
@@ -1287,7 +1345,8 @@ final class Boss {
         cat.release();
         if (held >= 0 && etype[held] == E_GLOB) returning[held] = true;
         held = -1;
-        mushroomShakes = mushroomDirection = 0;
+        mushroomDirection = 0;
+        if (!kids) mushroomShakes = 0;
         mushroomShakeWindow = 0f;
         if (mushroomStem != null) mushroomStem.letGo();
         globDragStarted = globDragCanDamage = false;
@@ -1304,7 +1363,7 @@ final class Boss {
         mushroomReject = 1f;
         mushroomEscape = MUSHROOM_ESCAPE_TIME;
         mushroomCharge = 0f;
-        mushroomAttackT = MUSHROOM_ATTACK_GAP;
+        mushroomAttackT = mushroomGap();
         if (body != null) { body.letGo(); body.squash(-.78f); }
         if (mushroomStem != null) mushroomStem.squash(.55f);
         shedMushroomDust(L.w * .18f, L);
@@ -1476,8 +1535,9 @@ final class Boss {
 
     float octoDragDuration() {
         int removed=OCTO_ARMS-Integer.bitCount(octoArms);
-        return 4f-.4f*Math.min(5,removed);
+        return (4f-.4f*Math.min(5,removed))*(kids?KidsBoss.OCTO_GRAB:1f);
     }
+    float octoDragProgress() { return Math.min(1f, octoDragTime / octoDragDuration()); }
 
     private void updateOctopus(float dt, Layout L, Random rnd) {
         octoImpact = octoPlayerHit = false;
@@ -1494,7 +1554,7 @@ final class Boss {
                 octoDragStarted = octoDragCanDamage = false;
                 octoDragTime = 0f;
                 held = -1;
-                octoFlurryLeft = 3;
+                octoFlurryLeft = kids ? 1 : 3;
                 octoFlurryT = 0f;
                 octoPause = 1.25f;
                 rage = 1f;
@@ -1503,7 +1563,8 @@ final class Boss {
         }
         if (octoFlurryLeft > 0) {
             octoFlurryT -= dt;
-            if (octoFlurryT <= 0f && singleBolt(rnd, body.centreX(), body.centreY()) >= 0) {
+            if (octoFlurryT <= 0f && (!kids || boltCount() == 0)
+                    && singleBolt(rnd, body.centreX(), body.centreY()) >= 0) {
                 octoFlurryLeft--;
                 octoFlurryT = 0.22f;
             }
@@ -1574,11 +1635,17 @@ final class Boss {
                 // The strike keeps the old reaction duration; sweep and charge are added before it.
                 float duration = Math.max(0.36f,
                         0.925f - Integer.bitCount(disabledKeys) * 0.125f);
+                if (kids) duration *= KidsBoss.OCTO_STRIKE;
                 octoReach += dt / duration;
                 if (octoReach >= 1f) {
                     octoTaunt = 0.60f;
                     if (body != null) body.squash(0.18f);
-                    if (octoKeysLeft() <= 2) {
+                    if (kids && Integer.bitCount(disabledKeys) >= KidsBoss.OCTO_STEALS) {
+                        // Nothing more to lose: the arm goes home and tries again.
+                        octoTarget = octoAttackArm = -1;
+                        octoReach = -1f;
+                        octoPause = 1.18f;
+                    } else if (octoKeysLeft() <= 2) {
                         octoLashX = Roster.keyX(L, octoTarget, rosterFull ? 1f : 0f);
                         octoLashY = Roster.keyY(L, octoTarget, rosterFull ? 1f : 0f);
                         octoLashArm = octoAttackArm;
@@ -1630,7 +1697,7 @@ final class Boss {
         float leanCos = (float)Math.cos(octoLean), leanSin = (float)Math.sin(octoLean);
         float resistedDragX = octoDragX, resistedDragY = octoDragY;
         if (held == -3) {
-            float resistance = Math.min(1f, octoDragTime / octoDragDuration());
+            float resistance = octoDragProgress();
             resistance *= resistance;
             float towardX = cx - octoDragX, towardY = cy - octoDragY;
             float towardD = Math.max(1f, (float) Math.sqrt(towardX * towardX + towardY * towardY));
@@ -1772,7 +1839,7 @@ final class Boss {
                     tx += (coilX - tx) * coil;
                     ty += (coilY - ty) * coil;
                     if (held != -3) {
-                        float urgency = Math.min(1f, octoDragTime / octoDragDuration());
+                        float urgency = octoDragProgress();
                         float safeTop = L.playTop + L.keyR * 1.15f;
                         float safeBottom = L.deckTop - L.keyR * 1.35f;
                         float playCX = (L.playLeft + L.playRight) * 0.5f;
@@ -2060,7 +2127,8 @@ final class Boss {
         slimeRetaliating = false;
         if (body != null) body.squash(0.75f);
         promptT = promptDelay();
-        for (int i = 0; i < BOLTS; i++) {
+        int count = kids ? 1 : BOLTS;
+        for (int i = 0; i < count; i++) {
             blive[i] = true;
             bfast[i] = false;
             // Spread round the six rather than drawn independently — a repeat would collapse the
@@ -2072,7 +2140,7 @@ final class Boss {
             bt[i] = -BOLT_STAGGER * i;
             // Fanned below the live underside, like drops expelled from the slime rather than
             // projectiles appearing in its face.
-            bsx[i] = lastBX + (i - 1) * lastBR * 0.55f;
+            bsx[i] = lastBX + (i - (count - 1) * 0.5f) * lastBR * 0.55f;
             bsy[i] = body == null ? lastBY + lastBR
                     : body.centreY() + body.radiusY() * 1.12f;
         }
@@ -2080,6 +2148,7 @@ final class Boss {
 
     /** Damage speeds the rhythm without changing swipe width or the attack warning. */
     float mushroomRate() {
+        if (kids) return 1f;
         return 1f + 0.35f * Math.max(0f, Math.min(1f, 1f - health()));
     }
 
@@ -2124,6 +2193,10 @@ final class Boss {
 
     /** Drops pale spores which become ordinary readable letter projectiles as they descend. */
     private void sporeVolley(int count, Random rnd) {
+        if (kids) {
+            if (boltCount() > 0) return;
+            count = 1;
+        }
         int first = randomGlyph(rnd);
         int made = 0;
         for (int slot = 0; slot < NORMAL_BOLT_LIMIT && made < count; slot++) {
@@ -2156,11 +2229,11 @@ final class Boss {
         int best = -1;
         float bestD = Float.MAX_VALUE;
         for (int n = 0; n < DIVIDE_NODES; n++) {
-            if (!nodeActive(n) || pieceHits[n] < DIVIDE_HITS ) continue;
+            if (!nodeActive(n) || pieceHits[n] < divideHitsNeeded()) continue;
             float dx = Float.isNaN(mx) ? 0f : divideX[n] - mx;
             float dy = Float.isNaN(my) ? 0f : divideY[n] - my;
             float d = dx * dx + dy * dy;
-            float reach = pieceRadiusNode(n, null) * 1.45f;
+            float reach = pieceRadiusNode(n, null) * 1.45f * (kids ? KidsBoss.DIVIDE_REACH : 1f);
             if (!Float.isNaN(mx) && d > reach * reach) continue;
             if (d < bestD) { bestD = d; best = n; }
         }
@@ -2187,11 +2260,11 @@ final class Boss {
                 pb.encompass(x1, y1, x2, y2);
             }
         }
-        if (distance / pinchStart < DIVIDE_SCALE) return false;
+        if (distance / pinchStart < divideScale()) return false;
         int parent = pinchNode, left = parent * 2 + 1, right = left + 1;
         hitX = divideX[parent]; hitY = divideY[parent];
         divideDeactivated = false;
-        if (nodeDepth(parent) >= DIVIDE_LEVELS) {
+        if (nodeDepth(parent) >= divideLevels()) {
             divideActive &= ~(1 << parent);
             divideDead |= 1 << parent;
             divideAlive = divideActive;
@@ -2241,6 +2314,7 @@ final class Boss {
 
     /** Early volleys use shorter waits; later fragments keep their split-rate ramp. */
     float divideBoltInterval() {
+        if (kids) return DIVIDE_BOLT_TIME * KidsBoss.DIVIDE_WAIT;
         if (divideSplits == 0) return DIVIDE_BOLT_TIME * 0.5f;
         if (divideSplits == 1) return DIVIDE_BOLT_TIME * 0.7f;
         float progress = Math.min(DIVIDE_PIECES - 1, Math.max(0, divideSplits))
@@ -2266,9 +2340,11 @@ final class Boss {
         return root * 2f * (depth == 0 ? 1f : 0.62f * (float) Math.pow(0.72f, depth - 1));
     }
 
-    int divideVolleySize() { return divideSplits == 0 ? 3 : divideSplits == 1 ? 2 : 1; }
+    int divideVolleySize() { return kids ? 1 : divideSplits == 0 ? 3 : divideSplits == 1 ? 2 : 1; }
 
     private boolean divideVolley(int node, Layout L, Random rnd) {
+        // The limit belongs to the encounter, including every split piece.
+        if (kids && boltCount() > 0) return false;
         int made = 0, count = divideVolleySize(), free = 0;
         for (int i=0;i<NORMAL_BOLT_LIMIT;i++) if (!blive[i]) free++;
         if (free < count) return false;
@@ -2346,7 +2422,9 @@ final class Boss {
         for (int i = 0; i < MAX_BOLTS; i++) {
             if (!blive[i]) continue;
             float before=bt[i];
-            bt[i] += dt / (kind==RAINBOW_CAT ? RainbowCat.PROJECTILE_TIME : bfast[i] ? BOLT_TIME * .5f : BOLT_TIME);
+            // Queued shots leave on schedule; only the visible flight is slower.
+            float slow = kids && before >= 0f ? KidsBoss.flight(assist) : 1f;
+            bt[i] += dt / slow / (kind==RAINBOW_CAT ? RainbowCat.PROJECTILE_TIME : bfast[i] ? BOLT_TIME * .5f : BOLT_TIME);
             if(kind==RAINBOW_CAT && before<0 && bt[i]>=0)cat.releaseQueuedShot(this,i);
             if (bt[i] < 1f) continue;
             blive[i] = false;
@@ -2394,7 +2472,7 @@ final class Boss {
             divideVX[0] = r * 0.72f; divideVY[0] = r * 0.38f;
             dividePlaced = bodyPlaced = true;
         }
-        float step = Math.min(dt, 0.05f);
+        float step = Math.min(dt, 0.05f) * (kids ? KidsBoss.DIVIDE_DRIFT : 1f);
         float top = Boss.restY(L), bottom = L.dangerY;
         int visible = divideActive | divideDead;
         int visibleCount = Integer.bitCount(visible);
@@ -2512,7 +2590,7 @@ final class Boss {
             } else {
                 float bounce = 0f;
                 if (kind == OCTOPUS && octoVulnerableArm >= 0) {
-                    float urgency = Math.min(1f, octoDragTime / octoDragDuration());
+                    float urgency = octoDragProgress();
                     // Slow enough for the pressurised body to follow, broad enough to read.
                     bounce = (float) Math.sin(octoDragTime * (4.2f + urgency * 1.8f))
                             * bodyR(L) * (0.34f + urgency * 0.24f);
@@ -2645,7 +2723,7 @@ final class Boss {
                         * (float)Math.sin(t * Math.PI);
                 if (mushroomEscape == 0f) {
                     sporeVolley(6, rnd);
-                    mushroomAttackT = MUSHROOM_ATTACK_GAP;
+                    mushroomAttackT = mushroomGap();
                 }
             } else if (held != -2) {
                 float settle = Math.max(0f, 1f - dt * 8f);
@@ -2654,7 +2732,7 @@ final class Boss {
             }
             if (mushroomShakeWindow > 0f) {
                 mushroomShakeWindow = Math.max(0f, mushroomShakeWindow - dt);
-                if (mushroomShakeWindow == 0f && held == -2) escapeMushroomGrab(L);
+                if (mushroomShakeWindow == 0f && held == -2 && !kids) escapeMushroomGrab(L);
             }
             if (mushroomAngry > 0f) {
                 mushroomAngry = Math.max(0f, mushroomAngry - dt);
@@ -2668,7 +2746,7 @@ final class Boss {
                 mushroomCharge = Math.max(0f, mushroomCharge - dt);
                 if (mushroomCharge == 0f) {
                     sporeVolley(4, rnd);
-                    mushroomAttackT = MUSHROOM_ATTACK_GAP;
+                    mushroomAttackT = mushroomGap();
                 }
             } else {
                 mushroomAttackT -= dt * mushroomRate();
@@ -2679,7 +2757,7 @@ final class Boss {
             }
         }
 
-        ageElems(dt);
+        ageElems(kids ? dt * KidsBoss.GLOB_AGING : dt);
         if (kind == OCTOPUS) updateOctopus(dt, L, rnd);
 
         if (kind == SLIME && slimeRetaliating && boltCount() == 0) {
@@ -2704,7 +2782,8 @@ final class Boss {
 
         float cycle = CYCLE[kind];
         phase += dt;
-        if(kind==SLIME && slimePromptHits>=2 && phase>=CYCLE[SLIME]-SLIME_PROMPT_TRANSITION)
+        if(kind==SLIME && slimePromptHits>=2 && phase>=CYCLE[SLIME]-SLIME_PROMPT_TRANSITION && !kids)
+            // Kids Mode never re-covers the prompt, so its key always works.
             slimeCoverLearned=true;
         if (phase >= cycle) phase -= cycle;
 

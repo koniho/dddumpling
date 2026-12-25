@@ -185,7 +185,7 @@ final class RainbowCatArt extends Draw {
     private static void circleGuide(Painter p,RainbowCat a) {
         boolean lost=a.traceLost>0;
         traceGuide(p,a.gesture,a.captures,a.circleX(),a.circleY(),a.circleRadius(),a.r,a.clock,
-                a.traceLost,lost?a.lostStart:a.gesture.start,lost?a.lostTravel:a.circling?a.gesture.travel:0);
+                a.traceLost,lost?a.lostStart:a.gesture.start,lost?a.lostTravel:a.circling || a.kids?a.gesture.travel:0);
     }
     static void traceGuide(Painter p,TraceGesture gesture,int shape,float x,float y,float radius,float stroke,
             float clock,float traceLost,float start,float travel) {

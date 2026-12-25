@@ -16,7 +16,7 @@ final class WebPointers {
             if(c.state==GameCore.PLAY && !c.paused && !c.settingsOpen && b.fighting() && b.kind==Boss.SPLITTER
                     && y<game.geometry().deckTop && !c.onboarding.wantsTouch(c,game.geometry(),0,x,y)) {
                 float nearest=1.44f;
-                for(int n=0;n<Boss.DIVIDE_NODES;n++)if(b.nodeActive(n) && b.pieceHits[n]>=Boss.DIVIDE_HITS && b.divideBody[n]!=null) {
+                for(int n=0;n<Boss.DIVIDE_NODES;n++)if(b.nodeActive(n) && b.pieceHits[n]>=b.divideHitsNeeded() && b.divideBody[n]!=null) {
                     Softbody body=b.divideBody[n];
                     float dx=(x-body.centreX())/Math.max(1,body.radiusX()),dy=(y-body.centreY())/Math.max(1,body.radiusY());
                     float distance=dx*dx+dy*dy;if(distance<nearest){nearest=distance;mirrorNode=n;}

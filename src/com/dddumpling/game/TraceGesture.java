@@ -7,6 +7,9 @@ final class TraceGesture {
     private float[] points,distances;
     float length,start,position,travel,lastX,lastY;
     boolean active,straightStar;
+    /** Kids Mode: wide tolerance, no closing point, and lifts or slips keep what was traced. */
+    boolean forgiving;
+    private boolean resumed;
     TraceGesture() {setShape(circle());}
     static float[] circle() {
         float[] out=new float[66];
@@ -39,7 +42,7 @@ final class TraceGesture {
     }
     void setShape(float[] shape) {setShape(shape,false);}
     void setShape(float[] shape,boolean forgivingStar) {
-        straightStar=forgivingStar;
+        straightStar=forgivingStar;forgiving=false;
         points=shape.clone();distances=new float[points.length/2];length=0;
         for(int i=1;i<distances.length;i++) {
             length+=(float)Math.hypot(points[i*2]-points[(i-1)*2],points[i*2+1]-points[(i-1)*2+1]);distances[i]=length;
@@ -47,7 +50,7 @@ final class TraceGesture {
         clear();
     }
     void clear() {active=false;travel=0;}
-    float progress() {return Math.min(1,Math.abs(travel)/(length*(straightStar?.90f:.94f)));}
+    float progress() {return Math.min(1,Math.abs(travel)/(length*(forgiving?.60f:straightStar?.90f:.94f)));}
     float coordinate(float at,int axis) {
         at=(at%length+length)%length;
         for(int i=1;i<distances.length;i++)if(at<=distances[i]) {
@@ -57,12 +60,17 @@ final class TraceGesture {
         return points[axis];
     }
     boolean begin(float x,float y) {
-        clear();float nearest=nearest(x,y,false);
+        if(!forgiving)clear();
+        float nearest=nearest(x,y,false);
         if(Float.isNaN(nearest))return false;
+        if(forgiving) {
+            active=resumed=true;position=nearest;start=nearest-travel;lastX=x;lastY=y;return true;
+        }
         active=true;start=position=nearest;lastX=x;lastY=y;return true;
     }
     boolean move(float x,float y) {
         if(!active)return false;
+        if(forgiving)return forgivingMove(x,y);
         float fromX=lastX,fromY=lastY,distance=(float)Math.hypot(x-fromX,y-fromY);
         int samples=Math.max(1,(int)Math.ceil(distance/.10f));
         if(samples>100) {clear();return false;}
@@ -75,13 +83,36 @@ final class TraceGesture {
         }
         lastX=x;lastY=y;return false;
     }
+    private boolean forgivingMove(float x,float y) {
+        float fromX=lastX,fromY=lastY;lastX=x;lastY=y;
+        int samples=Math.max(1,Math.min(100,(int)Math.ceil(Math.hypot(x-fromX,y-fromY)/.10f)));
+        for(int sample=1;sample<=samples;sample++) {
+            float f=sample/(float)samples,px=fromX+(x-fromX)*f,py=fromY+(y-fromY)*f;
+            float at=nearest(px,py,true);
+            boolean jumped=Float.isNaN(at);
+            if(jumped)at=nearest(px,py,false);
+            if(Float.isNaN(at))continue;
+            if(!jumped) {
+                float delta=wrapped(at-position);
+                if(resumed && Math.abs(delta)>.001f) {
+                    // Either direction may continue the earlier stroke.
+                    if(delta*travel<0)travel=-travel;
+                    resumed=false;
+                }
+                travel+=delta;
+            }
+            position=at;start=at-travel;
+            if(progress()>=1)return true;
+        }
+        return false;
+    }
     private float wrapped(float distance) {
         if(distance>length*.5f)distance-=length;
         if(distance<-length*.5f)distance+=length;
         return distance;
     }
     private float nearest(float x,float y,boolean ordered) {
-        float tolerance=straightStar?.85f:TOLERANCE;
+        float tolerance=forgiving?.98f:straightStar?.85f:TOLERANCE;
         float best=tolerance*tolerance,result=Float.NaN;
         for(int i=1;i<distances.length;i++) {
             float sx=points[(i-1)*2],sy=points[(i-1)*2+1],dx=points[i*2]-sx,dy=points[i*2+1]-sy;
@@ -89,7 +120,7 @@ final class TraceGesture {
             float f=RainbowCat.clamp(((x-sx)*dx+(y-sy)*dy)/squared,0,1);
             float at=distances[i-1]+(distances[i]-distances[i-1])*f;
             // Allow rounded star tips while still excluding unrelated edges at crossings.
-            if(ordered && Math.abs(wrapped(at-position))>(straightStar?.85f:.45f))continue;
+            if(ordered && Math.abs(wrapped(at-position))>(forgiving || straightStar?.85f:.45f))continue;
             float ex=x-sx-dx*f,ey=y-sy-dy*f,error=ex*ex+ey*ey;
             if(error<best) {best=error;result=at;}
         }

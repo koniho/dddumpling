@@ -427,7 +427,7 @@ final class TestRainbowCat extends Check {
         group("Rainbow Cat attack pacing and motion trail");
         for(boolean kids:new boolean[]{false,true}) {
             GameCore c=fight(L);RainbowCat a=c.boss.cat;a.kids=kids;a.launchLeft=0;
-            c.boss.update(.01f,L,c.rnd);float interval=kids?2.3f:1.6f;
+            c.boss.update(.01f,L,c.rnd);float interval=kids?KidsBoss.CAT_ATTACK:1.6f;
             check("chase launch interval doubled "+kids,Math.abs(a.launchLeft-interval)<.001f);
             c.boss.clearBolts();
             for(int i=0;i<(int)(interval*60)-1;i++)c.boss.update(1f/60,L,c.rnd);

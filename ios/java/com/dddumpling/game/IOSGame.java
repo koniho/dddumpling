@@ -462,12 +462,8 @@ public final class IOSGame {
     private boolean handleStarDrag(IOSTouch ev, int action) {
         if (action == IOSTouch.ACTION_DOWN || action == IOSTouch.ACTION_POINTER_DOWN) {
             int i = ev.getActionIndex();
-            float dx = ev.getX(i) - core.stars.x;
-            float dy = ev.getY(i) - core.stars.characterY(layout);
-            float grab = StarPath.flyerR(layout) * 1.45f;
-            boolean flyer = dx * dx + dy * dy <= grab * grab;
-            boolean slider = StarScreen.inSlider(layout, ev.getX(i), ev.getY(i));
-            if ((core.stars.ready() || core.stars.flying()) && (flyer || slider)) {
+            boolean flyer = core.stars.onFlyer(ev.getX(i), ev.getY(i), layout);
+            if (core.stars.grabs(ev.getX(i), ev.getY(i), layout)) {
                 starDragPointer = ev.getPointerId(i);
                 core.stars.beginDrag();
                 starDragOffsetX = flyer ? core.stars.x - ev.getX(i) : 0f;

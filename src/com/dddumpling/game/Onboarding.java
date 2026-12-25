@@ -122,7 +122,7 @@ final class Onboarding extends Draw {
     private void divideStretchHint(GameCore c,float elapsed) {
         int message=TutorialSpeech.PINCH, bossBit=1<<Boss.SPLITTER;
         if(c.state!=GameCore.PLAY || c.lives<=0 || !c.boss.fighting() || c.boss.kind!=Boss.SPLITTER
-                || c.boss.divideSplits!=0 || !c.boss.nodeActive(0) || c.boss.pieceHits[0]<Boss.DIVIDE_HITS
+                || c.boss.divideSplits!=0 || !c.boss.nodeActive(0) || c.boss.pieceHits[0]<c.boss.divideHitsNeeded()
                 || learned(message) || (bossHelpUsed&bossBit)!=0) {
             divideStretchHintAge=0;return;
         }
@@ -275,7 +275,8 @@ final class Onboarding extends Draw {
         q.stageBanner=0;q.spawnTimer=9999f;q.companion.begin(q.runWho);
         if(which==CORE) makeWord(L,new int[]{0});
         else if(which==SLIME) {
-            q.stage=5;q.boss.begin(Boss.SLIME,5,q.rnd,q.playRosterFull());
+            q.kidsRun=c.kidsRun;
+            q.stage=5;q.boss.begin(Boss.SLIME,5,q.rnd,q.playRosterFull(),q.kidsRun);
             q.boss.intro=0;q.boss.slimeCoverLearned=true;
         } else if(which==CART || which==MINE) {
             q.stage=21;q.state=GameCore.BONUS;q.bonusTimer=1;
@@ -298,7 +299,7 @@ final class Onboarding extends Draw {
         if(which==SLIME && learned(TutorialSpeech.CLOSED)) {
             q.boss.age=q.boss.phase=1.35f;
             if(learned(TutorialSpeech.CHAIN))
-                for(int i=0;i<Boss.SPLIT_HITS;i++)q.tapKey(q.boss.chainLetter(),L);
+                for(int i=0;i<q.boss.splitHits();i++)q.tapKey(q.boss.chainLetter(),L);
         }
         q.onboarding.teacher=c;
         // Attach after setup so practice does not replay run-start or stage-clear sounds.

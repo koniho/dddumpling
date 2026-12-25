@@ -761,18 +761,19 @@ joined. Other ordinary-stage defeats add one tier of help for the next run. Exis
 farewell animations announce roster changes. Kids Mode, Survival and Boss Time Attack retain
 their own difficulty rules and never change saved Adventure assistance.
 
-**Kids Mode** keeps lives and game over, slows enemy traversal to 45% speed while projectiles retain normal speed, keeps four keys and early-stage movement/spawn pacing.
+**Kids Mode** keeps lives and game over, slows enemy traversal to 45% speed keeps four keys and early-stage movement/spawn pacing.
 Words grow with the stage, including multipress keys, with a six-press total cap.
-Linked pairs use the same 200 ms window as normal mode. Boss actions, animations,
-sequences, and minigame clocks run at normal speed. Regular play returns on
+Linked pairs use the same 200 ms window as normal mode. Bosses have less
+health, longer windows, single slower projectiles and more forgiving gestures, with extra help
+after lost attempts (`KidsBoss`). Other animations and minigame clocks run at normal speed. Regular play returns on
 the next run after switching it off. `PlayerSettings`, `SettingsArt`, and `SettingsInput` own the
 public preferences, character handles, and shared native input; `SettingsUi` and `DevSettings` own
 the developer groups. See [Game timing](docs/game-timing.md) for the multiplier boundaries.
 
 Kids Mode gives the Steamer unlimited play time and a fixed ten-pip target, independent of
-lifetime wins. The spinner, lid escape and collection parade retain normal timing. It caps Star Path at 30%
-of its normal difficulty ladder (level 3 of 10). Saved Star Path progression is preserved
-for normal mode; easier saved levels stay easier. Animation and flight clocks remain normal.
+lifetime wins. The spinner, lid escape and collection parade retain normal timing. Star Path
+is a separate ten-star course that highlights the next star and waits for it, with no way to miss.
+The saved normal difficulty ladder does not affect it.
 
 
 ## Cart Rush interlude

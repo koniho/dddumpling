@@ -181,7 +181,7 @@ final class AlligatorGuard extends Draw {
                 float kick=hitLimb==2?.15f:.11f;
                 limbKickX[hitLimb]=-dx*kick;limbKickY[hitLimb]=-dy*kick*L.w/L.h;
             }
-            impactScale=a.dazeCue?(a.roundStreak>=Alligator.ROUNDS_FOR_DAZE-1?1.8f:1.25f):1;
+            impactScale=a.dazeCue?(a.roundStreak>=a.roundsForDaze()-1?1.8f:1.25f):1;
             impactAge=impactDuration=BLOCK_TIME;dazeImpact=false;
             impactPrimary=primary;impactSecondary=secondary;
             c.companion.react(RunCompanion.TOUCH,.8f);

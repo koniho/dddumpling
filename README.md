@@ -58,9 +58,9 @@ linked friends use the standard 200 ms window;
 boss actions, animations, and minigames keep normal timing;
 lives and game over remain. The title's What's new steamer opens the release history and demos.
 
-Kids Mode always grants five seconds of Steamer mash time and caps Star Path at 30%
-of its normal difficulty ladder (level 3 of 10). Saved Star Path progression is preserved
-for normal mode; easier saved levels stay easier. Animation and flight clocks remain normal.
+Kids Mode removes the Steamer timer, makes every boss shorter, slower and more forgiving, and flies
+a separate ten-star Star Path that waits for each star. Normal-mode difficulty and saved Star Path
+progression are unchanged. See [game timing](docs/game-timing.md).
 
 ## Where to look
 
