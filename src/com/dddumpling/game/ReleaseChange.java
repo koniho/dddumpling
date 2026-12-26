@@ -5,7 +5,7 @@ final class ReleaseChange extends Draw {
     static final int TRAVEL=0, STARS=1, BUGS=2, SHUFFLE=3, DISGUISE=4, SLIME=5,
             PAIR=6, FLEX=7, TEAM=8, NEWS=9, FLURRY=10, MISC=11, SETTINGS=12, SWIPE=13, SCORES=14, OCTOPULSE=15,
             COMPANION=16, TUTORIAL=17, TOWN=18, SURVIVAL=19, TIME_ATTACK=20, SWAMP=21, RUSH=22, FOG=23, HALLOWEEN=24, RAINBOW=25, BOSS_RETRY=26,
-            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38, KEY_TAPS=39, DUEL=40;
+            ACHIEVEMENTS=27, PROFESSOR=28, LAND_HOMES=29, ARENA_HOMES=30, WARDROBE=31, DIFFICULTY=32, LEADERBOARD=33, SURVIVAL_CHEER=34, STEAMER_FAN=35, LAND_BONUS=36, FOREST_SCENERY=37, SWAMP_SCENERY=38, KEY_TAPS=39, DUEL=40, LANGUAGE=41;
     private static final class FogIcon {
         static final GameCore.Enemy WORD=new GameCore.Enemy();
         static {WORD.word=new int[]{0,1,2};WORD.enterT=1f;WORD.swampKind=SwampEnemies.FOG;}
@@ -301,6 +301,11 @@ final class ReleaseChange extends Draw {
             p.line(x-r*.85f,y+r*.7f,x+r*.85f,y+r*.7f,Glyph.cycle(time),r*.16f);
             p.polyline(new float[]{x-r*.3f,y-r*.45f,x,y-r*.8f,x+r*.3f,y-r*.45f},GOLD,r*.12f);
             Renderer.touchHint(p,x,y+r*(.45f-lift*.65f),r*.42f,(float)Math.PI/2f,1f,time);
+        } else if(id==LANGUAGE) {
+            // A real character, not a symbol: 繁 opens 繁體中文 (Traditional Chinese).
+            p.fillPoly(Glyph.hex(x,y,r),0xFF393354);
+            p.strokePoly(Glyph.hex(x,y,r),GOLD,r*.117f);
+            p.literalText("繁",x,y+r*.36f,r*1.02f,INK,Painter.CENTER,true);
         } else if(id==SETTINGS) {
             p.strokePoly(Glyph.hex(x,y,r),INK_DIM,r*.117f);
             for(int line=-1;line<=1;line++)

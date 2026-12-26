@@ -1,0 +1,1 @@
+Play in Traditional Chinese! Phones set to Traditional Chinese now choose it automatically, or pick 繁體中文 in Settings. Narration uses a Taiwan Mandarin voice when your device has one.

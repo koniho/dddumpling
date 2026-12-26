@@ -571,6 +571,7 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"HEAD TO HEAD","面對面對戰");
         Localization.add(Localization.TRADITIONAL,"HELLO!","你好！");
         Localization.add(Localization.TRADITIONAL,"HELLO, RAINBOW!","你好，彩虹！");
+        Localization.add(Localization.TRADITIONAL,"HELLO, TAIWAN!","你好，台灣！");
         Localization.add(Localization.TRADITIONAL,"HER BROTHER KEEPS SAYING QUACK.","哥哥卻一直嘎嘎叫。");
         Localization.add(Localization.TRADITIONAL,"HER BROTHER SNEEZES AT THE DOCK.","哥哥在碼頭打了個噴嚏，");
         Localization.add(Localization.TRADITIONAL,"HER BROTHERS COUNT THEM EVERY","兄弟們每週日都會數，");
@@ -600,9 +601,9 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"HIS COUSINS JUMP THROUGH EVERY ONE.","表親們跳過每一堆。");
         Localization.add(Localization.TRADITIONAL,"HIS COUSINS KEEP LICKING HIM.","表親們總忍不住舔他。");
         Localization.add(Localization.TRADITIONAL,"HIS COUSINS TELL HIM THEIR JOKES","所以表親們給他講笑話時，");
-        Localization.add(Localization.TRADITIONAL,"HIS DAD TAUGHT HIM TO FIZZ.","爸爸教他冒氣泡，");
     }
     private static void part7() {
+        Localization.add(Localization.TRADITIONAL,"HIS DAD TAUGHT HIM TO FIZZ.","爸爸教他冒氣泡，");
         Localization.add(Localization.TRADITIONAL,"HIS FAMILY KNOWS HE CAN'T STOP.","家人知道他停不下來，");
         Localization.add(Localization.TRADITIONAL,"HIS JOB IS COUNTING TO THREE.","他負責數到三。");
         Localization.add(Localization.TRADITIONAL,"HIS MUM TAUGHT HIM TO WOBBLE.","媽媽教他晃身子。");
@@ -682,9 +683,9 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Keep your progress across ","同步進度到多臺");
         Localization.add(Localization.TRADITIONAL,"Kelp tucked you in. Bubble blanket!","海帶替你掖好泡泡被子。");
         Localization.add(Localization.TRADITIONAL,"Keyboard shortcuts now follow","鍵盤快捷鍵會根據");
-        Localization.add(Localization.TRADITIONAL,"Keyboard tutorial","鍵盤教程");
     }
     private static void part8() {
+        Localization.add(Localization.TRADITIONAL,"Keyboard tutorial","鍵盤教程");
         Localization.add(Localization.TRADITIONAL,"Keyboard: SDF / JKL or SD / KL.","鍵盤：SDF / JKL 或 SD / KL。");
         Localization.add(Localization.TRADITIONAL,"Keys now appear when play","現在遊戲開始後才顯示按鍵，");
         Localization.add(Localization.TRADITIONAL,"Kids Mode before your next run","兒童模式，就能體驗");
@@ -764,9 +765,9 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Match ","匹配");
         Localization.add(Localization.TRADITIONAL,"Match the squishy. Press its key.","找到匹配的圖案，按下對應按鍵。");
         Localization.add(Localization.TRADITIONAL,"Matching prompts nearest the","優先匹配最靠近");
-        Localization.add(Localization.TRADITIONAL,"Meet Gummy Gator! Parry claws","認識軟糖鱷魚！格擋爪子");
     }
     private static void part9() {
+        Localization.add(Localization.TRADITIONAL,"Meet Gummy Gator! Parry claws","認識軟糖鱷魚！格擋爪子");
         Localization.add(Localization.TRADITIONAL,"Meet Rainbow Cat! Tap twice,","認識彩虹貓！點兩次，");
         Localization.add(Localization.TRADITIONAL,"Meet Super Slime! His first","認識超級史萊姆！首個");
         Localization.add(Localization.TRADITIONAL,"Monochrome hides colors. A fresh","黑白會藏起顏色，給你的");
@@ -846,9 +847,9 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"ONE GREEN RIBBON AT A TIME.","一條條畫上綠色絲帶。");
         Localization.add(Localization.TRADITIONAL,"ONE HALF WASHES HIS FAMILY CUPS.","一半負責洗全家的杯子，");
         Localization.add(Localization.TRADITIONAL,"ONE HUG EACH WAS ALL IT TOOK.","每人只抱了一下，");
-        Localization.add(Localization.TRADITIONAL,"ONE KEY, DOUBLE SPEED!","單個按鍵，雙倍速度！");
     }
     private static void part10() {
+        Localization.add(Localization.TRADITIONAL,"ONE KEY, DOUBLE SPEED!","單個按鍵，雙倍速度！");
         Localization.add(Localization.TRADITIONAL,"ONE MORE PLATE WOULD BE NICE.","要是再有個盤子就好了。");
         Localization.add(Localization.TRADITIONAL,"ONE MORE SQUISH!","再捏爆一次！");
         Localization.add(Localization.TRADITIONAL,"ONE MORE TAP!","再點一次！");
@@ -917,6 +918,7 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Play","遊玩");
         Localization.add(Localization.TRADITIONAL,"Play Games has accepted your save.","Play Games 已接收你的存檔。");
         Localization.add(Localization.TRADITIONAL,"Play in Simplified Chinese,","現在可以使用簡體中文、");
+        Localization.add(Localization.TRADITIONAL,"Play in Traditional Chinese,","現在可以使用繁體中文遊玩，");
         Localization.add(Localization.TRADITIONAL,"Playful Swamp and Rainbow skits.","加入活潑的沼澤與彩虹小劇場。");
         Localization.add(Localization.TRADITIONAL,"Playful land skits, fuller steam","活潑的區域小劇場、更飽滿的蒸汽，");
         Localization.add(Localization.TRADITIONAL,"Playing locally","本地遊玩中");
@@ -927,10 +929,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Preparing your save with Play Games.","正在通過 Play Games 準備存檔。");
         Localization.add(Localization.TRADITIONAL,"Press both pals together to pop","同時按下兩個夥伴，捏爆");
         Localization.add(Localization.TRADITIONAL,"Press the matching","點擊對應的");
-        Localization.add(Localization.TRADITIONAL,"Privacy policy","隱私政策");
-        Localization.add(Localization.TRADITIONAL,"Progress could not be saved. Check browser storage space and permissions.","無法儲存進度。請檢查瀏覽器儲存空間和權限。");
     }
     private static void part11() {
+        Localization.add(Localization.TRADITIONAL,"Privacy policy","隱私政策");
+        Localization.add(Localization.TRADITIONAL,"Progress could not be saved. Check browser storage space and permissions.","無法儲存進度。請檢查瀏覽器儲存空間和權限。");
         Localization.add(Localization.TRADITIONAL,"Progress save capacity reached","進度儲存空間已滿");
         Localization.add(Localization.TRADITIONAL,"Progress save is full","進度存檔已滿");
         Localization.add(Localization.TRADITIONAL,"Progress save is too large","進度存檔過大");
@@ -1009,10 +1011,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Retry","重試");
         Localization.add(Localization.TRADITIONAL,"Return to your original Play Games profile.","請切回原來的 Play Games 帳號。");
         Localization.add(Localization.TRADITIONAL,"Return to your original accounts to sync.","切回原來的帳戶即可同步。");
-        Localization.add(Localization.TRADITIONAL,"Review prompt preview","評價提示預覽");
-        Localization.add(Localization.TRADITIONAL,"Rice Field Hat","稻田斗笠");
     }
     private static void part12() {
+        Localization.add(Localization.TRADITIONAL,"Review prompt preview","評價提示預覽");
+        Localization.add(Localization.TRADITIONAL,"Rice Field Hat","稻田斗笠");
         Localization.add(Localization.TRADITIONAL,"Rosy Outlook","玫瑰視界");
         Localization.add(Localization.TRADITIONAL,"Run streams past twice as fast.","場景流動速度加倍。");
         Localization.add(Localization.TRADITIONAL,"SAFE","安心儲存");
@@ -1091,10 +1093,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"SLIDE TO LEAN","滑動調整傾斜");
         Localization.add(Localization.TRADITIONAL,"SLIME BOSS FIGHTS","史萊姆頭目戰");
         Localization.add(Localization.TRADITIONAL,"SLIME BUD","史萊姆夥伴");
-        Localization.add(Localization.TRADITIONAL,"SLIME FIGHT","軟泥大戰");
-        Localization.add(Localization.TRADITIONAL,"SLIME FIGHT!","軟泥大戰！");
     }
     private static void part13() {
+        Localization.add(Localization.TRADITIONAL,"SLIME FIGHT","軟泥大戰");
+        Localization.add(Localization.TRADITIONAL,"SLIME FIGHT!","軟泥大戰！");
         Localization.add(Localization.TRADITIONAL,"SLIME HILLS","軟泥丘陵");
         Localization.add(Localization.TRADITIONAL,"SLIMED!","黏住了！");
         Localization.add(Localization.TRADITIONAL,"SLIPPERY DODGE +3","靈巧閃避 +3");
@@ -1173,10 +1175,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"SWIPE, THEN SQUISH!","先滑動，再捏爆！");
         Localization.add(Localization.TRADITIONAL,"SYNC PAUSED","同步已暫停");
         Localization.add(Localization.TRADITIONAL,"SYNC PENDING","等待同步");
-        Localization.add(Localization.TRADITIONAL,"SYSTEM LANGUAGE","跟隨系統");
-        Localization.add(Localization.TRADITIONAL,"Sailed away on a jellybean.","坐著軟糖豆漂走了。");
     }
     private static void part14() {
+        Localization.add(Localization.TRADITIONAL,"SYSTEM LANGUAGE","跟隨系統");
+        Localization.add(Localization.TRADITIONAL,"Sailed away on a jellybean.","坐著軟糖豆漂走了。");
         Localization.add(Localization.TRADITIONAL,"Sample: ","示例：");
         Localization.add(Localization.TRADITIONAL,"Samurai","武士");
         Localization.add(Localization.TRADITIONAL,"Scene ","場景 ");
@@ -1255,10 +1257,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Swipe the Kids Mode slider;","滑動兒童模式開關，");
         Localization.add(Localization.TRADITIONAL,"Swipe the lid up to free the dumpling.","向上滑動開啟蓋子，放出糰子。");
         Localization.add(Localization.TRADITIONAL,"Swipe up early to send it back!","提前上滑就能彈回去！");
-        Localization.add(Localization.TRADITIONAL,"Swipe up from the glowing bar to push squishies back. Once per stage.","從發光的指示條向上滑動，把圖案序列推回去。每關可用一次。");
-        Localization.add(Localization.TRADITIONAL,"Swiping back keeps your selected","向回滑動時，選中的");
     }
     private static void part15() {
+        Localization.add(Localization.TRADITIONAL,"Swipe up from the glowing bar to push squishies back. Once per stage.","從發光的指示條向上滑動，把圖案序列推回去。每關可用一次。");
+        Localization.add(Localization.TRADITIONAL,"Swiping back keeps your selected","向回滑動時，選中的");
         Localization.add(Localization.TRADITIONAL,"TANGERINE DUCK","橘子鴨");
         Localization.add(Localization.TRADITIONAL,"TAP A FRIEND","點擊一位夥伴");
         Localization.add(Localization.TRADITIONAL,"TAP A KEY TO VISIT","點擊按鍵前往");
@@ -1337,10 +1339,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"THE GREENHOUSE, UNDER GLASS","溫室的玻璃下面");
         Localization.add(Localization.TRADITIONAL,"THE JAM SHELF, SQUARED OFF","擺得方方正正的果醬架");
         Localization.add(Localization.TRADITIONAL,"THE JUICE CALLS IT A TIDAL WAVE.","果汁卻說這是海嘯。");
-        Localization.add(Localization.TRADITIONAL,"THE LAST STAR BEFORE MORNING","黎明前的最後一顆星");
-        Localization.add(Localization.TRADITIONAL,"THE LAST SUNNY SPOT ON THE POND","池塘上最後一塊陽光");
     }
     private static void part16() {
+        Localization.add(Localization.TRADITIONAL,"THE LAST STAR BEFORE MORNING","黎明前的最後一顆星");
+        Localization.add(Localization.TRADITIONAL,"THE LAST SUNNY SPOT ON THE POND","池塘上最後一塊陽光");
         Localization.add(Localization.TRADITIONAL,"THE LAUNDRY SINK, DON'T ASK","洗衣池裡，別問了");
         Localization.add(Localization.TRADITIONAL,"THE LAVENDER LAKE AT BEDTIME","睡前的薰衣草湖");
         Localization.add(Localization.TRADITIONAL,"THE LILY-PAD PICNIC CLUB","睡蓮葉野餐俱樂部");
@@ -1419,10 +1421,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"TIE DYE BAO","扎染包");
         Localization.add(Localization.TRADITIONAL,"TIME ATTACK","計時挑戰");
         Localization.add(Localization.TRADITIONAL,"TIME ATTACK / ","計時挑戰 / ");
-        Localization.add(Localization.TRADITIONAL,"TIME SURVIVED","生存時間");
-        Localization.add(Localization.TRADITIONAL,"TIME!","時間到！");
     }
     private static void part17() {
+        Localization.add(Localization.TRADITIONAL,"TIME SURVIVED","生存時間");
+        Localization.add(Localization.TRADITIONAL,"TIME!","時間到！");
         Localization.add(Localization.TRADITIONAL,"TITLE SCREEN AND DURING A RUN","標題畫面與遊玩中");
         Localization.add(Localization.TRADITIONAL,"TO COUNT THE STARS ON HIS BACK.","數他背上的星星。");
         Localization.add(Localization.TRADITIONAL,"TO THE HIGH SHELF.","夠到高高的架子。");
@@ -1490,6 +1492,7 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Throw slime, dodge slime, and be silly.","扔軟泥，躲軟泥，一起胡鬧吧。");
         Localization.add(Localization.TRADITIONAL,"Title","標題畫面");
         Localization.add(Localization.TRADITIONAL,"Took a rainbow snack break.","來一次彩虹點心休息。");
+        Localization.add(Localization.TRADITIONAL,"Traditional Chinese now choose","手機語言設為繁體中文時，");
         Localization.add(Localization.TRADITIONAL,"Trail Trekkers","山徑登山鞋");
         Localization.add(Localization.TRADITIONAL,"Trailing progress data","進度存檔含有多餘資料");
         Localization.add(Localization.TRADITIONAL,"Try Survival! Waves grow wilder,","試試生存挑戰！波次越來越熱鬧，");
@@ -1500,11 +1503,11 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"Turn on Sync this iPhone.","開啟「同步此 iPhone」。");
         Localization.add(Localization.TRADITIONAL,"UNAVAILABLE","暫不可用");
         Localization.add(Localization.TRADITIONAL,"UNCOMMON","少見");
+    }
+    private static void part18() {
         Localization.add(Localization.TRADITIONAL,"UNDER THE BLANKET FORT","毯子城堡下面");
         Localization.add(Localization.TRADITIONAL,"UNDER THE DISCO LAMP, ALWAYS","永遠在迪斯科燈下");
         Localization.add(Localization.TRADITIONAL,"UNDO","撤銷");
-    }
-    private static void part18() {
         Localization.add(Localization.TRADITIONAL,"UNREAL!","不可思議！");
         Localization.add(Localization.TRADITIONAL,"UNTIL HER COUSINS COME RUNNING.","直到表親們都跑過來。");
         Localization.add(Localization.TRADITIONAL,"UPDATE","更新");
@@ -1582,11 +1585,11 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"YOUR RUN SUMMARIES","你的本局總結");
         Localization.add(Localization.TRADITIONAL,"YOUR SQUISHY FIGHTS","夥伴幫你戰鬥");
         Localization.add(Localization.TRADITIONAL,"YOUR SQUISHY MILESTONES","你的軟萌里程碑");
+    }
+    private static void part19() {
         Localization.add(Localization.TRADITIONAL,"YOUR SQUISHY SIDEKICK","你的軟萌搭檔");
         Localization.add(Localization.TRADITIONAL,"YUM!","好吃！");
         Localization.add(Localization.TRADITIONAL,"You earned a new accessory! Tap it to dress up your squishy.","你獲得了一件新飾品！點擊它，為軟萌夥伴換裝吧。");
-    }
-    private static void part19() {
         Localization.add(Localization.TRADITIONAL,"You're on the leaderboard!","你上榜啦！");
         Localization.add(Localization.TRADITIONAL,"Your chosen flyer stays with","你選中的飛行夥伴會一直");
         Localization.add(Localization.TRADITIONAL,"Your chosen title-screen friend","標題畫面中選中的夥伴");
@@ -1664,11 +1667,11 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"cleared in one run.","通關的區域。");
         Localization.add(Localization.TRADITIONAL,"clearly locked in every skin,","都有清晰的鎖定外觀，");
         Localization.add(Localization.TRADITIONAL,"colorful bursts celebrate your","繽紛的爆發效果都會慶祝");
+    }
+    private static void part20() {
         Localization.add(Localization.TRADITIONAL,"colorful flashes and rings, then","光環起飛，最後的");
         Localization.add(Localization.TRADITIONAL,"colorful reactions.","繽紛反應。");
         Localization.add(Localization.TRADITIONAL,"companion catch this speedy new","抓住這位飛快的新");
-    }
-    private static void part20() {
         Localization.add(Localization.TRADITIONAL,"could not finish after all 20","星星後，星光之路可能");
         Localization.add(Localization.TRADITIONAL,"damage lands.","生效前仍然算數。");
         Localization.add(Localization.TRADITIONAL,"damage line take priority; no","危險線的目標。如果沒有");
@@ -1721,6 +1724,7 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"intercept them! They appear 35%","攔截它們！強化期間，");
         Localization.add(Localization.TRADITIONAL,"is ready. Glowing prompts make","發光提示讓每次轉動");
         Localization.add(Localization.TRADITIONAL,"it apart.","怎樣把它拉開。");
+        Localization.add(Localization.TRADITIONAL,"it automatically.","會自動切換。");
         Localization.add(Localization.TRADITIONAL,"it.","縮短。");
         Localization.add(Localization.TRADITIONAL,"its damage reaction before the","會先完成受傷反應，");
         Localization.add(Localization.TRADITIONAL,"joins every part of your run,","參與本局的每個環節，");
@@ -1745,12 +1749,12 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"local narration when available.","有對應本地語音時還能聽到解說。");
         Localization.add(Localization.TRADITIONAL,"longer runs.","生存時間。");
         Localization.add(Localization.TRADITIONAL,"match sends your team to the","匹配項，夥伴會衝向");
+    }
+    private static void part21() {
         Localization.add(Localization.TRADITIONAL,"meet the bosses.","見到頭目。");
         Localization.add(Localization.TRADITIONAL,"minigames. Browse updates with","小遊戲。通過分頁圓點和");
         Localization.add(Localization.TRADITIONAL,"minutes for a special friend.","分鐘，還能結識特別夥伴。");
         Localization.add(Localization.TRADITIONAL,"most six presses, and bonus","六次點擊，獎勵");
-    }
-    private static void part21() {
         Localization.add(Localization.TRADITIONAL,"movement help you find your","移動速度，幫你逐漸");
         Localization.add(Localization.TRADITIONAL,"much grabbing time. The window","加倍。隨著你慢慢");
         Localization.add(Localization.TRADITIONAL,"music. All-boss runs show the","音樂。全頭目挑戰還會顯示");
@@ -1827,12 +1831,12 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"squishy earn.","換裝玩法。");
         Localization.add(Localization.TRADITIONAL,"squishy in place.","夥伴會保持原位。");
         Localization.add(Localization.TRADITIONAL,"squishy shows you how to stretch","你的軟萌夥伴會教你");
+    }
+    private static void part22() {
         Localization.add(Localization.TRADITIONAL,"stage of each land. Tap for 100","都藏著一位訪客。點擊可得100");
         Localization.add(Localization.TRADITIONAL,"stage.","迎接你。");
         Localization.add(Localization.TRADITIONAL,"stars were collected.","無法結束。");
         Localization.add(Localization.TRADITIONAL,"starting another instance.","新建另一個實例。");
-    }
-    private static void part22() {
         Localization.add(Localization.TRADITIONAL,"starts, leaving more room to","讓你有更多空間");
         Localization.add(Localization.TRADITIONAL,"stats.","資料。");
         Localization.add(Localization.TRADITIONAL,"stay simple.","讓你輕鬆上手。");
@@ -1873,8 +1877,10 @@ final class TraditionalChineseCatalog {
         Localization.add(Localization.TRADITIONAL,"waits for your first press.","等你按下第一鍵。");
         Localization.add(Localization.TRADITIONAL,"walks there. A little trip","戰鬥前，先來一段");
         Localization.add(Localization.TRADITIONAL,"waving its arms.","還有新音效。");
+        Localization.add(Localization.TRADITIONAL,"when available. Phones set to","還有台灣華語語音解說。");
         Localization.add(Localization.TRADITIONAL,"when the next scene uses the","同一首歌曲，音樂會");
         Localization.add(Localization.TRADITIONAL,"wins, Survival minutes and lands","勝利、生存時長，以及一局中");
+        Localization.add(Localization.TRADITIONAL,"with Taiwan Mandarin narration","裝置支援時，");
         Localization.add(Localization.TRADITIONAL,"with a spoken welcome. Every 30","進入彩虹。每過30秒，");
         Localization.add(Localization.TRADITIONAL,"with clearer trails between","各站點之間的路線");
         Localization.add(Localization.TRADITIONAL,"woodland grove and an underwater","林間空地和海底");

@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "0.1.48",
+      "changes": [
+        {
+          "icon": "language",
+          "title": "Hello, Taiwan!",
+          "autoReset": false,
+          "where": "In Settings and during play",
+          "why": "Play in Traditional Chinese, with Taiwan Mandarin narration when available. Phones set to Traditional Chinese now choose it automatically."
+        }
+      ]
+    },
+    {
       "version": "0.1.47",
       "changes": [
         {
