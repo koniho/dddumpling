@@ -10,7 +10,13 @@ final class TestLocalization extends Check {
             for(String tag:new String[]{"zh","zh-CN","zh_SG","zh-Hans","zh-Hans-HK"})
                 check("Simplified Chinese locale "+tag,Localization.simplified(tag));
             for(String tag:new String[]{"en-CN","zh-TW","zh-Hant-CN","ja","zh-HK","zh-MO","zh-TW-u-nu-hanidec"})
-                check("unsupported locale retains English "+tag,!Localization.simplified(tag));
+                check("Traditional or other locale is not Simplified "+tag,!Localization.simplified(tag));
+            for(String tag:new String[]{"zh-TW","zh_HK","zh-MO","zh-Hant","zh-Hant-CN","zh-TW-u-nu-hanidec"})
+                check("Traditional Chinese locale "+tag,Localization.resolve(tag)==Localization.TRADITIONAL);
+            check("non-Chinese tag in China retains English",Localization.resolve("en-CN")==Localization.ENGLISH);
+            Localization.systemLanguage("zh-TW");Localization.select(Localization.SYSTEM);
+            check("system language selects Traditional Chinese",Localization.text("SETTINGS").equals("設定")
+                    && Localization.text("Time Attack").equals("計時挑戰") && Localization.speechTag().equals("zh-TW"));
             Localization.systemLanguage("zh-CN");Localization.select(Localization.SYSTEM);
             check("system language selects Chinese",Localization.text("SETTINGS").equals("设置"));
             Localization.select(Localization.ENGLISH);
@@ -81,7 +87,7 @@ final class TestLocalization extends Check {
             check("invalid saved languages return to system",Localization.validChoice(99)==Localization.SYSTEM);
             check("kana uses the CJK font path",Localization.hasCjk("ひらがな カタカナ") && !Localization.hasCjk("Pengaturan"));
             String previousPages="";
-            for(int locale:new int[]{Localization.JAPANESE,Localization.INDONESIAN,Localization.CHINESE,Localization.JAPANESE}) {
+            for(int locale:new int[]{Localization.JAPANESE,Localization.INDONESIAN,Localization.CHINESE,Localization.TRADITIONAL,Localization.JAPANESE}) {
                 Localization.select(locale);
                 String settings=Localization.text("SETTINGS");
                 check("selected locale translates settings "+locale,!settings.equals("SETTINGS"));
@@ -96,7 +102,7 @@ final class TestLocalization extends Check {
                         for(String line:lines)fits &= line.length()<=(Localization.cjk()?18:22);
                     }
                 check("localized tutorial pages remain bounded "+locale,fits);
-                String tag=locale==Localization.JAPANESE?"ja-JP":locale==Localization.INDONESIAN?"id-ID":"zh-CN";
+                String tag=locale==Localization.JAPANESE?"ja-JP":locale==Localization.INDONESIAN?"id-ID":locale==Localization.TRADITIONAL?"zh-TW":"zh-CN";
                 check("narration selects matching natural voice "+locale,Localization.speechTag().equals(tag) && Localization.speechPitch(2)==1);
                 boolean titles=true;
                 for(int who=0;who<Collect.COUNT;who++) {
@@ -110,7 +116,7 @@ final class TestLocalization extends Check {
             }
             Localization.select(Localization.INDONESIAN);
             check("Indonesian wrapping preserves word boundaries",java.util.Arrays.equals(Localization.wrap("satu dua tiga empat",8),new String[]{"satu dua","tiga","empat"}));
-            Mem mem=new Mem();mem.language=Localization.INDONESIAN;
+            Mem mem=new Mem();mem.language=Localization.TRADITIONAL;
             GameCore c=new GameCore(mem,739L);
             c.startGame();long collected=c.collected;int state=c.state,stage=c.stage;
             float clock=c.clock;

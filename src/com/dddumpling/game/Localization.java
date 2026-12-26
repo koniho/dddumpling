@@ -6,9 +6,9 @@ import java.util.Map;
 
 /** Presentation-only localization. Never use translated text as a save key or game identifier. */
 public final class Localization {
-    public static final int SYSTEM=0, ENGLISH=1, CHINESE=2, JAPANESE=3, INDONESIAN=4, COUNT=5;
-    private static final String[] TAGS={"", "en-US", "zh-CN", "ja-JP", "id-ID"};
-    private static final String[] LABELS={"SYSTEM LANGUAGE", "English", "简体中文", "日本語", "Bahasa Indonesia"};
+    public static final int SYSTEM=0, ENGLISH=1, CHINESE=2, JAPANESE=3, INDONESIAN=4, TRADITIONAL=5, COUNT=6;
+    private static final String[] TAGS={"", "en-US", "zh-CN", "ja-JP", "id-ID", "zh-TW"};
+    private static final String[] LABELS={"SYSTEM LANGUAGE", "English", "简体中文", "日本語", "Bahasa Indonesia", "繁體中文"};
     private static String systemTag="en";
     private static int preference;
     private static volatile int language=ENGLISH;
@@ -24,7 +24,7 @@ public final class Localization {
     }
     static {
         for(int i=0;i<COUNT;i++)catalogues[i]=new Catalogue();
-        ChineseCatalog.load();JapaneseCatalog.load();IndonesianCatalog.load();
+        ChineseCatalog.load();JapaneseCatalog.load();IndonesianCatalog.load();TraditionalChineseCatalog.load();
     }
     private Localization() {}
 
@@ -62,6 +62,7 @@ public final class Localization {
         for(String tag:tags.split(",")) {
             String s=tag.trim().replace('_','-').toLowerCase(Locale.US);
             if(simplified(s))return CHINESE;
+            if(s.equals("zh") || s.startsWith("zh-"))return TRADITIONAL;
             int dash=s.indexOf('-');String base=dash<0?s:s.substring(0,dash);
             if(base.equals("en"))return ENGLISH;
             if(base.equals("ja"))return JAPANESE;
@@ -72,7 +73,7 @@ public final class Localization {
     public static int language() {return language;}
     public static boolean chinese() {return language==CHINESE;}
     public static boolean localized() {return language!=ENGLISH;}
-    static boolean cjk() {return language==CHINESE || language==JAPANESE;}
+    static boolean cjk() {return language==CHINESE || language==JAPANESE || language==TRADITIONAL;}
     public static String speechTag() {return TAGS[language];}
     public static float speechPitch(float english) {return localized()?1f:english;}
     static String choice(int value) {return LABELS[validChoice(value)];}

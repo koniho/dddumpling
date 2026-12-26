@@ -679,7 +679,8 @@ final class Audio implements GameCore.Sound {
             java.util.Set<android.speech.tts.Voice> all=tts.getVoices();
             if(all!=null)for(android.speech.tts.Voice v:all) {
                 if(v==null || v.isNetworkConnectionRequired() || !locale.getLanguage().equals(v.getLocale().getLanguage()))continue;
-                if(Localization.chinese() && !"CN".equals(v.getLocale().getCountry()))continue;
+                // Mandarin voices only: zh-CN for Simplified, zh-TW for Traditional, never Cantonese zh-HK.
+                if(locale.getLanguage().equals("zh") && !locale.getCountry().equals(v.getLocale().getCountry()))continue;
                 if(best==null || v.getQuality()>best.getQuality())best=v;
             }
             if(best!=null)voiceAvailable=tts.setVoice(best)==android.speech.tts.TextToSpeech.SUCCESS;
