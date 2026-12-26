@@ -84,6 +84,10 @@ jobs:
             "platforms;android-36" "build-tools;36.0.0"
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
 
+      - name: Install CJK font for rendered checks
+        # Release notes and localized previews draw Chinese and Japanese text (such as the 繁 icon).
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk
+
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
