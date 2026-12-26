@@ -1,5 +1,3 @@
 # Unreleased
 
-## Squish in your language
-
-- In Settings and during play: Play in Traditional Chinese, with Taiwan Mandarin narration when available. Phones set to Traditional Chinese now choose it automatically instead of English.
+No pending player-facing changes. The latest improvements are included in [0.1.48](0.1.48.md).
